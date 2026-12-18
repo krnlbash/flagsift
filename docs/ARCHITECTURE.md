@@ -19,6 +19,7 @@ writing the JSON, evidence files and size-bounded Markdown brief.
 | `runner.py` | Trusted tool lookup, argv-only execution, versions, timeout/output bounds |
 | `binary.py` | ELF/static mitigation observations, PE dispatch and shared RE string groups |
 | `pe.py` | Bounded PE headers, RVA mapping, layout, import/export declarations and certificate framing |
+| `jwk.py` | JSON export-gate detection, bounded JWK/JWKS admission, public RSA decoding and shared RSA arithmetic observations |
 | `crypto.py` | Descriptive statistics, encoding derivation, literal public parameters, key containers |
 | `forensics.py` | PNG, limited ZIP directory and classic PCAP parsers; ExifTool integration |
 | `packets.py` | Bounded numeric packet-header summaries for admitted PCAP/PCAPNG records; no address/payload export |
@@ -45,6 +46,8 @@ category data. No cloud provider SDK or Python runtime package is required.
   certificate data is not proof of a valid signature or trusted publisher.
 - A valid base64 decoding is a candidate interpretation. Entropy is descriptive,
   not a reliable cipher classifier.
+- A decoded JWK public pair establishes only field interpretation. Private fields are
+  omitted, and key/signature trust is unverified. See [JWK intake](JWK.md).
 - HTTP 200 is not an exposed-secret verdict. Git/environment checks require
   recognizable content and two consistent missing-path controls per artifact.
   Similarity suppresses a content lead; it never proves exposure. Completed
@@ -105,3 +108,13 @@ summary. Packet-level problems retain numeric provenance and fixed error message
 The dedicated [packet schema](../schemas/packet-summary.schema.json) documents
 F004 data; the general report envelope remains schema 0.1. See
 [packet scope and primary references](PACKETS.md).
+
+## JSON collector integration
+
+JSON candidate detection occurs before raw file collectors or category dispatch.
+All candidates use built-in identification and omit raw/native metadata, including
+parse failures and unsupported containers. K005 performs size/depth/structure
+preflight, strict whole-document JSON admission, then bounded key selection.
+Only RSA n/e and fixed structural metadata leave the parser. K003 can still
+read admitted non-JWK literal JSON; generic K002 previews remain suppressed.
+See [JWK boundaries and primary references](JWK.md).

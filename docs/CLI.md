@@ -80,6 +80,7 @@ missing; inspect its JSON for coverage decisions.
 - P001–P004: ELF header, mitigation indicators, declared dependencies, symbols.
 - R001–R004: corresponding RE binary observations; R005: selected string groups.
 - K001–K004: statistics, encoding candidates, literal RSA checks, public PEM/X.509 data.
+- K005: bounded local JWK/JWKS RSA public parameters with JSON paths; see [JWK scope](JWK.md).
 - F001–F003: statistics, supported container structure, optional ExifTool metadata.
 - F004: bounded packet-header summary for recognized PCAP/PCAPNG; not applicable to other files.
 - W001–W005: response/redirects, headers, HTML, optional robots, optional exposure indicators with two controls per artifact.
@@ -95,7 +96,7 @@ F002 includes classic PCAP and bounded PCAPNG 1.0 metadata. Either capture signa
 `--category auto` to forensics, regardless of the filename extension. For this
 capture family, C002 is a built-in signature observation; C003/C004/F003 are skipped
 with a metadata-only explanation. A forced crypto category also skips
-K002–K004. There is no payload-export switch in this release.
+K002–K005. There is no payload-export switch in this release.
 See [PCAPNG coverage](PCAPNG.md) for container fields and [packet summaries](PACKETS.md)
 for F004 header fields, caps and status semantics. F004 starts automatically in
 forensics. Failed/unsupported container parsing skips F004 and discards any
@@ -156,3 +157,9 @@ UTF-16 string detection is heuristic and may report overlapping interpretations.
 ASCII/UTF-16 scans consider at most 2,000 candidates per encoding, select at most
 80 across them, and split long strings into segments of at most 256 characters.
 An absent selected string does not prove it is absent from the artifact.
+
+JSON candidates use built-in C002 identification and skip C003/C004 raw exports.
+Crypto skips K002/K004, admits flat literal JSON separately for K003, and uses
+K005 for JWK/JWKS. F003 and R005 also remain skipped under category overrides.
+No native key/parser subprocess is needed for a JSON run. See [JWK scope](JWK.md)
+for prefix/extension detection, JSON bounds, per-key statuses and omission limits.

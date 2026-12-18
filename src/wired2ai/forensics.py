@@ -249,6 +249,9 @@ def collect_forensics(report: Report, source: FileInput, runner: Runner) -> None
     if kind in {"pcap", "pcapng"}:
         report.add("F003", "Metadata fields", "skipped", notes=[
             "Capture metadata-only export: generic ExifTool output is suppressed; bounded observations are in F002/F004."])
+    elif kind == "json":
+        report.add("F003", "Metadata fields", "skipped", notes=[
+            "JSON export guard: generic metadata extraction may expose private or symmetric key material."])
     elif source.profile["private_key_marker"]:
         report.add("F003", "Metadata fields", "skipped", notes=["Private-key marker: generic metadata extraction suppressed."])
     else:

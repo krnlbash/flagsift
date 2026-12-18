@@ -12,6 +12,7 @@ represent coherent capabilities, not a schedule for generating GitHub activity.
 | 0.2.0a3 | Bounded PCAP/PCAPNG packet-header summaries and consistent capture export policy | Local regression/package checks; independent reader and combined Kali acceptance deferred |
 | 0.3.0a1 | Explicit certificate-only HTTPS CA bundles, traceable trust choice and strict TLS fixtures | Installed-package suite and local HTTPS demo; manual Kali/custom-backend acceptance deferred |
 | 0.3.0a2 | Two missing-path controls per artifact, bounded dynamic-body comparison and explicit inconclusive findings | Installed-package regression suite, prior-version false-positive fixtures and local demo; combined Kali testing pending |
+| 0.3.0a3 | Local RSA JWK/JWKS public n/e, bounded JSON admission and export guards | Installed-package suite, generated-key omission fixtures and public example; manual Kali testing pending |
 | 0.1.0 stable / 0.1.x | Kali validation, parser compatibility fixes, sharper failure reporting | Reproduced installation on a clean Kali VM, recorded doctor output, no unresolved critical regression |
 | 0.2.0 | Deeper forensics/RE: PCAPNG, selected packet dissection, improved PE detail | Bounded malformed-input fixtures and useful evidence beyond the alpha |
 | 0.3.0 | Better web/crypto: explicit custom CA support, stronger soft-404 handling, richer crypto formats | Negative controls, no secret-export regression, reproducible examples |
@@ -20,8 +21,8 @@ represent coherent capabilities, not a schedule for generating GitHub activity.
 
 ## Next concrete issues
 
-1. Validate the current 0.3.0a2 package together on Kali when the maintainer is
-   ready, including the inherited reporting fixes, ExifTool, PCAPNG, PE, packet-header, custom-CA HTTPS and soft-404 cases.
+1. Validate the current 0.3.0a3 package together on Kali when the maintainer is
+   ready, including the inherited reporting fixes, ExifTool, PCAPNG, PE, packet-header, custom-CA HTTPS, soft-404 and JWK cases.
    The maintainer's 0.1.0a1 validation is recorded in `docs/VALIDATION.md`;
    retain version-specific results and inspect the JSON/Markdown contents.
 2. Add the first false-positive or missed-observation regression from a real,
@@ -31,16 +32,19 @@ represent coherent capabilities, not a schedule for generating GitHub activity.
    LLM, compare the same model/settings with and without the report; do not
    claim reduced hallucination without measurement.
 4. Tighten redaction and schema contracts before expanding collectors.
-5. Next feature candidate: public-only JWK/RSA parameter intake in crypto, with
-   bounded parsing, field provenance and fixtures that ensure private components
-   are omitted. Treat this as a separate increment with explicit format limits.
+5. Next feature candidate: offline report validation/reuse, checking evidence
+   references and version/limit contracts before producing a fresh bounded brief.
+   Do not run commands or trust instructions found in imported reports. Keep
+   extraction and external plugins deferred until their boundaries have fixtures.
    Further packet decoding and deeper PE structures need independent-reader
    comparisons and representative redistributable captures/binaries first.
 
 0.2.0a1, a2 and a3 are incremental parts of the 0.2.0 milestone, not completion of
-that milestone or stable releases. 0.3.0a1 and a2 begin the web/crypto milestone
-with custom CA support and stronger soft-404 controls; richer crypto formats
-remain pending. Advancing development does not close the pending Kali gate. Test real dumpcap captures with multiple interfaces
+that milestone or stable releases. 0.3.0a1–a3 advance the web/crypto milestone
+with custom CA support, stronger soft-404 controls and local public RSA JWK/JWKS
+intake. Full JOSE verification, other key types and authenticated web sessions
+remain outside this increment. Advancing development does not close the pending
+Kali gate. Test real dumpcap captures with multiple interfaces
 and compare counts/timestamps against an independent reader before making broader
 compatibility claims.
 The maintainer has chosen to group VM testing into a later session. Local

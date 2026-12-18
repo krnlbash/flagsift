@@ -135,6 +135,15 @@ class Report:
         highlights = ""
         for check in report["checks"]:
             data = check["data"]
+            if check["id"] == "K005" and data.get("format") in {"jwk", "jwks"}:
+                inspected = (f"inspected {data['keys_inspected']} of {data['key_count']} keys"
+                             if data["key_count"] is not None else "key container was not admitted")
+                highlights = ("## Public key observations\n\n"
+                              f"- K005: {inspected}; "
+                              f"exported {data['rsa_keys_exported']} RSA public n/e pairs. Status: {check['status']}. "
+                              f"Evidence: {', '.join(check['evidence_ids'])}.\n"
+                              "- Private/symmetric key values and arbitrary metadata are omitted. "
+                              "Public parameter parsing does not establish key trust or signature validity.\n")
             if check["id"] == "W005" and data.get("git_head"):
                 highlights = "## Web exposure observations\n\n"
                 for label, key in (("Git HEAD", "git_head"), ("Environment", "environment")):

@@ -130,6 +130,13 @@ class CryptoTests(unittest.TestCase):
         result = rsa_parameters(("n=" + "9" * 5000).encode())
         self.assertEqual(result["parameters"], {})
 
+    def test_literal_hex_cannot_exceed_decimal_conversion_bound(self):
+        result = rsa_parameters(("n=0x" + "f" * 4000 + "\ne=17").encode())
+        self.assertNotIn("n", result["parameters"])
+        self.assertEqual(result["parameters"]["e"]["decimal"], "17")
+        result = rsa_parameters(("n=0x" + "f" * 1000).encode())
+        self.assertEqual(result["parameters"]["n"]["bits"], 4000)
+
     def test_encrypted_key_is_skipped_without_prompt(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "encrypted.pem"

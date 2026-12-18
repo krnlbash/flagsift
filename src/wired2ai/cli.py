@@ -111,7 +111,7 @@ def main(argv: list[str] | None = None) -> int:
                 category = args.category
                 if category == "auto":
                     category = "re" if source.profile["format_hint"] in {"elf", "pe_candidate"} else (
-                        "crypto" if source.profile["format_hint"] == "text" else "forensics")
+                        "crypto" if source.profile["format_hint"] in {"text", "json"} else "forensics")
                 target = {**source.profile, "category_selection": "heuristic; override with --category" if args.category == "auto" else "explicit"}
                 report = Report(category, target, limits)
                 strings = common_file(report, source, runner)

@@ -56,6 +56,15 @@ original path, certificate bodies or local snapshot path. Hashes can correlate
 runs; neither parsing a bundle nor recording its policy proves a verified peer. Source paths, binary strings,
 EXIF data and other metadata can still contain sensitive information.
 
+Local JSON candidates use built-in identification and suppress raw header/string,
+decoding and native metadata exports across file category overrides. K005 exports
+only validated RSA public n/e fields and fixed structural metadata. Private and
+symmetric values, arbitrary metadata values and unknown member names are omitted.
+Rejected/over-limit JSON candidates remain guarded. This applies only to recognized
+prefixes or declared JSON extensions; embedded/encoded containers can evade it.
+A malicious input can label a secret as public n/e. This is omission, not
+anonymization or general secret detection. See [JWK limits](docs/JWK.md).
+
 Recognized PCAP and PCAPNG inputs have a separate metadata-only export policy. Generic
 header/string previews, native format/ExifTool extraction and crypto payload
 previews are suppressed even with a category override. The built-in parser

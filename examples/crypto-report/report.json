@@ -2,10 +2,10 @@
   "schema_version": "0.1",
   "tool": {
     "name": "wired2ai",
-    "version": "0.3.0a2"
+    "version": "0.3.0a3"
   },
   "category": "crypto",
-  "started_at": "2026-10-23T05:41:48.696185+00:00",
+  "started_at": "2026-10-23T16:01:07.470537+00:00",
   "target": {
     "kind": "file",
     "name": "crypto-demo.txt",
@@ -14,7 +14,7 @@
     "hash_scope": "complete snapshot",
     "format_hint": "text",
     "source_mtime_ns": 1792645058934514541,
-    "source_ctime_ns": 1792732776624132021,
+    "source_ctime_ns": 1792769937045811811,
     "ctime_meaning": "inode change time, not creation time",
     "private_key_marker": false,
     "category_selection": "explicit"
@@ -44,7 +44,7 @@
         "hash_scope": "complete snapshot",
         "format_hint": "text",
         "source_mtime_ns": 1792645058934514541,
-        "source_ctime_ns": 1792732776624132021,
+        "source_ctime_ns": 1792769937045811811,
         "ctime_meaning": "inode change time, not creation time",
         "private_key_marker": false
       }
@@ -141,6 +141,16 @@
       }
     },
     {
+      "id": "K005",
+      "title": "JWK/JWKS public RSA parameters",
+      "status": "not_applicable",
+      "notes": [
+        "Requires a local JSON object/array prefix or .json/.jwk/.jwks extension; encoded or embedded JWKs are not unpacked."
+      ],
+      "evidence_ids": [],
+      "data": {}
+    },
+    {
       "id": "K002",
       "title": "Encoding candidates",
       "status": "complete",
@@ -197,7 +207,7 @@
         },
         "observations": [],
         "duplicate_assignments_ignored": [],
-        "limits": "Only literal n/e/c in flat JSON or assignment lines. No eval, import, factoring, or padding verification."
+        "limits": "Only literal n/e/c in flat JSON or assignment lines; at most 4096 input characters and 13600 bits per integer. No eval, import, factoring, or padding verification."
       }
     },
     {
@@ -230,7 +240,7 @@
       "returncode": 0,
       "stdout": "ASCII text\n",
       "stderr": "",
-      "duration_ms": 8,
+      "duration_ms": 6,
       "output_truncated": false,
       "id": "E002",
       "kind": "command",

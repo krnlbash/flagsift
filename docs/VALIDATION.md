@@ -16,6 +16,7 @@ with that report for independent replay.
 | 0.2.0a3 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-22 UTC | Fresh installed package: 158 tests passed, no skips; manual Kali and independent packet-reader comparison deferred |
 | 0.3.0a1 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-22 UTC | Installed final wheel: 180 tests passed, no skips; custom-CA HTTPS fixtures verified; combined Kali acceptance deferred |
 | 0.3.0a2 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-23 UTC | Fresh installed wheel: 211 tests passed, no skips; dynamic-fallback regressions and demo verified; manual Kali testing pending |
+| 0.3.0a3 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-23 UTC | Fresh installed wheel: 243 tests passed, no skips; public JWK/JWKS and private-field omission fixtures verified; manual Kali testing pending |
 
 ## Environment details
 
@@ -26,13 +27,79 @@ with that report for independent replay.
 | file | 5.45 | 5.47 |
 | GNU readelf | Binutils 2.42 | Binutils 2.47 |
 | OpenSSL CLI / curl TLS backend | 3.0.13 / OpenSSL 3.0.13 | CLI 3.6.4; curl backend not supplied |
-| Python ssl library (0.3.0a1/a2 runs) | OpenSSL 3.5.8 | Not supplied |
+| Python ssl library (0.3.0a1–a3 runs) | OpenSSL 3.5.8 | Not supplied |
 | curl | 8.5.0 | 8.22.0 |
 | ExifTool | Not installed; unavailable handling exercised | 13.55, found by doctor; forensic category runs reported successful |
 | Installation | Offline wheel build, fresh venv, installed wheel | git clone, venv, pip install .; later editable installation |
 
 The Kali installation method does not change the maintainer's publishing
 preference: all GitHub updates and releases use the browser.
+
+## 0.3.0a3 development verification
+
+Verified on 2026-10-23 UTC; the final installed suite finished at 16:01:07 UTC.
+Built the final wheel offline and installed it into a fresh virtual environment.
+Ran the suite outside the repository with `PYTHONPATH` unset and confirmed the
+import came from that environment's `site-packages`. Runtime source bytes were
+compared against the tested wheel during packaging.
+
+```text
+wired2ai 0.3.0a3
+Ran 243 tests in 4.056s
+OK
+```
+
+All 243 tests passed with no skips. This adds 31 JWK test methods and one
+literal-RSA integer-serialization regression to the previous 211. Tests cover:
+
+- Single JWK and indexed JWKS public RSA values, bit lengths and JSON paths;
+  canonical base64url, zero, leading zeroes, unused bits, padding and wrong types.
+- Exact and over-limit cases for 256 KiB JSON, 16-level nesting, 8,192 structural
+  delimiters, 32,768-character strings, 16-key selection and 8,192-bit integers.
+- Duplicate names after escape decoding, duplicates in unknown/unselected data,
+  malformed UTF-8/JSON, non-finite constants, UTF-8 BOM and unsupported UTF-16/32.
+- Empty/mixed/invalid/unsupported key sets, strict-mode exit semantics, bounded
+  Markdown summaries and references to the complete E001 snapshot.
+- Omission of private/symmetric fields and arbitrary metadata values/names from
+  JSON, Markdown, evidence files and CLI output across all file categories.
+  JSON runs are checked with a runner that rejects any native-tool invocation.
+- Flat literal n/e/c JSON remains available; long hex integers cannot overflow
+  the decimal conversion guard. Existing literal and JWK arithmetic agree.
+- OpenSSL generates a disposable 1024-bit test RSA key. Its PKCS#1 DER integers
+  supply an independent serialization fixture: the report's public n/e match,
+  and neither base64url nor decimal forms of the private components appear in
+  any export. This is a format test, not a key-strength recommendation.
+
+A separate previous-version replay used the committed 0.3.0a2 CLI on the same
+harmless synthetic JSON object with a sentinel in its `d` field. The sentinel
+appeared in the old generic string export and was absent from 0.3.0a3 exports.
+This demonstrates the specific JSON omission regression; it is not proof of
+universal secret detection or a broad privacy audit. Encoded/embedded containers
+outside the gate remain an explicit limitation.
+
+The installed CLI regenerated all seven documentation reports:
+
+| Example | Actual results |
+| --- | --- |
+| Literal crypto | 7 complete, 2 not applicable |
+| Public JWKS | 4 complete, 5 skipped; one evidence record |
+| PCAPNG | 5 complete, 3 skipped |
+| PE / RE | 9 complete |
+| Packet headers | 4 complete, 3 skipped, 1 partial |
+| Local HTTPS with explicit CA | 5 complete; nine evidence records |
+| Dynamic soft-404 | 5 complete; eight HTTP records; both W005 classifications inconclusive |
+
+The new public JWKS fixture exports n/e=3233/17 and 49/3, with a perfect-square
+observation for the second modulus. Private keys used by tests were temporary;
+the committed example contains only public toy parameters. JSON example hashes,
+evidence references and Markdown budgets were checked during packaging. No full
+JOSE conformance validation or external JSON Schema validator is claimed.
+
+Manual Kali testing is **pending**, as requested. The current automated results
+are from Ubuntu/Python 3.12; they do not extend the maintainer's historical Kali
+result to this version. ExifTool was unavailable on this host, hosted GitHub
+Actions has not been observed, and real-world JWK/CTF effectiveness, other key
+types, signature/trust verification and universal secret detection remain unverified.
 
 ## 0.3.0a2 development verification
 
@@ -453,7 +520,7 @@ These checks do not replace a corpus of independently reviewed real challenges.
 
 ## Remaining coverage and release gates
 
-- Run the complete 0.3.0a2 package on Kali, including ExifTool, the inherited
+- Run the complete 0.3.0a3 package on Kali, including ExifTool, the inherited
   a2 reporting fixes, probe skipping and the TLS test log. Record the installed
   OS/Python/tool versions; the new work does not close the earlier Kali gate.
 - Inspect real dumpcap PCAPNG files, multiple interfaces/sections, snaplen
@@ -475,6 +542,10 @@ These checks do not replace a corpus of independently reviewed real challenges.
   structures and certificate trust remain explicit rather than inferred.
 - Inspect actual base64/hex K002 observations and duplicate/oversized RSA input
   behavior manually; unit tests alone do not complete that acceptance task.
+- Inspect public, private, malformed and mixed local JWK/JWKS on Kali. Confirm
+  K005 public paths/counts, private/symmetric field omission in every export,
+  JSON guards under category overrides and explicit limit/unsupported statuses.
+  Keep test keys disposable and never upload their source or raw values.
 - A passing hosted GitHub Actions run remains unverified here. Check the actual
   Actions result after uploading this release.
 - ARM Linux, other Python versions, parser fuzzing, strong isolation, forensic
@@ -497,13 +568,14 @@ README. From the folder containing `pyproject.toml`, install from source and run
 .venv/bin/wired2ai triage examples/pe-demo.bin --category pwn
 .venv/bin/wired2ai triage examples/pe-demo.bin --category re
 .venv/bin/wired2ai triage examples/crypto-demo.txt --category crypto
+.venv/bin/wired2ai triage examples/jwks-demo.json --category crypto
 .venv/bin/wired2ai triage examples/pcapng-demo.pcapng --category forensics
 .venv/bin/wired2ai triage examples/packet-demo.pcap --category forensics
 .venv/bin/python examples/make_https_demo.py --out ./runs/https-acceptance
 .venv/bin/python examples/make_soft404_demo.py --out ./runs/soft404-acceptance
 ```
 
-The version should be `0.3.0a2`; the suite currently contains 211 tests. Record any
+The version should be `0.3.0a3`; the suite currently contains 243 tests. Record any
 skips as reduced coverage. Repeat the PNG trailer/invalid-byte and capped-result
 cases and inspect both JSON and Markdown. Save the actual environment and test
 results before claiming that this release has been validated on Kali. These
@@ -521,5 +593,9 @@ verdict. For packet headers, compare F004 against `docs/PACKETS.md`, then compar
 permitted real captures with a current independent reader. Include Linux SLL2,
 fragments, snaplen truncation and unsupported link types. This one session can
 cover the accumulated reporting, PCAPNG, PE, packet-summary, custom-CA and
-soft-404 work. For the dynamic-fallback demo, expect a completed W005 with both
+soft-404 and public JWK work. For the dynamic-fallback demo, expect a completed W005 with both
 classifications inconclusive; a successful process exit does not mean exposure.
+
+For JWK, compare K005 with `docs/JWK.md`: two public pairs from the example,
+with n=49 flagged as a square. Check every generated file when repeating private
+field omission cases; a complete K005 does not mean a trusted or secure key.

@@ -11,6 +11,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
+from .jwk import looks_like_json
 from .report import Report
 from .runner import Runner
 
@@ -35,6 +36,8 @@ def identify(data: bytes) -> str:
         return "pcapng"
     if not data:
         return "empty"
+    if looks_like_json(data):
+        return "json"
     sample = data[:8192]
     try:
         text = sample.decode("utf-8")
@@ -68,10 +71,15 @@ def snapshot_input(source: Path, max_bytes: int):
             raise ValueError("Input changed during acquisition; retry on a stable copy")
     finally:
         os.close(fd)
+    kind = identify(data)
+    # Declared JSON containers stay guarded even when malformed or mislabeled.
+    # Capture signatures retain their stronger metadata-only export policy.
+    if kind not in {"pcap", "pcapng"} and source.suffix.lower() in {".json", ".jwk", ".jwks"}:
+        kind = "json"
     profile = {
         "kind": "file", "name": source.name, "size_bytes": len(data),
         "sha256": hashlib.sha256(data).hexdigest(), "hash_scope": "complete snapshot",
-        "format_hint": identify(data), "source_mtime_ns": before.st_mtime_ns,
+        "format_hint": kind, "source_mtime_ns": before.st_mtime_ns,
         "source_ctime_ns": before.st_ctime_ns,
         "ctime_meaning": "inode change time, not creation time",
         "private_key_marker": contains_private_key(data),
@@ -134,6 +142,13 @@ def common_file(report: Report, source: FileInput, runner: Runner) -> dict:
             report.add(check_id, title, "skipped", notes=[
                 "Capture metadata-only export: raw bytes and strings can expose packet contents, options or decryption secrets."])
         return {"strings": []}
+    if source.profile["format_hint"] == "json":
+        report.add("C002", "Format identification", "complete", {"signature_hint": "json"}, refs=[ref],
+                   notes=["JSON candidate from prefix or extension; K005 performs bounded validation in crypto mode."])
+        for check_id, title in (("C003", "Header bytes"), ("C004", "Selected strings and offsets")):
+            report.add(check_id, title, "skipped", notes=[
+                "JSON export guard: raw headers and strings may contain private or symmetric key material."])
+        return {"strings": [], "suppressed": True}
     result, ref = report.command(runner, ["file", "--brief", "--", str(source.path)], source.workdir)
     report.add("C002", "Native format identification", result.status,
                {"description": result.stdout.strip(), "signature_hint": source.profile["format_hint"]}, refs=[ref],

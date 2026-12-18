@@ -39,7 +39,7 @@ class CLITests(unittest.TestCase):
             self.assertEqual(report["category"], "crypto")
             self.assertEqual(report["target"]["size_bytes"], source.stat().st_size)
             ids = {item["id"] for item in report["evidence"]}
-            self.assertEqual(len(report["checks"]), 8)
+            self.assertEqual(len(report["checks"]), 9)
             for check in report["checks"]:
                 self.assertIn(check["status"], STATUSES)
                 self.assertTrue(set(check["evidence_ids"]).issubset(ids))

@@ -11,6 +11,7 @@ import re
 from collections import Counter
 
 from .files import FileInput, contains_private_key
+from .jwk import inspect_jwk, looks_like_json, rsa_observations
 from .report import Report
 from .runner import Runner
 
@@ -57,7 +58,8 @@ def encoding_candidates(data: bytes) -> dict:
             candidates_seen += 1
             if len(candidates) == 12:
                 continue
-            preview = "[SUPPRESSED PRIVATE KEY]" if contains_private_key(decoded) else decoded[:160].decode("utf-8", "replace")
+            preview = ("[SUPPRESSED KEY/JSON CONTAINER]" if contains_private_key(decoded) or looks_like_json(decoded)
+                       else decoded[:160].decode("utf-8", "replace"))
             candidates.append({"encoding": encoding, "source_offset": match.start(), "source_length": len(token),
                                "decoded_length": len(decoded), "decoded_sha256": hashlib.sha256(decoded).hexdigest(),
                                "decoded_preview": preview, "preview_truncated": len(decoded) > 160})
@@ -118,32 +120,17 @@ def rsa_parameters(data: bytes) -> dict:
         representation = str(value)
         if len(representation) > 4096 or not re.fullmatch(r"(?:0x[0-9a-fA-F]+|[0-9]+)", representation):
             continue
-        values[key] = int(representation, 16 if representation.startswith("0x") else 10)
+        number = int(representation, 16 if representation.startswith("0x") else 10)
+        # A 4096-character hex input can exceed Python's decimal conversion guard.
+        if number.bit_length() > 13600:
+            continue
+        values[key] = number
         locations[key] = location
-    findings = []
-    n, e, c = values.get("n"), values.get("e"), values.get("c")
-    if n is not None:
-        if n <= 1:
-            findings.append("n is not a valid positive RSA modulus greater than 1")
-        else:
-            if n % 2 == 0:
-                findings.append("n is even; divisibility by 2 observed")
-            if math.isqrt(n) ** 2 == n:
-                findings.append("n is a perfect square")
-            if e is not None:
-                if e <= 1 or e >= n:
-                    findings.append("e is outside the conventional 1 < e < n range")
-                divisor = math.gcd(e, n)
-                if 1 < divisor < n:
-                    findings.append(f"gcd(e, n) reveals a nontrivial divisor: {divisor}")
-            if c is not None and c >= n:
-                findings.append("c is outside the usual ciphertext representative range 0 <= c < n")
-    if e is not None and e in {3, 5, 7}:
-        findings.append("Small public exponent observed; exploitation depends on padding and message conditions")
+    findings = rsa_observations(values.get("n"), values.get("e"), values.get("c"))
     return {"parameters": {key: {"decimal": str(value), "bits": value.bit_length(), "source": locations[key]}
                            for key, value in values.items()}, "observations": findings,
             "duplicate_assignments_ignored": duplicates,
-            "limits": "Only literal n/e/c in flat JSON or assignment lines. No eval, import, factoring, or padding verification."}
+            "limits": "Only literal n/e/c in flat JSON or assignment lines; at most 4096 input characters and 13600 bits per integer. No eval, import, factoring, or padding verification."}
 
 
 def collect_crypto(report: Report, source: FileInput, runner: Runner) -> None:
@@ -152,10 +139,28 @@ def collect_crypto(report: Report, source: FileInput, runner: Runner) -> None:
                refs=["E001"], notes=sampling_notes(stats))
     if source.profile["format_hint"] in {"pcap", "pcapng"}:
         for check_id, title in (("K002", "Encoding candidates"), ("K003", "Literal RSA parameter checks"),
-                                ("K004", "PEM public components or certificate metadata")):
+                                ("K004", "PEM public components or certificate metadata"),
+                                ("K005", "JWK/JWKS public RSA parameters")):
             report.add(check_id, title, "skipped", notes=[
                 "Capture metadata-only export applies across category overrides; use --category forensics for capture structure."])
         return
+    if source.profile["format_hint"] == "json":
+        status, data, notes = inspect_jwk(source.data)
+        report.add("K002", "Encoding candidates", "skipped", notes=[
+            "JSON export guard: arbitrary encoded values and decoded previews are suppressed."])
+        if status == "not_applicable":
+            params = rsa_parameters(source.data)
+            report.add("K003", "Literal RSA parameter checks", "complete" if params["parameters"] else
+                       ("skipped" if "reason" in params else "no_match"), params, refs=["E001"])
+        else:
+            report.add("K003", "Literal RSA parameter checks", "skipped", notes=[
+                "JWK or unadmitted JSON: public parameter analysis is confined to K005."])
+        report.add("K004", "PEM public components or certificate metadata", "skipped", notes=[
+            "JSON export guard: no native key parser is invoked."])
+        report.add("K005", "JWK/JWKS public RSA parameters", status, data, refs=["E001"], notes=notes)
+        return
+    report.add("K005", "JWK/JWKS public RSA parameters", "not_applicable", notes=[
+        "Requires a local JSON object/array prefix or .json/.jwk/.jwks extension; encoded or embedded JWKs are not unpacked."])
     if source.profile["private_key_marker"]:
         report.add("K002", "Encoding candidates", "skipped", notes=["Private-key container: payload previews suppressed."])
         report.add("K003", "Literal RSA parameter checks", "skipped", notes=["Private-key container: only public-component export is attempted."])

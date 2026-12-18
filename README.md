@@ -2,7 +2,7 @@
 
 Local CTF triage with traceable evidence for analysts and LLMs.
 
-**Version: 0.3.0a2 — bounded soft-404 controls.** Maintainer: **krnlbash**.
+**Version: 0.3.0a3 — public JWK/JWKS triage.** Maintainer: **krnlbash**.
 Target platform: Kali Linux; Python 3.11+. The maintainer reports successful
 0.1.0a1 testing on Kali rolling with Python 3.14.7, including all 59 original
 tests and 60 after a local curl-diagnostic regression was added. Later changes,
@@ -22,12 +22,15 @@ send anything to an LLM, or guarantee that an LLM's conclusions are correct.
 | Web exploitation | GET response/redirect evidence, explicit custom CA trust, selected headers, HTML forms/scripts, optional robots/Git HEAD/environment probes with two missing-path controls per artifact | No crawler, authenticated session, JavaScript execution, fuzzing, repository download or automatic exploit validation |
 | Pwn | ELF headers, static NX/PIE/RELRO/canary indicators, libraries and selected symbols; PE32/PE32+ headers, sections, mitigation declarations, imports/exports and trailing-data accounting | No `ldd`, target execution, gadget discovery, DLL resolution or runtime protection claims |
 | Reverse engineering | ELF/PE evidence plus grouped strings/offsets and language/runtime hints; PE named/ordinal imports, exports and forwarders | No decompiler, call graph, emulator, unpacker or signature verification |
-| Cryptography | Byte statistics, bounded one-layer hex/base64 candidates, literal RSA n/e/c sanity checks, PEM public components/X.509 metadata | No factoring service, brute force, private-key dump, trust verification or encrypted-key unlocking |
+| Cryptography | Byte statistics, bounded one-layer hex/base64 candidates, literal RSA n/e/c sanity checks, PEM public components/X.509 metadata, local RSA JWK/JWKS public n/e with field provenance | No factoring service, brute force, private-key dump, trust verification or encrypted-key unlocking |
 | Digital forensics | File identity, PNG chunks/CRC/trailing data, ZIP directory risks, classic PCAP/PCAPNG structure plus bounded Ethernet/SLL/raw-IP and TCP/UDP/ICMP/ARP header summaries | No extraction, image decompression, disk/memory-image analysis, payload export, reassembly or application detection |
 
 File categories share a complete snapshot SHA-256, source filesystem timestamps,
 native format identification, a 64-byte header preview and selected ASCII/UTF-16
-strings. Private-key PEM markers suppress generic header/string previews.
+strings where export policy permits them. JSON candidates suppress raw/native
+previews across category overrides; K005 exports only admitted RSA public n/e.
+Malformed or oversized candidates remain guarded. See [JWK scope and bounds](docs/JWK.md).
+Private-key PEM markers suppress generic header/string previews.
 PCAP and PCAPNG use built-in identification and suppress raw header/string previews,
 generic native metadata and crypto payload previews, including category
 overrides. They report numeric capture structure and selected protocol fields without
@@ -77,6 +80,7 @@ the prepared source ZIP already excludes generated runs and local environments.
 .venv/bin/wired2ai triage ./challenge --category re --out ./runs/re-01
 .venv/bin/wired2ai triage examples/pe-demo.bin --category re --out ./runs/pe-01
 .venv/bin/wired2ai triage ./cipher.txt --category crypto --out ./runs/crypto-01
+.venv/bin/wired2ai triage examples/jwks-demo.json --out ./runs/jwks-01
 .venv/bin/wired2ai triage ./capture.pcap --category forensics --out ./runs/forensics-01
 .venv/bin/wired2ai triage examples/pcapng-demo.pcapng --out ./runs/pcapng-01
 .venv/bin/wired2ai triage examples/packet-demo.pcap --out ./runs/packets-01
@@ -124,7 +128,7 @@ checks can still be inconclusive. Byte/token limits, unavailable controls and
 capped name selection produce partial results with reasons. The brief surfaces
 both classifications. See [web controls and limits](docs/WEB-CONTROLS.md).
 
-`--category auto` selects RE for ELF/MZ inputs, crypto for text, and forensics for
+`--category auto` selects RE for ELF/MZ inputs, crypto for text/JSON candidates, and forensics for
 other files. This is a convenience heuristic; specify the category when you know
 the challenge. Pwn and RE intentionally share their low-level ELF collectors.
 An existing `--out` path is always rejected. Omitting it creates a unique directory
@@ -220,7 +224,7 @@ of a workflow file is not evidence of a passing run. The repository includes a [
 ## Publishing through the browser
 
 The maintainer's workflow is **GitHub browser uploads for every version**.
-The browser-upload ZIP contains all 89 repository files, including
+The browser-upload ZIP contains all 96 repository files, including
 `pyproject.toml`, `.gitignore`, and `.github/workflows/ci.yml`. Extract it on
 Windows, open the extracted folder, and drag its contents into GitHub's
 **Add file → Upload files** page. `README.md`, `pyproject.toml`, and `src/`
@@ -230,8 +234,8 @@ The archive is source-only: everything inside is intended for the repository.
 Installation uses the source command above. Uploading extracted files creates
 GitHub commits; it does not import a separate local Git history or tag. Create
 the alpha tag and pre-release through GitHub's Releases page when ready.
-The Python version `0.3.0a2` corresponds to the release label
-`v0.3.0-alpha.2`. See the [browser release guide](docs/RELEASING.md) for the
+The Python version `0.3.0a3` corresponds to the release label
+`v0.3.0-alpha.3`. See the [browser release guide](docs/RELEASING.md) for the
 complete procedure and updates to later versions.
 
 This initial implementation was developed with Codex assistance; project

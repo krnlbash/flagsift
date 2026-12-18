@@ -5,5 +5,6 @@ __pycache__/
 build/
 dist/
 wired2ai-runs/
+runs/
 *.bundle
 .DS_Store

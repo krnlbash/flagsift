@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0a3 — 2026-10-23
+
+Third web/crypto increment; release label `v0.3.0-alpha.3`.
+
+- Add K005 for local JWK/JWKS RSA public n/e with decimal values, bit lengths, JSON paths and E001 snapshot provenance. Reuse conservative literal-RSA arithmetic observations.
+- Admit bounded UTF-8 JSON before selecting up to 16 keys; reject ambiguous duplicates, malformed encodings and oversized integers without guessing. Report mixed sets and selection limits with explicit counts/statuses.
+- Apply a JSON export guard before raw collectors across all file categories. Omit private/symmetric fields, arbitrary metadata and unknown values, including when JSON parsing fails; call no native parser for JSON candidates.
+- Retain flat literal n/e/c JSON via K003 after admission. Bound literal integer serialization so long hex inputs cannot overflow Python's decimal conversion guard. Suppress JSON content in one-layer decoded previews; this does not remove every encoded secret from other generic outputs.
+- Preserve a compact public-key summary in Markdown, add format/bounds documentation and a public toy JWKS example with its actual report.
+- Add 32 regression/integration tests, including an OpenSSL-generated private-key omission fixture. Refresh all examples and the complete browser-upload archive; retain previous web, packet, PE and forensics capabilities.
+
+Manual Kali testing remains **pending** at the maintainer's request. Local
+installed-package verification is recorded separately in `docs/VALIDATION.md`.
+
 ## 0.3.0a2 — 2026-10-23
 
 Second web/crypto increment; release label `v0.3.0-alpha.2`.

@@ -85,6 +85,10 @@ def collect_binary(report: Report, source: FileInput, runner: Runner, strings: d
                    {"format_hint": source.profile["format_hint"]},
                    notes=["This release supports ELF and bounded PE32/PE32+ metadata. Shared file evidence remains available."])
     if report.category == "re":
+        if strings.get("suppressed"):
+            report.add("R005", "RE leads from selected strings", "skipped", notes=[
+                "JSON export guard: C004 strings were suppressed; no string-group analysis attempted."])
+            return
         groups = {"urls_paths": [], "runtime_hints": [], "challenge_keywords": []}
         for item in strings.get("strings", []):
             text = item["text"]
