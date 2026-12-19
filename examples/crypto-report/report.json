@@ -2,10 +2,10 @@
   "schema_version": "0.1",
   "tool": {
     "name": "wired2ai",
-    "version": "0.3.0a3"
+    "version": "0.4.0a1"
   },
   "category": "crypto",
-  "started_at": "2026-10-23T16:01:07.470537+00:00",
+  "started_at": "2026-10-24T07:18:09.065374+00:00",
   "target": {
     "kind": "file",
     "name": "crypto-demo.txt",
@@ -14,7 +14,7 @@
     "hash_scope": "complete snapshot",
     "format_hint": "text",
     "source_mtime_ns": 1792645058934514541,
-    "source_ctime_ns": 1792769937045811811,
+    "source_ctime_ns": 1792825298954652431,
     "ctime_meaning": "inode change time, not creation time",
     "private_key_marker": false,
     "category_selection": "explicit"
@@ -44,7 +44,7 @@
         "hash_scope": "complete snapshot",
         "format_hint": "text",
         "source_mtime_ns": 1792645058934514541,
-        "source_ctime_ns": 1792769937045811811,
+        "source_ctime_ns": 1792825298954652431,
         "ctime_meaning": "inode change time, not creation time",
         "private_key_marker": false
       }
@@ -240,7 +240,7 @@
       "returncode": 0,
       "stdout": "ASCII text\n",
       "stderr": "",
-      "duration_ms": 6,
+      "duration_ms": 5,
       "output_truncated": false,
       "id": "E002",
       "kind": "command",

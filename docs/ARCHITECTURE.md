@@ -27,6 +27,7 @@ writing the JSON, evidence files and size-bounded Markdown brief.
 | `web.py` | HTTP(S) scope, redirects, trust-policy evidence, metadata, HTML structure and optional probes |
 | `tls.py` | Bounded certificate-only CA admission, private snapshot and bundle metadata |
 | `soft404.py` | Bounded text normalization, control consistency and numeric similarity metadata; no body-feature export |
+| `reuse.py` | Bounded report admission, identity/reference/limit checks and a generic offline brief renderer with a separate receipt |
 | `report.py` | Common check/evidence contract, redaction, private files and Markdown budget |
 
 There is intentionally no general-purpose plugin loader in this alpha.
@@ -118,3 +119,15 @@ preflight, strict whole-document JSON admission, then bounded key selection.
 Only RSA n/e and fixed structural metadata leave the parser. K003 can still
 read admitted non-JWK literal JSON; generic K002 previews remain suppressed.
 See [JWK boundaries and primary references](JWK.md).
+
+## Offline report reuse
+
+The `validate` and `brief` paths branch before runner creation or collector
+dispatch. A complete size-limited report snapshot is hashed, JSON is admitted
+with depth/string/node limits, and the supported envelope plus selected
+cross-field references/limits are checked. No paths, URLs or recorded commands
+inside that document are followed. Collector data is opaque except for explicit
+reference/identity contracts; a generic fenced renderer avoids live-collector
+shape assumptions. The original report is never rewritten or relabeled as a new
+collection. `reuse.json` describes the new rendering and its omissions/hashes;
+it is a separate format from report envelope 0.1. See [reuse](REUSE.md).

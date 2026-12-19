@@ -97,6 +97,22 @@ coverage are not established by the synthetic tests.
 Evidence records are sanitized and bounded; they are not a forensic evidence
 archive. Keep original artifacts separately. Reading a source can affect atime.
 
+## Imported reports
+
+`validate` and `brief` treat report JSON as hostile input. Bounded whole-document
+admission rejects ambiguous keys, broken references and unsupported versions;
+it is not authenticity, observation-truth or complete collector-data validation.
+Recorded limits remain claims. Imported URLs, commands, artifact paths and sibling
+evidence files are never followed. Source reports are not rewritten.
+
+The new renderer fences imported text, preserves producer versus renderer
+identity, hashes the source bytes and reapplies existing best-effort redaction.
+An old or edited report can still contain secrets outside those patterns.
+Collector-specific omission policies cannot all be reconstructed after export.
+Evidence bodies and imported handling instructions are not copied into the new
+brief. Review every export; structure validation does not neutralize prompt
+injection. See [reuse bounds and behavior](docs/REUSE.md).
+
 ## Reporting a problem
 
 Report reproducible failures with a harmless minimized fixture and the output

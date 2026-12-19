@@ -2,10 +2,10 @@
   "schema_version": "0.1",
   "tool": {
     "name": "wired2ai",
-    "version": "0.3.0a3"
+    "version": "0.4.0a1"
   },
   "category": "re",
-  "started_at": "2026-10-23T16:01:07.610375+00:00",
+  "started_at": "2026-10-24T07:18:09.198234+00:00",
   "target": {
     "kind": "file",
     "name": "pe-demo.bin",
@@ -14,7 +14,7 @@
     "hash_scope": "complete snapshot",
     "format_hint": "pe_candidate",
     "source_mtime_ns": 1792645058935603567,
-    "source_ctime_ns": 1792769937045811811,
+    "source_ctime_ns": 1792825298954652431,
     "ctime_meaning": "inode change time, not creation time",
     "private_key_marker": false,
     "category_selection": "explicit"
@@ -44,7 +44,7 @@
         "hash_scope": "complete snapshot",
         "format_hint": "pe_candidate",
         "source_mtime_ns": 1792645058935603567,
-        "source_ctime_ns": 1792769937045811811,
+        "source_ctime_ns": 1792825298954652431,
         "ctime_meaning": "inode change time, not creation time",
         "private_key_marker": false
       }

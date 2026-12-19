@@ -13,6 +13,7 @@ represent coherent capabilities, not a schedule for generating GitHub activity.
 | 0.3.0a1 | Explicit certificate-only HTTPS CA bundles, traceable trust choice and strict TLS fixtures | Installed-package suite and local HTTPS demo; manual Kali/custom-backend acceptance deferred |
 | 0.3.0a2 | Two missing-path controls per artifact, bounded dynamic-body comparison and explicit inconclusive findings | Installed-package regression suite, prior-version false-positive fixtures and local demo; combined Kali testing pending |
 | 0.3.0a3 | Local RSA JWK/JWKS public n/e, bounded JSON admission and export guards | Installed-package suite, generated-key omission fixtures and public example; manual Kali testing pending |
+| 0.4.0a1 | Offline report validation and selected-check brief reuse, with source/rendered identity receipts | Installed-package suite, malformed/import omission fixtures and archived-report compatibility checks; manual Kali testing pending |
 | 0.1.0 stable / 0.1.x | Kali validation, parser compatibility fixes, sharper failure reporting | Reproduced installation on a clean Kali VM, recorded doctor output, no unresolved critical regression |
 | 0.2.0 | Deeper forensics/RE: PCAPNG, selected packet dissection, improved PE detail | Bounded malformed-input fixtures and useful evidence beyond the alpha |
 | 0.3.0 | Better web/crypto: explicit custom CA support, stronger soft-404 handling, richer crypto formats | Negative controls, no secret-export regression, reproducible examples |
@@ -21,8 +22,8 @@ represent coherent capabilities, not a schedule for generating GitHub activity.
 
 ## Next concrete issues
 
-1. Validate the current 0.3.0a3 package together on Kali when the maintainer is
-   ready, including the inherited reporting fixes, ExifTool, PCAPNG, PE, packet-header, custom-CA HTTPS, soft-404 and JWK cases.
+1. Validate the current 0.4.0a1 package together on Kali when the maintainer is
+   ready, including the inherited reporting fixes, ExifTool, PCAPNG, PE, packet-header, custom-CA HTTPS, soft-404, JWK and offline report reuse cases.
    The maintainer's 0.1.0a1 validation is recorded in `docs/VALIDATION.md`;
    retain version-specific results and inspect the JSON/Markdown contents.
 2. Add the first false-positive or missed-observation regression from a real,
@@ -32,10 +33,11 @@ represent coherent capabilities, not a schedule for generating GitHub activity.
    LLM, compare the same model/settings with and without the report; do not
    claim reduced hallucination without measurement.
 4. Tighten redaction and schema contracts before expanding collectors.
-5. Next feature candidate: offline report validation/reuse, checking evidence
-   references and version/limit contracts before producing a fresh bounded brief.
-   Do not run commands or trust instructions found in imported reports. Keep
-   extraction and external plugins deferred until their boundaries have fixtures.
+5. Next feature candidate: evaluated brief prioritization, using a small fixture
+   corpus to rank useful observations under a byte budget without hiding failed
+   checks or overstating evidence. Preserve deterministic selection and explicit
+   omissions. Keep extraction and external plugins deferred until their boundaries
+   have fixtures; imported report commands remain data only.
    Further packet decoding and deeper PE structures need independent-reader
    comparisons and representative redistributable captures/binaries first.
 
@@ -50,6 +52,10 @@ compatibility claims.
 The maintainer has chosen to group VM testing into a later session. Local
 developer checks continue to catch regressions; they are not labeled as Kali
 acceptance. The same later session should cover permitted MSVC/MinGW PE samples.
+
+0.4.0a1 begins report reuse with a deliberately restricted import profile. It
+does not implement artifact extraction, complete collector-data validation or
+measured context prioritization, and does not close any pending manual gate.
 
 The earlier 200-entry catalog is a planning backlog. It is not a shipped feature
 count or an obligation to implement every proposed check.

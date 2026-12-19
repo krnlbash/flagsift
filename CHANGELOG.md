@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0a1 — 2026-10-24
+
+First report-reuse increment; release label `v0.4.0-alpha.1`.
+
+- Add offline `validate REPORT.json [--json]` for a bounded supported envelope, unique IDs, evidence references, recorded-limit consistency and snapshot identity agreement. Reject unsupported source versions and malformed/ambiguous JSON with fixed diagnostics.
+- Add `brief REPORT.json --out DIR [--checks ID ...] [--markdown-kib N]` to render selected checks without native commands, network requests or source-artifact/sibling-evidence reads. Keep original check statuses and source order.
+- Write a separate `reuse.json` receipt with source hash/version/time, renderer version/time, selected/omitted IDs and the actual Markdown hash/byte length. Never rewrite or relabel the source as a new collection.
+- Use a generic fenced renderer for untrusted collector data, reapply best-effort redaction, keep explicit truncation/omission records and enforce the complete UTF-8 byte budget. Do not copy evidence bodies or imported handling instructions.
+- Add 36 regression/integration test methods for malformed/oversized imports, reference/type errors, offline behavior, source preservation, permissions and rendering bounds. Refresh all seven existing examples and add a single-check reused brief.
+- Keep previous category collectors unchanged. Package all 100 source files for the established browser-upload workflow.
+
+Validation is structural/reference checking, not authenticity, observation-truth
+or complete collector-data verification. Manual Kali testing remains **pending**.
+
 ## 0.3.0a3 — 2026-10-23
 
 Third web/crypto increment; release label `v0.3.0-alpha.3`.

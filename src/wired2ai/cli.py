@@ -19,6 +19,7 @@ from .crypto import collect_crypto
 from .files import common_file, snapshot_input
 from .forensics import collect_forensics
 from .report import Report, clean_text
+from .reuse import ReuseError, load_report, validation_summary, write_brief
 from .runner import Runner, TOOLS
 from .web import collect_web, display_url, validate_url
 
@@ -45,6 +46,14 @@ def parser() -> argparse.ArgumentParser:
     commands = root.add_subparsers(dest="command", required=True)
     doctor = commands.add_parser("doctor", help="Show the host and optional native tools")
     doctor.add_argument("--json", action="store_true", help="Emit machine-readable diagnostics")
+    validate = commands.add_parser("validate", help="Validate an existing report.json offline; no collectors run")
+    validate.add_argument("report", type=Path)
+    validate.add_argument("--json", action="store_true", help="Emit validation metadata or a fixed error as JSON")
+    brief = commands.add_parser("brief", help="Render an existing report.json offline into a new brief directory")
+    brief.add_argument("report", type=Path)
+    brief.add_argument("--out", type=Path, required=True, help="New output directory; never overwritten")
+    brief.add_argument("--markdown-kib", type=bounded_int(8, 256), default=32, help="UTF-8 byte budget in KiB (default: 32)")
+    brief.add_argument("--checks", nargs="+", metavar="ID", help="Select existing check IDs; source order is preserved")
     triage = commands.add_parser("triage", help="Inspect a regular file without executing it")
     triage.add_argument("target", type=Path)
     triage.add_argument("--category", choices=["auto", "pwn", "re", "crypto", "forensics"], default="auto")
@@ -91,6 +100,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "doctor":
             return diagnose(args.json)
+        if args.command in {"validate", "brief"}:
+            return reuse_command(args)
         output = args.out or Path("wired2ai-runs") / (datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + secrets.token_hex(4))
         if output.exists() or output.is_symlink():
             raise ValueError("Output path already exists; choose a new directory")
@@ -137,3 +148,32 @@ def main(argv: list[str] | None = None) -> int:
         return 130
     finally:
         os.umask(old_umask)
+
+
+def reuse_command(args) -> int:
+    try:
+        loaded = load_report(args.report)
+        if args.command == "validate":
+            summary = validation_summary(loaded)
+            if args.json:
+                print(json.dumps(summary, indent=2))
+            else:
+                print(f"Valid supported report: {summary['check_count']} checks, {summary['evidence_count']} evidence records.")
+                print(f"Producer: wired2ai {summary['producer_version']} | SHA-256: {summary['source_report_sha256']}")
+                print("Structure/references only; authenticity and observation truth remain unverified. No collectors ran.")
+        else:
+            write_brief(loaded, args.out, args.markdown_kib * 1024, args.checks)
+            print(f"Brief: {clean_text(str(args.out.absolute() / 'context.md'))}")
+            print("Receipt: reuse.json. Imported claims remain untrusted; no target or model request was made.")
+        return 0
+    except (OSError, ValueError) as exc:
+        # Filesystem errors may contain filenames; report-data errors use only fixed text/positions.
+        if isinstance(exc, OSError):
+            status, message = "error", "Report input or output could not be accessed safely: " + (exc.strerror or "filesystem error")
+        else:
+            status, message = (exc.status if isinstance(exc, ReuseError) else "error"), str(exc)
+        if args.command == "validate" and args.json:
+            print(json.dumps({"status": status, "error": message, "validator_version": __version__}, indent=2))
+        else:
+            print("wired2ai: " + clean_text(message), file=sys.stderr)
+        return 2

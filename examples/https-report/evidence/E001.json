@@ -7,7 +7,7 @@
   "scope": "every HTTPS request, including allowed redirects and probes",
   "note": "Trust configuration only; loading certificates does not verify a peer. Consult each HTTP response result.",
   "bundle": {
-    "sha256": "c3509751fc2935b05995732e0c2bafd38b25176c47d3f3da7a540cb3bf132651",
+    "sha256": "28ff48d7ccc3f434bd99fcc7d0386b41d4324e6d60e1cca4c0b76828021b6ce8",
     "size_bytes": 603,
     "certificate_blocks": 1,
     "hash_scope": "complete certificate-only PEM snapshot"

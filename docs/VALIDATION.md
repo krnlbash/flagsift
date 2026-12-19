@@ -17,6 +17,7 @@ with that report for independent replay.
 | 0.3.0a1 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-22 UTC | Installed final wheel: 180 tests passed, no skips; custom-CA HTTPS fixtures verified; combined Kali acceptance deferred |
 | 0.3.0a2 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-23 UTC | Fresh installed wheel: 211 tests passed, no skips; dynamic-fallback regressions and demo verified; manual Kali testing pending |
 | 0.3.0a3 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-23 UTC | Fresh installed wheel: 243 tests passed, no skips; public JWK/JWKS and private-field omission fixtures verified; manual Kali testing pending |
+| 0.4.0a1 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-24 UTC | Fresh installed wheel: 279 tests passed, no skips; 18 archived reports admitted/rendered; manual Kali acceptance pending |
 
 ## Environment details
 
@@ -27,13 +28,101 @@ with that report for independent replay.
 | file | 5.45 | 5.47 |
 | GNU readelf | Binutils 2.42 | Binutils 2.47 |
 | OpenSSL CLI / curl TLS backend | 3.0.13 / OpenSSL 3.0.13 | CLI 3.6.4; curl backend not supplied |
-| Python ssl library (0.3.0a1–a3 runs) | OpenSSL 3.5.8 | Not supplied |
+| Python ssl library (0.3.0a1–0.4.0a1 runs) | OpenSSL 3.5.8 | Not supplied |
 | curl | 8.5.0 | 8.22.0 |
 | ExifTool | Not installed; unavailable handling exercised | 13.55, found by doctor; forensic category runs reported successful |
 | Installation | Offline wheel build, fresh venv, installed wheel | git clone, venv, pip install .; later editable installation |
 
 The Kali installation method does not change the maintainer's publishing
 preference: all GitHub updates and releases use the browser.
+
+## 0.4.0a1 development verification
+
+Verified on 2026-10-24 UTC; the final installed suite finished at 07:18:08 UTC.
+Built the final wheel offline and installed it into a new virtual environment.
+Tests ran outside the source repository with `PYTHONPATH` unset; the imported
+package path was the new environment's `site-packages`. Packaging compared all
+runtime module bytes against that tested wheel.
+
+```text
+wired2ai 0.4.0a1
+Ran 279 tests in 4.565s
+OK
+```
+
+All 279 tests passed without skips, including 36 new admission, rendering and CLI
+test methods. The duration is one regression result, not a benchmark. Coverage:
+
+- Current seven example reports and supported producer-version/category envelope
+  fixtures; unsupported versions and missing/extra fields are refused.
+- Duplicate JSON names including escaped aliases, malformed UTF-8/JSON,
+  non-finite numbers, surrogate characters and escaped-name collisions.
+- Exact/over boundaries for 8 MiB input, 32-container depth, 1,048,576-character
+  strings, 128 checks and 1,024 evidence records; node/delimiter and numeric caps.
+- Unique/category-consistent check IDs, evidence existence and cardinality,
+  nested probe/control references, TLS evidence kinds and declared reference sets.
+- Boolean-versus-integer recorded limits, request counts/budgets, timestamp
+  calendars/timezones and target/snapshot/C001 hash/size agreement.
+- Untrusted collector shapes render generically without depending on live
+  collector summaries. Validation remains narrower than full collector-data
+  correctness; malformed category payloads are not all detected.
+- Check selection, source ordering, complete UTF-8 byte budgets, long Unicode
+  metadata/notes, extreme backtick runs, HTML/control text, excerpt/omission
+  records and independent recomputation of the rendered-file hash.
+- Reapplication of best-effort secret patterns, unchanged input contents,
+  explicit producer-versus-renderer identity, private output permissions and
+  no overwrite. Invalid imports/selections create no output directory.
+- Subprocess and socket creation are blocked by test doubles during reuse.
+  Recorded command sentinels never execute; invalid sibling evidence links
+  are not read. Missing inputs, directories, symlinks and FIFOs fail promptly.
+- Source failed-check statuses remain failed while structural validation can
+  still succeed. Machine JSON distinguishes invalid, unsupported and I/O errors.
+
+The final installed reader also admitted and rendered real report bytes from
+three preserved source archives, with an 8 KiB brief budget each:
+
+| Archived producer | Reports checked |
+| --- | --- |
+| 0.3.0a1 | 5 |
+| 0.3.0a2 | 6 |
+| 0.3.0a3 | 7 |
+
+All 18 passed the supported import profile and rendered within budget with their
+original producer version retained. This is compatibility for those archived
+examples, not proof that every possible older report fits the import bounds.
+Earlier 0.1/0.2 producer labels were exercised with envelope fixtures; original
+archives from those versions were not replayed in this session.
+
+The final installed CLI regenerated all seven collection examples, then validated
+the new reports through `validate --json`. Results remain:
+
+| Example | Actual collection statuses |
+| --- | --- |
+| Literal crypto | 7 complete, 2 not applicable |
+| Public JWKS | 4 complete, 5 skipped |
+| PCAPNG | 5 complete, 3 skipped |
+| PE / RE | 9 complete |
+| Packet headers | 4 complete, 3 skipped, 1 partial |
+| Local HTTPS with explicit CA | 5 complete; nine evidence records |
+| Dynamic soft-404 | 5 complete; eight HTTP records; both W005 classifications inconclusive |
+
+The installed `brief` command selected only K005 from the new JWKS report with
+an 8 KiB budget. The actual `context.md` was 3,766 bytes, contained the complete
+selected check and listed the other eight as unselected. Its receipt matched
+the source report hash and the rendered-file hash. That Markdown is committed
+as `examples/jwks-brief.md`; the command reproduces the accompanying receipt.
+Packaging checks the committed example sidecars and references separately;
+the importer intentionally does not open arbitrary sibling evidence files.
+
+The release contains 100 source files. Archive entries, relative documentation
+links, example input hashes, output budgets and runtime-wheel byte agreement
+were checked during packaging. No external JSON Schema validator, full JOSE
+validator or complete collector-data audit is claimed.
+
+Manual Kali acceptance stays **pending** at the maintainer's request, including
+all earlier increments. Hosted GitHub Actions and ExifTool on this development
+host remain unverified. The new importer is bounded and offline, not an OS
+sandbox, authenticity verifier or demonstration of LLM accuracy/time savings.
 
 ## 0.3.0a3 development verification
 
@@ -520,7 +609,7 @@ These checks do not replace a corpus of independently reviewed real challenges.
 
 ## Remaining coverage and release gates
 
-- Run the complete 0.3.0a3 package on Kali, including ExifTool, the inherited
+- Run the complete 0.4.0a1 package on Kali, including ExifTool, the inherited
   a2 reporting fixes, probe skipping and the TLS test log. Record the installed
   OS/Python/tool versions; the new work does not close the earlier Kali gate.
 - Inspect real dumpcap PCAPNG files, multiple interfaces/sections, snaplen
@@ -546,6 +635,10 @@ These checks do not replace a corpus of independently reviewed real challenges.
   K005 public paths/counts, private/symmetric field omission in every export,
   JSON guards under category overrides and explicit limit/unsupported statuses.
   Keep test keys disposable and never upload their source or raw values.
+- Run offline `validate` and `brief` on current and preserved local reports.
+  Confirm source contents remain unchanged, invalid references/versions are
+  refused, selected statuses survive, and receipt hashes match. Inspect output
+  before sharing; validation is not authenticity or complete payload validation.
 - A passing hosted GitHub Actions run remains unverified here. Check the actual
   Actions result after uploading this release.
 - ARM Linux, other Python versions, parser fuzzing, strong isolation, forensic
@@ -573,9 +666,11 @@ README. From the folder containing `pyproject.toml`, install from source and run
 .venv/bin/wired2ai triage examples/packet-demo.pcap --category forensics
 .venv/bin/python examples/make_https_demo.py --out ./runs/https-acceptance
 .venv/bin/python examples/make_soft404_demo.py --out ./runs/soft404-acceptance
+.venv/bin/wired2ai validate examples/jwks-report/report.json --json
+.venv/bin/wired2ai brief examples/jwks-report/report.json --checks K005 --markdown-kib 8 --out ./runs/reuse-acceptance
 ```
 
-The version should be `0.3.0a3`; the suite currently contains 243 tests. Record any
+The version should be `0.4.0a1`; the suite currently contains 279 tests. Record any
 skips as reduced coverage. Repeat the PNG trailer/invalid-byte and capped-result
 cases and inspect both JSON and Markdown. Save the actual environment and test
 results before claiming that this release has been validated on Kali. These
@@ -593,9 +688,15 @@ verdict. For packet headers, compare F004 against `docs/PACKETS.md`, then compar
 permitted real captures with a current independent reader. Include Linux SLL2,
 fragments, snaplen truncation and unsupported link types. This one session can
 cover the accumulated reporting, PCAPNG, PE, packet-summary, custom-CA and
-soft-404 and public JWK work. For the dynamic-fallback demo, expect a completed W005 with both
+soft-404, public JWK and offline reuse work. For the dynamic-fallback demo, expect a completed W005 with both
 classifications inconclusive; a successful process exit does not mean exposure.
 
 For JWK, compare K005 with `docs/JWK.md`: two public pairs from the example,
 with n=49 flagged as a square. Check every generated file when repeating private
 field omission cases; a complete K005 does not mean a trusted or secure key.
+
+For report reuse, inspect `reuse.json` as documented in `docs/REUSE.md`. Verify
+its source and Markdown hashes independently; distinguish the original producer
+version/time from the new renderer version/time. A valid envelope can still
+contain untrue observations or sensitive content. This check remains deferred
+until the combined manual Kali session.

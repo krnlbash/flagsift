@@ -2,7 +2,7 @@
 
 Local CTF triage with traceable evidence for analysts and LLMs.
 
-**Version: 0.3.0a3 — public JWK/JWKS triage.** Maintainer: **krnlbash**.
+**Version: 0.4.0a1 — offline report validation and reuse.** Maintainer: **krnlbash**.
 Target platform: Kali Linux; Python 3.11+. The maintainer reports successful
 0.1.0a1 testing on Kali rolling with Python 3.14.7, including all 59 original
 tests and 60 after a local curl-diagnostic regression was added. Later changes,
@@ -134,6 +134,23 @@ the challenge. Pwn and RE intentionally share their low-level ELF collectors.
 An existing `--out` path is always rejected. Omitting it creates a unique directory
 under `wired2ai-runs/`.
 
+## Reuse an existing report
+
+Validate a saved report or make a smaller brief from selected checks without
+revisiting the target:
+
+```bash
+.venv/bin/wired2ai validate ./runs/jwks-01/report.json --json
+.venv/bin/wired2ai brief ./runs/jwks-01/report.json --checks K005 --markdown-kib 8 --out ./runs/jwks-brief
+```
+
+The new directory contains `context.md` and `reuse.json`, a receipt with the
+source report hash/version, selection/omission records and rendered-file hash.
+Validation checks supported structure, evidence references and recorded limits;
+it does not authenticate the source or verify its claims. No commands, URLs or
+sibling evidence files from the report are opened. See [report reuse](docs/REUSE.md)
+for import bounds, supported versions and exit codes.
+
 ## Read the result
 
 Each run creates:
@@ -224,7 +241,7 @@ of a workflow file is not evidence of a passing run. The repository includes a [
 ## Publishing through the browser
 
 The maintainer's workflow is **GitHub browser uploads for every version**.
-The browser-upload ZIP contains all 96 repository files, including
+The browser-upload ZIP contains all 100 repository files, including
 `pyproject.toml`, `.gitignore`, and `.github/workflows/ci.yml`. Extract it on
 Windows, open the extracted folder, and drag its contents into GitHub's
 **Add file → Upload files** page. `README.md`, `pyproject.toml`, and `src/`
@@ -234,8 +251,8 @@ The archive is source-only: everything inside is intended for the repository.
 Installation uses the source command above. Uploading extracted files creates
 GitHub commits; it does not import a separate local Git history or tag. Create
 the alpha tag and pre-release through GitHub's Releases page when ready.
-The Python version `0.3.0a3` corresponds to the release label
-`v0.3.0-alpha.3`. See the [browser release guide](docs/RELEASING.md) for the
+The Python version `0.4.0a1` corresponds to the release label
+`v0.4.0-alpha.1`. See the [browser release guide](docs/RELEASING.md) for the
 complete procedure and updates to later versions.
 
 This initial implementation was developed with Codex assistance; project

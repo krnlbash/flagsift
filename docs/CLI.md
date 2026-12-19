@@ -5,6 +5,8 @@
 | Command | Meaning |
 | --- | --- |
 | `wired2ai --version` | Show the package version |
+| `wired2ai validate REPORT.json [--json]` | Validate an existing supported report offline |
+| `wired2ai brief REPORT.json --out PATH [--checks ID ...] [--markdown-kib N]` | Render selected observations into a new brief and receipt |
 | `wired2ai doctor [--json]` | Inspect Linux/Python and installed native tools |
 | `wired2ai triage FILE [--category auto\|pwn\|re\|crypto\|forensics]` | Snapshot a file and collect one category |
 | `wired2ai web URL [--probe-paths] [--ca-bundle FILE]` | Collect one explicitly supplied HTTP(S) endpoint |
@@ -12,6 +14,12 @@
 No "deep" profile, plugin loader, daemon, remote model connection or automatic
 exploit mode exists in this alpha. Web is a separate command because it performs
 network I/O; file triage does not intentionally request a network resource.
+
+`validate` and `brief` run no collectors and make no network requests. They accept
+a bounded local `report.json`, preserve source version/hash provenance and treat
+all imported claims as untrusted. See [offline reuse](REUSE.md) for the detailed
+import contract. The process/network options below apply to fresh `triage`/`web`
+runs; reuse supports only the options shown in its command row.
 
 ## Options
 
@@ -73,6 +81,11 @@ strict mode; automation should inspect JSON when it needs stronger acceptance
 criteria. Exit 2 indicates invalid input/arguments or an operational error.
 Exit 130 indicates interruption. `doctor` returns 0 even when optional tools are
 missing; inspect its JSON for coverage decisions.
+
+For `validate`/`brief`, exit 0 means supported input was admitted (and a brief
+was written if requested), even when source checks failed. Exit 2 indicates
+invalid/unsupported input or an operational error. `--strict` is not a reuse
+option; inspect validation `status_counts` and original check statuses.
 
 ## Current check IDs
 
