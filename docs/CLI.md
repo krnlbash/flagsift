@@ -6,7 +6,7 @@
 | --- | --- |
 | `wired2ai --version` | Show the package version |
 | `wired2ai validate REPORT.json [--json]` | Validate an existing supported report offline |
-| `wired2ai brief REPORT.json --out PATH [--checks ID ...] [--markdown-kib N]` | Render selected observations into a new brief and receipt |
+| `wired2ai brief REPORT.json --out PATH [--checks ID ...] [--markdown-kib N] [--order source\|priority]` | Render selected observations into a new brief and receipt |
 | `wired2ai doctor [--json]` | Inspect Linux/Python and installed native tools |
 | `wired2ai triage FILE [--category auto\|pwn\|re\|crypto\|forensics]` | Snapshot a file and collect one category |
 | `wired2ai web URL [--probe-paths] [--ca-bundle FILE]` | Collect one explicitly supplied HTTP(S) endpoint |
@@ -20,6 +20,12 @@ a bounded local `report.json`, preserve source version/hash provenance and treat
 all imported claims as untrusted. See [offline reuse](REUSE.md) for the detailed
 import contract. The process/network options below apply to fresh `triage`/`web`
 runs; reuse supports only the options shown in its command row.
+
+For `brief`, `--order source` is the default. `--order priority` orders selected
+checks by versioned rules and records its reasons in `reuse.json`; source order
+breaks ties. Selection and all original statuses remain explicit. Priority is
+not a vulnerability score or an authenticity check. The new receipt format is
+`reuse-0.2`; report envelope `0.1` is unchanged. See [ordering rules](REUSE.md#optional-priority-ordering).
 
 ## Options
 

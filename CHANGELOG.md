@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0a2 — 2026-10-24
+
+Second report-reuse increment; release label `v0.4.0-alpha.2`.
+
+- Add opt-in `brief --order priority` with policy `triage-priority-0.1`: collection gaps, a narrow allowlist of reported leads, other partial results, context and inactive checks. Keep source order by default and break priority ties by source order.
+- Preserve every source status and explicit selection/omission records. Use fixed ranking reasons; do not infer severity, execute recorded commands or repeat collection.
+- Advance the rendering receipt to `reuse-0.2` with mode, policy, attempted detail order and per-check bands/reasons. Keep the triage envelope at `0.1` and preserve original source provenance.
+- Add 19 regression/integration tests and 18 synthetic evaluation cases across five categories, with six negative controls. Document both source/priority retention results and the limits of this constructed evaluation.
+- Keep the seven actual 0.4.0a1 collection reports and its single-check brief as compatibility examples; add an actual 0.4.0a2 priority brief and evaluation result. Category collectors remain unchanged.
+- Package all 106 source files; document two browser-upload batches within GitHub's per-upload file limit.
+
+Manual Kali testing remains **pending**. Real-CTF usefulness, time savings and
+LLM accuracy have not been measured.
+
 ## 0.4.0a1 — 2026-10-24
 
 First report-reuse increment; release label `v0.4.0-alpha.1`.

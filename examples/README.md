@@ -1,5 +1,11 @@
 # Harmless examples
 
+The seven collection reports and `jwks-brief.md` are preserved actual 0.4.0a1
+outputs. Their recorded producer versions are intentionally unchanged in this
+release, so offline reuse can demonstrate old-source/new-renderer provenance.
+The new priority brief and synthetic evaluation below were produced with the
+installed 0.4.0a2 package.
+
 ## Crypto
 
 `crypto-demo.txt` contains toy RSA public parameters and a base64-encoded
@@ -143,3 +149,37 @@ wired2ai brief examples/jwks-report/report.json --checks K005 --markdown-kib 8 -
 the other eight checks. The command also creates `reuse.json` with source/rendered
 hashes and selection/omission records. The original report and evidence are not
 rewritten or recollected. See [reuse scope](../docs/REUSE.md).
+
+## Priority ordering and its evaluation
+
+```bash
+wired2ai brief examples/jwks-report/report.json --order priority --markdown-kib 8 --out ./priority-brief-run
+python examples/evaluate_briefs.py --out ./runs/brief-evaluation
+```
+
+`priority-brief.md` is actual 0.4.0a2 output from the first command, copied from
+`context.md`. It selects all nine checks and places K005 first because its saved
+JWK observation matches the versioned policy. The original 0.4.0a1 producer
+identity remains visible. This 6,563-byte example retains every check in full;
+it demonstrates ordering and provenance, not a budget-pressure improvement.
+Run the command to obtain its `reuse-0.2` receipt with fixed ranking reasons.
+
+`brief-corpus.json` contains 18 hand-authored report cases across all five
+categories. `evaluate_briefs.py` constructs verbose synthetic context before a
+focal check, admits the report, renders both orders at 8 KiB and checks exact
+markers, rank bands, byte lengths and complete status inventories. No original
+artifact or HTTP transaction exists for those synthetic report claims.
+
+`priority-evaluation.json` is the installed package's reproducible result:
+priority order retains the specified marker in 12/12 positive cases, versus
+2/12 with source order. None of six negative controls is promoted; every
+inventory is complete and every output stays within 8 KiB. Two negative web
+controls lose full detail with priority mode's extra explanatory text, while
+some other context blocks fit differently due to the greedy fallback. This
+policy is not universally better for every field under every budget.
+
+These constructed cases are policy regression fixtures, not independent
+real-CTF usefulness, analyst-time or LLM-accuracy measurements. See the full
+scope in [report reuse](../docs/REUSE.md). The optional evaluation output
+directory contains each generated source report, both variants and hash receipts;
+it is excluded from the release ZIP and must not be uploaded with project files.

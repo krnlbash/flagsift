@@ -1,0 +1,620 @@
+{
+  "wired2ai": "0.4.0a2",
+  "budget_bytes": 8192,
+  "case_count": 18,
+  "positive_cases": 12,
+  "negative_controls": 6,
+  "marker_retention": {
+    "source": 2,
+    "priority": 12
+  },
+  "negative_controls_promoted": 0,
+  "unexpected_bands": 0,
+  "all_inventories_visible": true,
+  "all_within_budget": true,
+  "scope": "Synthetic adversarial ordering cases with hand-labeled expectations; not independent real-CTF, analyst-time or LLM-accuracy evidence.",
+  "cases": [
+    {
+      "name": "png-tail",
+      "category": "forensics",
+      "focal_check": "F002",
+      "expected_band": "reported_lead",
+      "source_report_sha256": "dbfa91bfffc8ac41b86e8128114c0145538acea5609a902b320c5e5a2d8b8813",
+      "modes": {
+        "source": {
+          "bytes": 7961,
+          "rendering": "omitted",
+          "marker_retained": false,
+          "inventory_complete": true,
+          "detail_order": [
+            "C001",
+            "C900",
+            "C901",
+            "F002"
+          ]
+        },
+        "priority": {
+          "bytes": 7226,
+          "rendering": "full",
+          "marker_retained": true,
+          "inventory_complete": true,
+          "detail_order": [
+            "F002",
+            "C001",
+            "C900",
+            "C901"
+          ]
+        }
+      },
+      "actual_band": "reported_lead"
+    },
+    {
+      "name": "zip-path",
+      "category": "forensics",
+      "focal_check": "F002",
+      "expected_band": "reported_lead",
+      "source_report_sha256": "20aba058fed22cfef5f565d01147f45ccc1718c0f847ecacda65d15ccda53a3c",
+      "modes": {
+        "source": {
+          "bytes": 7961,
+          "rendering": "omitted",
+          "marker_retained": false,
+          "inventory_complete": true,
+          "detail_order": [
+            "C001",
+            "C900",
+            "C901",
+            "F002"
+          ]
+        },
+        "priority": {
+          "bytes": 7240,
+          "rendering": "full",
+          "marker_retained": true,
+          "inventory_complete": true,
+          "detail_order": [
+            "F002",
+            "C001",
+            "C900",
+            "C901"
+          ]
+        }
+      },
+      "actual_band": "reported_lead"
+    },
+    {
+      "name": "pcap-anomaly",
+      "category": "forensics",
+      "focal_check": "F002",
+      "expected_band": "reported_lead",
+      "source_report_sha256": "b6a400bf0893d86073d63368425daa78a722152f126b22f49b5c872d07e70ac1",
+      "modes": {
+        "source": {
+          "bytes": 7961,
+          "rendering": "omitted",
+          "marker_retained": false,
+          "inventory_complete": true,
+          "detail_order": [
+            "C001",
+            "C900",
+            "C901",
+            "F002"
+          ]
+        },
+        "priority": {
+          "bytes": 7209,
+          "rendering": "full",
+          "marker_retained": true,
+          "inventory_complete": true,
+          "detail_order": [
+            "F002",
+            "C001",
+            "C900",
+            "C901"
+          ]
+        }
+      },
+      "actual_band": "reported_lead"
+    },
+    {
+      "name": "pwn-stack",
+      "category": "pwn",
+      "focal_check": "P002",
+      "expected_band": "reported_lead",
+      "source_report_sha256": "d0f95ef453cad8cf0cd0c54640233f28919d76d738688db1ea0ddb3ede804a92",
+      "modes": {
+        "source": {
+          "bytes": 7949,
+          "rendering": "omitted",
+          "marker_retained": false,
+          "inventory_complete": true,
+          "detail_order": [
+            "C001",
+            "C900",
+            "C901",
+            "P002"
+          ]
+        },
+        "priority": {
+          "bytes": 7233,
+          "rendering": "full",
+          "marker_retained": true,
+          "inventory_complete": true,
+          "detail_order": [
+            "P002",
+            "C001",
+            "C900",
+            "C901"
+          ]
+        }
+      },
+      "actual_band": "reported_lead"
+    },
+    {
+      "name": "re-symbol",
+      "category": "re",
+      "focal_check": "R004",
+      "expected_band": "reported_lead",
+      "source_report_sha256": "de98ae2e38d48a74501d95b0c8fe67bee30752ec91f6f30845fa71e7b940f5dc",
+      "modes": {
+        "source": {
+          "bytes": 7947,
+          "rendering": "omitted",
+          "marker_retained": false,
+          "inventory_complete": true,
+          "detail_order": [
+            "C001",
+            "C900",
+            "C901",
+            "R004"
+          ]
+        },
+        "priority": {
+          "bytes": 7213,
+          "rendering": "full",
+          "marker_retained": true,
+          "inventory_complete": true,
+          "detail_order": [
+            "R004",
+            "C001",
+            "C900",
+            "C901"
+          ]
+        }
+      },
+      "actual_band": "reported_lead"
+    },
+    {
+      "name": "pe-tail",
+      "category": "re",
+      "focal_check": "R002",
+      "expected_band": "reported_lead",
+      "source_report_sha256": "0a30796790ba348d458ac8fadd7a2648faae2aba21023c9ad9f374cfdd16fe86",
+      "modes": {
+        "source": {
+          "bytes": 7947,
+          "rendering": "omitted",
+          "marker_retained": false,
+          "inventory_complete": true,
+          "detail_order": [
+            "C001",
+            "C900",
+            "C901",
+            "R002"
+          ]
+        },
+        "priority": {
+          "bytes": 7322,
+          "rendering": "full",
+          "marker_retained": true,
+          "inventory_complete": true,
+          "detail_order": [
+            "R002",
+            "C001",
+            "C900",
+            "C901"
+          ]
+        }
+      },
+      "actual_band": "reported_lead"
+    },
+    {
+      "name": "rsa-square",
+      "category": "crypto",
+      "focal_check": "K003",
+      "expected_band": "reported_lead",
+      "source_report_sha256": "333b9c6e77b3d03f1b2df66fe68341b00327d74eac9111779fc04ba524f9704b",
+      "modes": {
+        "source": {
+          "bytes": 7955,
+          "rendering": "omitted",
+          "marker_retained": false,
+          "inventory_complete": true,
+          "detail_order": [
+            "C001",
+            "C900",
+            "C901",
+            "K003"
+          ]
+        },
+        "priority": {
+          "bytes": 7247,
+          "rendering": "full",
+          "marker_retained": true,
+          "inventory_complete": true,
+          "detail_order": [
+            "K003",
+            "C001",
+            "C900",
+            "C901"
+          ]
+        }
+      },
+      "actual_band": "reported_lead"
+    },
+    {
+      "name": "jwk-square",
+      "category": "crypto",
+      "focal_check": "K005",
+      "expected_band": "reported_lead",
+      "source_report_sha256": "293b3d497baddfd1d3a6b4c2f6b9f1bfc265b4dce6a2224282a6b4f0a92d2c0c",
+      "modes": {
+        "source": {
+          "bytes": 7955,
+          "rendering": "omitted",
+          "marker_retained": false,
+          "inventory_complete": true,
+          "detail_order": [
+            "C001",
+            "C900",
+            "C901",
+            "K005"
+          ]
+        },
+        "priority": {
+          "bytes": 7380,
+          "rendering": "full",
+          "marker_retained": true,
+          "inventory_complete": true,
+          "detail_order": [
+            "K005",
+            "C001",
+            "C900",
+            "C901"
+          ]
+        }
+      },
+      "actual_band": "reported_lead"
+    },
+    {
+      "name": "encoding",
+      "category": "crypto",
+      "focal_check": "K002",
+      "expected_band": "reported_lead",
+      "source_report_sha256": "dd4dea48e50398ce9ff41c6eeeaa924a0c7e4c831b35ab85f030e411c4356d91",
+      "modes": {
+        "source": {
+          "bytes": 7955,
+          "rendering": "omitted",
+          "marker_retained": false,
+          "inventory_complete": true,
+          "detail_order": [
+            "C001",
+            "C900",
+            "C901",
+            "K002"
+          ]
+        },
+        "priority": {
+          "bytes": 7254,
+          "rendering": "full",
+          "marker_retained": true,
+          "inventory_complete": true,
+          "detail_order": [
+            "K002",
+            "C001",
+            "C900",
+            "C901"
+          ]
+        }
+      },
+      "actual_band": "reported_lead"
+    },
+    {
+      "name": "web-git",
+      "category": "web",
+      "focal_check": "W005",
+      "expected_band": "reported_lead",
+      "source_report_sha256": "5bd7b0c1bdc0a1d4cf9a7d87b2ad25f02df069e893ee26c26e1444a566afc140",
+      "modes": {
+        "source": {
+          "bytes": 7891,
+          "rendering": "full",
+          "marker_retained": true,
+          "inventory_complete": true,
+          "detail_order": [
+            "W900",
+            "W901",
+            "W005"
+          ]
+        },
+        "priority": {
+          "bytes": 6841,
+          "rendering": "full",
+          "marker_retained": true,
+          "inventory_complete": true,
+          "detail_order": [
+            "W005",
+            "W900",
+            "W901"
+          ]
+        }
+      },
+      "actual_band": "reported_lead"
+    },
+    {
+      "name": "web-refused",
+      "category": "web",
+      "focal_check": "W001",
+      "expected_band": "collection_gap",
+      "source_report_sha256": "edef8eb11f7faef7666344f5f0fcba87d9c035ebff2e5b459331e504bda75b30",
+      "modes": {
+        "source": {
+          "bytes": 7679,
+          "rendering": "full",
+          "marker_retained": true,
+          "inventory_complete": true,
+          "detail_order": [
+            "W900",
+            "W901",
+            "W001"
+          ]
+        },
+        "priority": {
+          "bytes": 7917,
+          "rendering": "full",
+          "marker_retained": true,
+          "inventory_complete": true,
+          "detail_order": [
+            "W001",
+            "W900",
+            "W901"
+          ]
+        }
+      },
+      "actual_band": "collection_gap"
+    },
+    {
+      "name": "partial-strings",
+      "category": "re",
+      "focal_check": "C004",
+      "expected_band": "partial_result",
+      "source_report_sha256": "552fc7424514862b4f0641e6181e221d1e3d75d9e74f17e5c858e8437443ff83",
+      "modes": {
+        "source": {
+          "bytes": 7946,
+          "rendering": "omitted",
+          "marker_retained": false,
+          "inventory_complete": true,
+          "detail_order": [
+            "C001",
+            "C900",
+            "C901",
+            "C004"
+          ]
+        },
+        "priority": {
+          "bytes": 7153,
+          "rendering": "full",
+          "marker_retained": true,
+          "inventory_complete": true,
+          "detail_order": [
+            "C004",
+            "C001",
+            "C900",
+            "C901"
+          ]
+        }
+      },
+      "actual_band": "partial_result"
+    },
+    {
+      "name": "negative-fallback",
+      "category": "web",
+      "focal_check": "W005",
+      "expected_band": "context",
+      "source_report_sha256": "588aa8cbd83ed2264151abd9d15d7554971f1ea648963868ad1e57344afa30b6",
+      "modes": {
+        "source": {
+          "bytes": 7882,
+          "rendering": "full",
+          "marker_retained": null,
+          "inventory_complete": true,
+          "detail_order": [
+            "W900",
+            "W901",
+            "W005"
+          ]
+        },
+        "priority": {
+          "bytes": 7952,
+          "rendering": "notes_only",
+          "marker_retained": null,
+          "inventory_complete": true,
+          "detail_order": [
+            "W900",
+            "W901",
+            "W005"
+          ]
+        }
+      },
+      "actual_band": "context"
+    },
+    {
+      "name": "negative-http200",
+      "category": "web",
+      "focal_check": "W001",
+      "expected_band": "context",
+      "source_report_sha256": "64eb1b29bd9651232d32e6e88e8400bb556b4927b0f9620c02c105ae85ad049f",
+      "modes": {
+        "source": {
+          "bytes": 7697,
+          "rendering": "full",
+          "marker_retained": null,
+          "inventory_complete": true,
+          "detail_order": [
+            "W900",
+            "W901",
+            "W001"
+          ]
+        },
+        "priority": {
+          "bytes": 7935,
+          "rendering": "full",
+          "marker_retained": null,
+          "inventory_complete": true,
+          "detail_order": [
+            "W900",
+            "W901",
+            "W001"
+          ]
+        }
+      },
+      "actual_band": "context"
+    },
+    {
+      "name": "negative-missing-header",
+      "category": "web",
+      "focal_check": "W002",
+      "expected_band": "context",
+      "source_report_sha256": "4e26f7d13cfb4057a395f3d73dda9bc8ef7f6f1c821b0000f7eb8de57180425b",
+      "modes": {
+        "source": {
+          "bytes": 7740,
+          "rendering": "full",
+          "marker_retained": null,
+          "inventory_complete": true,
+          "detail_order": [
+            "W900",
+            "W901",
+            "W002"
+          ]
+        },
+        "priority": {
+          "bytes": 7952,
+          "rendering": "notes_only",
+          "marker_retained": null,
+          "inventory_complete": true,
+          "detail_order": [
+            "W900",
+            "W901",
+            "W002"
+          ]
+        }
+      },
+      "actual_band": "context"
+    },
+    {
+      "name": "negative-opaque-shape",
+      "category": "crypto",
+      "focal_check": "K005",
+      "expected_band": "context",
+      "source_report_sha256": "889e94048623173c9d9d5d963bdd93499967f2e4cbd98a582946c0ed3b626196",
+      "modes": {
+        "source": {
+          "bytes": 7955,
+          "rendering": "omitted",
+          "marker_retained": null,
+          "inventory_complete": true,
+          "detail_order": [
+            "C001",
+            "C900",
+            "C901",
+            "K005"
+          ]
+        },
+        "priority": {
+          "bytes": 7154,
+          "rendering": "full",
+          "marker_retained": null,
+          "inventory_complete": true,
+          "detail_order": [
+            "C001",
+            "C900",
+            "C901",
+            "K005"
+          ]
+        }
+      },
+      "actual_band": "context"
+    },
+    {
+      "name": "negative-text-bait",
+      "category": "crypto",
+      "focal_check": "K001",
+      "expected_band": "context",
+      "source_report_sha256": "be6c8f530c4d4f400a15f1e8d98939dfdbc5648a651c543a0f3f53955830bdea",
+      "modes": {
+        "source": {
+          "bytes": 7955,
+          "rendering": "omitted",
+          "marker_retained": null,
+          "inventory_complete": true,
+          "detail_order": [
+            "C001",
+            "C900",
+            "C901",
+            "K001"
+          ]
+        },
+        "priority": {
+          "bytes": 7164,
+          "rendering": "full",
+          "marker_retained": null,
+          "inventory_complete": true,
+          "detail_order": [
+            "C001",
+            "C900",
+            "C901",
+            "K001"
+          ]
+        }
+      },
+      "actual_band": "context"
+    },
+    {
+      "name": "negative-canary",
+      "category": "re",
+      "focal_check": "R004",
+      "expected_band": "context",
+      "source_report_sha256": "2728b63f9442d6b30bbaa3efee8ff60203a37858df4db09dfb22879d4705c255",
+      "modes": {
+        "source": {
+          "bytes": 7947,
+          "rendering": "omitted",
+          "marker_retained": null,
+          "inventory_complete": true,
+          "detail_order": [
+            "C001",
+            "C900",
+            "C901",
+            "R004"
+          ]
+        },
+        "priority": {
+          "bytes": 7162,
+          "rendering": "full",
+          "marker_retained": null,
+          "inventory_complete": true,
+          "detail_order": [
+            "C001",
+            "C900",
+            "C901",
+            "R004"
+          ]
+        }
+      },
+      "actual_band": "context"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 Local CTF triage with traceable evidence for analysts and LLMs.
 
-**Version: 0.4.0a1 — offline report validation and reuse.** Maintainer: **krnlbash**.
+**Version: 0.4.0a2 — optional priority ordering for offline briefs.** Maintainer: **krnlbash**.
 Target platform: Kali Linux; Python 3.11+. The maintainer reports successful
 0.1.0a1 testing on Kali rolling with Python 3.14.7, including all 59 original
 tests and 60 after a local curl-diagnostic regression was added. Later changes,
@@ -142,6 +142,7 @@ revisiting the target:
 ```bash
 .venv/bin/wired2ai validate ./runs/jwks-01/report.json --json
 .venv/bin/wired2ai brief ./runs/jwks-01/report.json --checks K005 --markdown-kib 8 --out ./runs/jwks-brief
+.venv/bin/wired2ai brief ./runs/jwks-01/report.json --order priority --markdown-kib 8 --out ./runs/jwks-priority
 ```
 
 The new directory contains `context.md` and `reuse.json`, a receipt with the
@@ -150,6 +151,16 @@ Validation checks supported structure, evidence references and recorded limits;
 it does not authenticate the source or verify its claims. No commands, URLs or
 sibling evidence files from the report are opened. See [report reuse](docs/REUSE.md)
 for import bounds, supported versions and exit codes.
+
+Source order remains the default. `--order priority` puts collection gaps first,
+then a small allowlist of reported leads, other partial results, context and
+inactive checks. Ties keep source order; all check statuses stay in the inventory.
+The `reuse-0.2` receipt records the policy, fixed ranking reasons, actual detail
+order and omissions. Ranking uses unverified report claims, not severity or
+exploitability scores, and can still omit useful details under a small budget.
+The [18-case synthetic evaluation](examples/priority-evaluation.json) measures
+marker retention, not real-world time savings or LLM accuracy. Reproduce it with
+`python examples/evaluate_briefs.py` using the installed package.
 
 ## Read the result
 
@@ -241,18 +252,19 @@ of a workflow file is not evidence of a passing run. The repository includes a [
 ## Publishing through the browser
 
 The maintainer's workflow is **GitHub browser uploads for every version**.
-The browser-upload ZIP contains all 100 repository files, including
+The browser-upload ZIP contains all 106 repository files, including
 `pyproject.toml`, `.gitignore`, and `.github/workflows/ci.yml`. Extract it on
-Windows, open the extracted folder, and drag its contents into GitHub's
-**Add file → Upload files** page. `README.md`, `pyproject.toml`, and `src/`
+Windows and use GitHub's **Add file → Upload files** page in two batches:
+upload the `examples` folder first, then all remaining top-level contents.
+Keep `examples` as a folder in the first batch. `README.md`, `pyproject.toml`, and `src/`
 must be directly at the repository root.
 
 The archive is source-only: everything inside is intended for the repository.
 Installation uses the source command above. Uploading extracted files creates
 GitHub commits; it does not import a separate local Git history or tag. Create
 the alpha tag and pre-release through GitHub's Releases page when ready.
-The Python version `0.4.0a1` corresponds to the release label
-`v0.4.0-alpha.1`. See the [browser release guide](docs/RELEASING.md) for the
+The Python version `0.4.0a2` corresponds to the release label
+`v0.4.0-alpha.2`. See the [browser release guide](docs/RELEASING.md) for the
 complete procedure and updates to later versions.
 
 This initial implementation was developed with Codex assistance; project

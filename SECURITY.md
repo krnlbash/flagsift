@@ -113,6 +113,14 @@ Evidence bodies and imported handling instructions are not copied into the new
 brief. Review every export; structure validation does not neutralize prompt
 injection. See [reuse bounds and behavior](docs/REUSE.md).
 
+Optional priority ordering trusts only the admitted envelope for structure; its
+ranking inputs remain source claims. An edited report can fabricate a recognized
+signal and receive earlier placement. Fixed reason codes do not authenticate it.
+Unknown shapes and free-text urgency do not create a ranking signal. The ranking
+does not fetch anything, execute commands or change redaction. Under a tight
+budget, even a prioritized check can lose detail; every source status remains in
+the inventory and omissions are recorded. This is not prompt-injection resistance.
+
 ## Reporting a problem
 
 Report reproducible failures with a harmless minimized fixture and the output

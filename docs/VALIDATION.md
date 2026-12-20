@@ -18,6 +18,7 @@ with that report for independent replay.
 | 0.3.0a2 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-23 UTC | Fresh installed wheel: 211 tests passed, no skips; dynamic-fallback regressions and demo verified; manual Kali testing pending |
 | 0.3.0a3 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-23 UTC | Fresh installed wheel: 243 tests passed, no skips; public JWK/JWKS and private-field omission fixtures verified; manual Kali testing pending |
 | 0.4.0a1 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-24 UTC | Fresh installed wheel: 279 tests passed, no skips; 18 archived reports admitted/rendered; manual Kali acceptance pending |
+| 0.4.0a2 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-24 Asia/Karachi | Fresh installed wheel: 298 tests passed, no skips; 18 synthetic ordering cases and 25 archived reports checked; manual Kali acceptance pending |
 
 ## Environment details
 
@@ -28,13 +29,88 @@ with that report for independent replay.
 | file | 5.45 | 5.47 |
 | GNU readelf | Binutils 2.42 | Binutils 2.47 |
 | OpenSSL CLI / curl TLS backend | 3.0.13 / OpenSSL 3.0.13 | CLI 3.6.4; curl backend not supplied |
-| Python ssl library (0.3.0a1–0.4.0a1 runs) | OpenSSL 3.5.8 | Not supplied |
+| Python ssl library (0.3.0a1–0.4.0a2 runs) | OpenSSL 3.5.8 | Not supplied |
 | curl | 8.5.0 | 8.22.0 |
 | ExifTool | Not installed; unavailable handling exercised | 13.55, found by doctor; forensic category runs reported successful |
 | Installation | Offline wheel build, fresh venv, installed wheel | git clone, venv, pip install .; later editable installation |
 
 The Kali installation method does not change the maintainer's publishing
 preference: all GitHub updates and releases use the browser.
+
+## 0.4.0a2 development verification
+
+Verified on 2026-10-24; the installed suite and environment checks finished at
+17:17:55 Asia/Karachi (12:17:55 UTC). Built a wheel offline and installed it into
+a fresh virtual environment. Tests ran outside the source repository with
+`PYTHONPATH` unset; imports resolved to that environment's `site-packages`.
+
+```text
+wired2ai 0.4.0a2
+Ran 298 tests in 5.517s
+OK
+```
+
+All 298 tests passed, with no skips. Nineteen new test methods cover priority
+bands and stable ties; failures versus leads; unknown and malformed field types;
+strict integer/boolean distinctions; negative controls for missing headers,
+HTTP 200, inexact names and canary-only symbols; selection versus rendering
+order; default-source compatibility; redaction and Markdown fences; all 128
+source statuses under an 8 KiB budget; repeat-render determinism; private
+outputs and no overwrite. Socket/subprocess test doubles enforce offline CLI
+operation. The test duration is one regression result, not a timing benchmark.
+
+The installed package ran the committed 18-case synthetic report evaluation:
+
+| Metric at an 8 KiB budget | Source order | Priority order |
+| --- | --- | --- |
+| Positive-case exact markers retained | 2 / 12 | 12 / 12 |
+| Negative controls promoted to a lead/gap band | Not ranked | 0 / 6 |
+| Complete source status inventories | 18 / 18 | 18 / 18 |
+| Outputs within the complete byte budget | 18 / 18 | 18 / 18 |
+
+Expected bands were hand-labeled before running the comparison; all 18 matched.
+The corpus intentionally puts verbose background context before a focal check.
+It demonstrates this policy's behavior under constructed budget pressure, not
+representative task performance. Priority adds an explanatory paragraph; in two
+negative web cases that overhead reduces the focal detail to notes-only. The
+greedy fallback can also allow a later small check when an earlier large one
+does not fit. It is not a globally optimal selection algorithm. No model was
+called, and hallucination reduction or analyst time savings were not measured.
+
+Reproduce the result with the installed interpreter:
+
+```bash
+.venv/bin/python examples/evaluate_briefs.py --out ./runs/brief-evaluation
+```
+
+The committed `examples/priority-evaluation.json` includes per-case results.
+The optional output directory retains all synthetic source reports, both
+rendered variants and their receipts. Tests recompute source/Markdown hashes.
+
+The installed reader also validated 25 actual reports from preserved archives:
+five from 0.3.0a1, six from 0.3.0a2, seven from 0.3.0a3 and seven from 0.4.0a1.
+All rendered in both orders at 8 KiB (50 renderings) with original provenance.
+For the seven committed collection examples, the source-order Markdown was
+byte-identical to the installed 0.4.0a1 renderer after changing only the renderer
+version in the opening heading. This is fixture compatibility, not proof that
+every old report fits the import bounds or has valid collector-specific data.
+
+The new actual JWKS priority example is 6,563 bytes, puts K005 first, retains
+all nine check details and identifies the saved producer as 0.4.0a1. Source and
+Markdown hashes match its receipt. The seven existing collection reports and
+old single-check brief remain unchanged as historical compatibility fixtures.
+No fresh category collection claim is made for those examples in this release;
+the full integration suite still exercises the category collectors.
+
+The release includes 106 source files. Packaging checks all 18 runtime modules
+against the tested wheel, validates relative documentation links and example
+hash/reference consistency, and audits ZIP contents and Windows attributes.
+Browser publishing uses two batches: 54 example files and 52 remaining files.
+
+Manual Kali acceptance stays **pending**, including the earlier increments.
+Hosted GitHub Actions, ExifTool on this host, independent real-CTF prioritization
+and model-accuracy/time-saving claims remain unverified. The ranker reads source
+claims; it does not authenticate or independently recheck them.
 
 ## 0.4.0a1 development verification
 
@@ -609,7 +685,7 @@ These checks do not replace a corpus of independently reviewed real challenges.
 
 ## Remaining coverage and release gates
 
-- Run the complete 0.4.0a1 package on Kali, including ExifTool, the inherited
+- Run the complete 0.4.0a2 package on Kali, including ExifTool, the inherited
   a2 reporting fixes, probe skipping and the TLS test log. Record the installed
   OS/Python/tool versions; the new work does not close the earlier Kali gate.
 - Inspect real dumpcap PCAPNG files, multiple interfaces/sections, snaplen
@@ -639,6 +715,10 @@ These checks do not replace a corpus of independently reviewed real challenges.
   Confirm source contents remain unchanged, invalid references/versions are
   refused, selected statuses survive, and receipt hashes match. Inspect output
   before sharing; validation is not authenticity or complete payload validation.
+- Compare `brief --order source` and `brief --order priority` on the same saved
+  reports. Inspect the versioned ranks, preserved statuses and omission records;
+  reproduce the synthetic evaluation, then evaluate permitted real reports with
+  independently labeled useful observations before making usefulness claims.
 - A passing hosted GitHub Actions run remains unverified here. Check the actual
   Actions result after uploading this release.
 - ARM Linux, other Python versions, parser fuzzing, strong isolation, forensic
@@ -668,9 +748,11 @@ README. From the folder containing `pyproject.toml`, install from source and run
 .venv/bin/python examples/make_soft404_demo.py --out ./runs/soft404-acceptance
 .venv/bin/wired2ai validate examples/jwks-report/report.json --json
 .venv/bin/wired2ai brief examples/jwks-report/report.json --checks K005 --markdown-kib 8 --out ./runs/reuse-acceptance
+.venv/bin/wired2ai brief examples/jwks-report/report.json --order priority --markdown-kib 8 --out ./runs/priority-acceptance
+.venv/bin/python examples/evaluate_briefs.py --out ./runs/brief-evaluation
 ```
 
-The version should be `0.4.0a1`; the suite currently contains 279 tests. Record any
+The version should be `0.4.0a2`; the suite currently contains 298 tests. Record any
 skips as reduced coverage. Repeat the PNG trailer/invalid-byte and capped-result
 cases and inspect both JSON and Markdown. Save the actual environment and test
 results before claiming that this release has been validated on Kali. These
@@ -688,7 +770,7 @@ verdict. For packet headers, compare F004 against `docs/PACKETS.md`, then compar
 permitted real captures with a current independent reader. Include Linux SLL2,
 fragments, snaplen truncation and unsupported link types. This one session can
 cover the accumulated reporting, PCAPNG, PE, packet-summary, custom-CA and
-soft-404, public JWK and offline reuse work. For the dynamic-fallback demo, expect a completed W005 with both
+soft-404, public JWK, offline reuse and priority ordering work. For the dynamic-fallback demo, expect a completed W005 with both
 classifications inconclusive; a successful process exit does not mean exposure.
 
 For JWK, compare K005 with `docs/JWK.md`: two public pairs from the example,

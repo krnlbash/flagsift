@@ -10,6 +10,7 @@ wired2ai validate ./runs/crypto-01/report.json
 wired2ai validate ./runs/crypto-01/report.json --json
 wired2ai brief ./runs/crypto-01/report.json --out ./runs/crypto-brief
 wired2ai brief examples/jwks-report/report.json --checks K005 --markdown-kib 8 --out ./runs/jwks-brief
+wired2ai brief examples/jwks-report/report.json --order priority --markdown-kib 8 --out ./runs/jwks-priority
 ```
 
 The output directory must be new. Input/output filesystem protections and the
@@ -19,7 +20,7 @@ never rewritten. Reading it can update its access time.
 ## What validation means
 
 The reader accepts envelope schema `0.1` from wired2ai producer versions
-`0.1.0a1`, `0.1.0a2`, `0.2.0a1`–`0.2.0a3`, `0.3.0a1`–`0.3.0a3` and `0.4.0a1`.
+`0.1.0a1`, `0.1.0a2`, `0.2.0a1`–`0.2.0a3`, `0.3.0a1`–`0.3.0a3` and `0.4.0a1`–`0.4.0a2`.
 Unknown schema or producer versions are refused rather than interpreted under
 an assumed future contract. This is a deliberately restricted import profile,
 not a general JSON Schema validator or a complete collector-data validator.
@@ -91,10 +92,12 @@ silently import an incomplete prefix or infer that the source collection failed.
   check inventory and selected details. Imported titles, target metadata, notes
   and data stay inside dynamic fenced blocks. Inventory labels use validated
   IDs/statuses. Partial/failed statuses are preserved.
-- `reuse.json`: a `reuse-0.1` rendering receipt containing source report hash,
+- `reuse.json`: a `reuse-0.2` rendering receipt containing source report hash,
   source producer version/time, new renderer version/time, requested budget,
   selected/unselected check IDs, referenced evidence IDs, detail omissions and
-  the rendered Markdown's actual hash and byte length.
+  the rendered Markdown's actual hash and byte length. Version 0.4.0a2 adds
+  `ordering` with mode, policy, tie breaker, detail order and fixed ranking reasons.
+  Earlier `reuse-0.1` receipts remain historical artifacts and are not rewritten.
 
 The receipt is a separate format, not another triage report and not an
 authenticity signature. `validate` expects the original `report.json`, not
@@ -103,13 +106,90 @@ source's handling instructions are not copied to the receipt or replayed.
 Original target metadata can still contain paths, URLs or sensitive values.
 
 Without `--checks`, all source checks are selected. With it, pass one or more
-unique IDs present in the source; rendering preserves source order. Other IDs
+unique IDs present in the source; source order is the default. Other IDs
 remain visible as not selected. Invalid selections fail before output creation.
 Each selected detail gets up to 6,000 JSON-content bytes. Target metadata gets
 up to 2,048. If a detail does not fit the remaining budget, a notes-only excerpt
 is attempted, otherwise the detail is omitted. `reuse.json` records `full`,
 `excerpt`, `notes_only` or `omitted` for every selected check. Even notes-only
 text may be excerpted, with an explicit marker. The receipt retains all IDs.
+
+## Optional priority ordering
+
+Version 0.4.0a2 adds `--order priority`. The default `--order source` retains
+the previous order and rendering algorithm. Selecting IDs with `--checks`
+still happens first; the ranker never adds an unselected check to the details.
+
+Policy `triage-priority-0.1` attempts details in these bands, in order:
+
+| Band | Recorded condition |
+| --- | --- |
+| `collection_gap` | `failed`, `timeout`, `unavailable` or `unsupported` status |
+| `reported_lead` | `complete` or `partial` with at least one recognized signal below |
+| `partial_result` | Other `partial` checks |
+| `context` | Remaining `complete` checks |
+| `inactive` | `no_match`, `not_applicable` or `skipped` |
+
+Ties retain source order, including ties with different numbers of signals.
+There is no severity score. Every source check and status remains in the
+inventory, including failed or unselected checks. The compact inventory does
+not promise that every error note or data field fits the budget.
+
+The initial signal allowlist is deliberately narrow:
+
+| Check | Fields that can cause earlier placement |
+| --- | --- |
+| F002 | `iend_reached: true` with a positive integer `trailing_bytes`; a nonempty string in `anomalies`; positive integer `risk_entry_count` |
+| P002/R002 | Exact executable-stack-request label; for `format: pe`, positive `trailing_data.unclassified_bytes` or a nonempty anomaly string |
+| P003/R003 | PE `symbol_sample` row with `analysis_lead: true` |
+| P004/R004 | Exact selected ELF symbol name: gets, strcpy, strcat, sprintf, vsprintf, scanf, sscanf, system, popen, execve, win, flag or vuln |
+| K002 | A candidate row with `encoding` equal to `hex` or `base64` |
+| K003 | A nonempty string in `observations` |
+| K005 | A key row with `status: complete` and a nonempty observation string |
+| W005 | Recorded Git/environment content-indicator classification with `comparison.status: complete` |
+
+These rules recognize claims; they do not re-parse artifacts, verify an RSA
+observation, prove a dangerous function is reachable or repeat web controls.
+Negative/inconclusive web classifications, HTTP 200 by itself, missing headers,
+canary-only symbols and arbitrary urgency in titles/notes do not receive a
+lead band. Unknown IDs/fields/shapes remain in their status band. Boolean
+counts are not positive integers. An edited report can still forge a recognized
+signal. The complete collector payload remains outside structural validation.
+
+`ordering.detail_order` records all selected checks in attempted rendering
+order, including ones whose details are ultimately omitted. `ordering.ranks`
+records a band and fixed reason codes for each selected check in priority mode;
+it is empty in source mode. `selected_check_ids` and `unselected_check_ids`
+retain source order; `check_details` follows the actual attempt order. The
+policy identifier is versioned so future rule changes can be distinguished.
+Identical input/arguments/version produce identical Markdown and ordering;
+the receipt's new `rendered_at` timestamp varies.
+
+Ranking changes check order only. It does not move observations within a large
+check, adapt the 6,000-byte detail excerpt, optimize a token budget or guarantee
+that important detail survives. The existing greedy full/excerpt, notes-only,
+then omitted fallback remains in use. The priority-mode explanatory paragraph
+also consumes bytes and can change which later context blocks fit. Use a larger
+budget or `--checks` when necessary and inspect the receipt.
+
+The [synthetic corpus](../examples/brief-corpus.json) and
+[evaluation script](../examples/evaluate_briefs.py) provide 18 hand-authored
+report cases at 8 KiB, including six negative controls. The committed
+[evaluation result](../examples/priority-evaluation.json) records both modes,
+marker retention, bands, bytes and inventory checks. These constructed cases
+exercise the policy under verbose preceding context; they are not a sample of
+real CTF workloads or evidence of analyst-time/LLM-accuracy improvement.
+
+```bash
+python examples/evaluate_briefs.py --out ./runs/brief-evaluation
+```
+
+The optional new output directory contains every synthetic source report, both
+Markdown variants and their receipts, plus `evaluation.json`. No source
+artifact exists or is examined in these synthetic report cases. Existing output
+paths are refused. Use the installed package or `PYTHONPATH=src`.
+
+## Rendering limits
 
 The byte budget includes fences, headings and omission notices. It is not a
 model token budget. The new renderer makes no claim to improve an LLM's accuracy

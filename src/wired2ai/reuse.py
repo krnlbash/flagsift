@@ -13,6 +13,7 @@ from pathlib import Path
 
 from . import __version__
 from .files import snapshot_input
+from .priority import order_checks
 from .report import STATUSES, clean_text, fence, private_write, sanitize
 
 MAX_REPORT_BYTES = 8 * 1024 * 1024
@@ -23,7 +24,7 @@ MAX_CHECKS = 128
 MAX_EVIDENCE = 1024
 MAX_DETAIL_BYTES = 6000
 SUPPORTED_VERSIONS = {"0.1.0a1", "0.1.0a2", "0.2.0a1", "0.2.0a2", "0.2.0a3",
-                      "0.3.0a1", "0.3.0a2", "0.3.0a3", "0.4.0a1"}
+                      "0.3.0a1", "0.3.0a2", "0.3.0a3", "0.4.0a1", "0.4.0a2"}
 CATEGORY_PREFIX = {"web": "W", "pwn": "P", "re": "R", "crypto": "K", "forensics": "F"}
 ENVELOPE = {"schema_version", "tool", "category", "started_at", "target", "limits", "checks", "evidence", "handling"}
 CHECK_FIELDS = {"id", "title", "status", "data", "evidence_ids", "notes"}
@@ -318,8 +319,10 @@ def _excerpt(value, maximum: int) -> tuple[str, bool]:
     return fence(text), True
 
 
-def render_brief(loaded: LoadedReport, budget: int = 32768, selected: list[str] | None = None) -> tuple[str, dict]:
+def render_brief(loaded: LoadedReport, budget: int = 32768, selected: list[str] | None = None,
+                 *, order: str = "source") -> tuple[str, dict]:
     _require(_int(budget, 8192, 262144), "Markdown byte budget must be between 8192 and 262144")
+    _require(order in ("source", "priority"), "Brief order must be source or priority")
     report = loaded.document
     available = {check["id"] for check in report["checks"]}
     if selected is not None:
@@ -327,6 +330,7 @@ def render_brief(loaded: LoadedReport, budget: int = 32768, selected: list[str] 
                  and set(selected) <= available, "Requested check IDs must be unique and present in the source report")
     wanted = available if selected is None else set(selected)
     selected_checks = [check for check in report["checks"] if check["id"] in wanted]
+    ordered_checks, ordering = order_checks(selected_checks, order)
     source = {"sha256": loaded.sha256, "size_bytes": loaded.size_bytes, "schema_version": report["schema_version"],
               "producer_version": report["tool"]["version"], "claimed_started_at": report["started_at"], "category": report["category"]}
     intro = (f"# wired2ai {__version__} — reused {report['category']} brief\n\n"
@@ -342,6 +346,10 @@ def render_brief(loaded: LoadedReport, budget: int = 32768, selected: list[str] 
         f"- {check['id']}: {check['status']} ({'selected' if check['id'] in wanted else 'not selected'})\n"
         for check in report["checks"]) + "\n"
     text = intro + inventory
+    if order == "priority":
+        text += ("Detail order: triage-priority-0.1; collection gaps, reported leads, partial results, "
+                 "context, inactive checks. Ties keep source order. Reasons are in reuse.json. "
+                 "These are unverified source claims, not severity or exploitability scores.\n\n")
     footer = "\nOmission details and the rendered-file hash are recorded in reuse.json. Limits count UTF-8 bytes, not model tokens.\n"
     # Reserve space for every possible compact omission ID before accepting detail sections.
     reserve = len(footer.encode()) + 200 + len(selected_checks) * 8
@@ -352,7 +360,7 @@ def render_brief(loaded: LoadedReport, budget: int = 32768, selected: list[str] 
     if target_retained:
         text += target_section
     details = []
-    for check in selected_checks:
+    for check in ordered_checks:
         safe = sanitize(check)
         # Limitations precede data, irrespective of member order in the imported JSON.
         ordered = {key: safe[key] for key in ("id", "title", "status", "notes", "evidence_ids", "data")}
@@ -375,10 +383,11 @@ def render_brief(loaded: LoadedReport, budget: int = 32768, selected: list[str] 
     text += footer
     _require(len(text.encode()) <= budget, "Rendered brief exceeded its byte budget")
     used = {ref for check in selected_checks for ref in check["evidence_ids"]}
-    receipt = {"schema_version": "reuse-0.1", "tool": {"name": "wired2ai", "version": __version__},
+    receipt = {"schema_version": "reuse-0.2", "tool": {"name": "wired2ai", "version": __version__},
                "operation": "offline_brief", "rendered_at": datetime.now(timezone.utc).isoformat(), "source_report": source,
                "validation": validation_summary(loaded), "markdown_budget_bytes": budget,
                "selected_check_ids": [c["id"] for c in selected_checks],
+               "ordering": ordering,
                "unselected_check_ids": [c["id"] for c in report["checks"] if c["id"] not in wanted],
                "referenced_evidence_ids": [e["id"] for e in report["evidence"] if e["id"] in used],
                "evidence_contents_copied": False, "target_metadata": "omitted" if not target_retained else (
@@ -389,8 +398,9 @@ def render_brief(loaded: LoadedReport, budget: int = 32768, selected: list[str] 
     return text, receipt
 
 
-def write_brief(loaded: LoadedReport, output: Path, budget: int = 32768, selected: list[str] | None = None) -> dict:
-    text, receipt = render_brief(loaded, budget, selected)
+def write_brief(loaded: LoadedReport, output: Path, budget: int = 32768, selected: list[str] | None = None,
+                *, order: str = "source") -> dict:
+    text, receipt = render_brief(loaded, budget, selected, order=order)
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
     private_write(output / "context.md", text)
     private_write(output / "reuse.json", json.dumps(receipt, indent=2) + "\n")

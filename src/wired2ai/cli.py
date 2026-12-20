@@ -53,7 +53,9 @@ def parser() -> argparse.ArgumentParser:
     brief.add_argument("report", type=Path)
     brief.add_argument("--out", type=Path, required=True, help="New output directory; never overwritten")
     brief.add_argument("--markdown-kib", type=bounded_int(8, 256), default=32, help="UTF-8 byte budget in KiB (default: 32)")
-    brief.add_argument("--checks", nargs="+", metavar="ID", help="Select existing check IDs; source order is preserved")
+    brief.add_argument("--checks", nargs="+", metavar="ID", help="Select existing check IDs; other checks remain in the inventory")
+    brief.add_argument("--order", choices=["source", "priority"], default="source",
+                       help="Detail order: source (default) or versioned priority rules; ties keep source order")
     triage = commands.add_parser("triage", help="Inspect a regular file without executing it")
     triage.add_argument("target", type=Path)
     triage.add_argument("--category", choices=["auto", "pwn", "re", "crypto", "forensics"], default="auto")
@@ -162,7 +164,7 @@ def reuse_command(args) -> int:
                 print(f"Producer: wired2ai {summary['producer_version']} | SHA-256: {summary['source_report_sha256']}")
                 print("Structure/references only; authenticity and observation truth remain unverified. No collectors ran.")
         else:
-            write_brief(loaded, args.out, args.markdown_kib * 1024, args.checks)
+            write_brief(loaded, args.out, args.markdown_kib * 1024, args.checks, order=args.order)
             print(f"Brief: {clean_text(str(args.out.absolute() / 'context.md'))}")
             print("Receipt: reuse.json. Imported claims remain untrusted; no target or model request was made.")
         return 0
