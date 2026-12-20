@@ -6,7 +6,7 @@
 | --- | --- |
 | `wired2ai --version` | Show the package version |
 | `wired2ai validate REPORT.json [--json]` | Validate an existing supported report offline |
-| `wired2ai brief REPORT.json --out PATH [--checks ID ...] [--markdown-kib N] [--order source\|priority]` | Render selected observations into a new brief and receipt |
+| `wired2ai brief REPORT.json --out PATH [--checks ID ...] [--markdown-kib N] [--order source\|priority] [--detail standard\|compact]` | Render selected observations into a new brief and receipt |
 | `wired2ai doctor [--json]` | Inspect Linux/Python and installed native tools |
 | `wired2ai triage FILE [--category auto\|pwn\|re\|crypto\|forensics]` | Snapshot a file and collect one category |
 | `wired2ai web URL [--probe-paths] [--ca-bundle FILE]` | Collect one explicitly supplied HTTP(S) endpoint |
@@ -25,7 +25,12 @@ For `brief`, `--order source` is the default. `--order priority` orders selected
 checks by versioned rules and records its reasons in `reuse.json`; source order
 breaks ties. Selection and all original statuses remain explicit. Priority is
 not a vulnerability score or an authenticity check. The new receipt format is
-`reuse-0.2`; report envelope `0.1` is unchanged. See [ordering rules](REUSE.md#optional-priority-ordering).
+`reuse-0.3`; report envelope `0.1` is unchanged. See [ordering rules](REUSE.md#optional-priority-ordering).
+
+`--detail standard` is the default. `--detail compact` projects selected fields
+from supported PNG F002 and JWK K005 checks, with source JSON pointers and
+omission counts. It can be combined with either order. Other checks and limited
+projection fallbacks keep standard detail. See [compact field contracts](COMPACT.md).
 
 ## Options
 

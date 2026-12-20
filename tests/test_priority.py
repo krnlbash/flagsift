@@ -107,7 +107,7 @@ class PriorityRenderingTests(unittest.TestCase):
         implicit, receipt = render_brief(admitted)
         explicit, _ = render_brief(admitted, order="source")
         self.assertEqual(implicit, explicit)
-        self.assertEqual(receipt["schema_version"], "reuse-0.2")
+        self.assertEqual(receipt["schema_version"], "reuse-0.3")
         self.assertEqual(receipt["ordering"]["ranks"], [])
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory) / "invalid"

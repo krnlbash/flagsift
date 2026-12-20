@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.0a3 — 2026-10-25
+
+Third report-reuse increment; release label `v0.4.0-alpha.3`.
+
+- Add opt-in `brief --detail compact` for complete/partial PNG F002 and public JWK K005 checks. Keep standard detail and source order as independent defaults.
+- Reproduce two actual collector-report losses in 0.4.0a2: a PNG trailer after a long chunk table and a late JWKS key observation both disappear from a 6,000-byte check excerpt even under a 32 KiB brief budget.
+- Retain typed, allowlisted scalar fields with source JSON pointers and sanitization markers. Cap complete fenced blocks at 4 KiB, scalar JSON values at 512 bytes, check notes at four, local evidence references at eight and attempted JWK rows at three.
+- Record exact source/retained/omitted value counts, key-row selection and oversized/budget omissions. Preserve source statuses; disclose standard fallbacks for unsupported profiles or insufficient space.
+- Advance rendering receipts to `reuse-0.3` with detail policy and per-check projection metadata; keep report envelope `0.1`, original provenance and the prior priority policy unchanged.
+- Add 23 regression/integration methods, harmless PNG/public-JWKS generator inputs, an actual compact brief, comparison results and scope documentation. No category collector changes.
+- Package 114 source files for two browser-upload batches: 59 example files, then 55 remaining files.
+
+Manual Kali acceptance remains **pending**. Synthetic-artifact regressions do not
+establish real-CTF usefulness, time savings or LLM accuracy.
+
 ## 0.4.0a2 — 2026-10-24
 
 Second report-reuse increment; release label `v0.4.0-alpha.2`.

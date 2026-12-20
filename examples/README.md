@@ -3,8 +3,9 @@
 The seven collection reports and `jwks-brief.md` are preserved actual 0.4.0a1
 outputs. Their recorded producer versions are intentionally unchanged in this
 release, so offline reuse can demonstrate old-source/new-renderer provenance.
-The new priority brief and synthetic evaluation below were produced with the
-installed 0.4.0a2 package.
+The priority brief and synthetic ordering evaluation below were produced with
+the installed 0.4.0a2 package. They remain historical fixtures; the compact
+example and its comparison record were produced with installed 0.4.0a3.
 
 ## Crypto
 
@@ -183,3 +184,30 @@ real-CTF usefulness, analyst-time or LLM-accuracy measurements. See the full
 scope in [report reuse](../docs/REUSE.md). The optional evaluation output
 directory contains each generated source report, both variants and hash receipts;
 it is excluded from the release ZIP and must not be uploaded with project files.
+
+## Compact PNG/JWK fields
+
+`compact-demo.png` is a harmless 1x1 RGB image containing 180 text chunks and a
+27-byte synthetic trailer. `compact-jwks.json` contains 16 toy public RSA keys;
+the last has n=49/e=3. No private key material or real challenge data is present.
+
+```bash
+python examples/make_compact_demo.py --out ./runs/compact-inputs
+```
+
+The generator writes only those two inputs. It refuses an existing output
+directory and creates private files. Collect and compare the reports using the
+commands in [compact scope and reproduction](../docs/COMPACT.md).
+
+`compact-png-brief.md` is actual output from installed 0.4.0a3 selecting F002
+with `--detail compact --order priority --markdown-kib 8`. It shows exact source
+locations, retains the trailer fields and discloses omitted chunk-table values.
+`compact-evaluation.json` records actual collector/renderer comparisons on both
+generated artifacts, including source hashes, output sizes, omitted values and
+source-pointer verification. The ordinary excerpts lose both focal observations
+even at 32 KiB; the compact projections retain them within 8 KiB.
+
+These cases exercise actual collectors on generated artifacts. They do not
+establish usefulness on independently reviewed real CTFs or LLM accuracy.
+Original reports and full rendering receipts can be reproduced with the commands
+above; development run directories are excluded from the release ZIP.

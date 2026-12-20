@@ -2,7 +2,7 @@
 
 Local CTF triage with traceable evidence for analysts and LLMs.
 
-**Version: 0.4.0a2 — optional priority ordering for offline briefs.** Maintainer: **krnlbash**.
+**Version: 0.4.0a3 — compact PNG/JWK fields with source locations.** Maintainer: **krnlbash**.
 Target platform: Kali Linux; Python 3.11+. The maintainer reports successful
 0.1.0a1 testing on Kali rolling with Python 3.14.7, including all 59 original
 tests and 60 after a local curl-diagnostic regression was added. Later changes,
@@ -143,6 +143,7 @@ revisiting the target:
 .venv/bin/wired2ai validate ./runs/jwks-01/report.json --json
 .venv/bin/wired2ai brief ./runs/jwks-01/report.json --checks K005 --markdown-kib 8 --out ./runs/jwks-brief
 .venv/bin/wired2ai brief ./runs/jwks-01/report.json --order priority --markdown-kib 8 --out ./runs/jwks-priority
+.venv/bin/wired2ai brief ./runs/jwks-01/report.json --checks K005 --detail compact --markdown-kib 8 --out ./runs/jwks-compact
 ```
 
 The new directory contains `context.md` and `reuse.json`, a receipt with the
@@ -155,12 +156,20 @@ for import bounds, supported versions and exit codes.
 Source order remains the default. `--order priority` puts collection gaps first,
 then a small allowlist of reported leads, other partial results, context and
 inactive checks. Ties keep source order; all check statuses stay in the inventory.
-The `reuse-0.2` receipt records the policy, fixed ranking reasons, actual detail
+The `reuse-0.3` receipt records the policy, fixed ranking reasons, actual detail
 order and omissions. Ranking uses unverified report claims, not severity or
 exploitability scores, and can still omit useful details under a small budget.
 The [18-case synthetic evaluation](examples/priority-evaluation.json) measures
 marker retention, not real-world time savings or LLM accuracy. Reproduce it with
 `python examples/evaluate_briefs.py` using the installed package.
+
+`--detail compact` adds optional field projections for PNG container checks
+(F002) and JWK/JWKS public-component checks (K005). This retains selected useful
+fields that can occur beyond a standard excerpt's cutoff, with source JSON
+pointers and explicit data/note/reference omission counts. Every other check
+uses standard detail, which remains the default. The two included synthetic
+artifacts reproduce the earlier loss of a PNG trailer and a late-key RSA
+observation. See [compact scope, limits and reproduction](docs/COMPACT.md).
 
 ## Read the result
 
@@ -252,7 +261,7 @@ of a workflow file is not evidence of a passing run. The repository includes a [
 ## Publishing through the browser
 
 The maintainer's workflow is **GitHub browser uploads for every version**.
-The browser-upload ZIP contains all 106 repository files, including
+The browser-upload ZIP contains all 114 repository files, including
 `pyproject.toml`, `.gitignore`, and `.github/workflows/ci.yml`. Extract it on
 Windows and use GitHub's **Add file → Upload files** page in two batches:
 upload the `examples` folder first, then all remaining top-level contents.
@@ -263,8 +272,8 @@ The archive is source-only: everything inside is intended for the repository.
 Installation uses the source command above. Uploading extracted files creates
 GitHub commits; it does not import a separate local Git history or tag. Create
 the alpha tag and pre-release through GitHub's Releases page when ready.
-The Python version `0.4.0a2` corresponds to the release label
-`v0.4.0-alpha.2`. See the [browser release guide](docs/RELEASING.md) for the
+The Python version `0.4.0a3` corresponds to the release label
+`v0.4.0-alpha.3`. See the [browser release guide](docs/RELEASING.md) for the
 complete procedure and updates to later versions.
 
 This initial implementation was developed with Codex assistance; project

@@ -29,6 +29,7 @@ writing the JSON, evidence files and size-bounded Markdown brief.
 | `soft404.py` | Bounded text normalization, control consistency and numeric similarity metadata; no body-feature export |
 | `reuse.py` | Bounded report admission, identity/reference/limit checks and a generic offline brief renderer with a separate receipt |
 | `priority.py` | Opt-in deterministic ordering of admitted checks by status and allowlisted source claims; fixed reason codes |
+| `compact.py` | Optional bounded PNG/JWK scalar projections, exact source locations, sanitization markers and omission counts |
 | `report.py` | Common check/evidence contract, redaction, private files and Markdown budget |
 
 There is intentionally no general-purpose plugin loader in this alpha.
@@ -137,5 +138,14 @@ it is a separate format from report envelope 0.1. See [reuse](REUSE.md).
 `priority.py` rules. No collector is called. Known field types and exact indicator
 labels can promote a check; unknown shapes fall back to its status band. Stable
 ties follow the source sequence. The renderer keeps its existing per-check
-excerpt/fallback strategy, and a `reuse-0.2` receipt adds ordering metadata.
+excerpt/fallback strategy, and the receipt includes ordering metadata.
 Ranking does not validate or reinterpret the underlying collector data.
+
+`brief --detail compact` passes admitted PNG/JWK checks and their original
+array indices to `compact.py`. Named fields are type-checked, sanitized and
+placed into a complete fenced block only while the remaining budget permits.
+It produces no new observation and never follows a source pointer or URL from
+the imported text. Pointers are constructed from fixed field names and source
+indices. Exact counts describe scalar values/empty containers in the source
+JSON, not unseen artifact contents. `reuse-0.3` adds a detail policy and projection
+metadata; [COMPACT.md](COMPACT.md) specifies scope, bounds and fallbacks.

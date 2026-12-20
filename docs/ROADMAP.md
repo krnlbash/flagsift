@@ -15,6 +15,7 @@ represent coherent capabilities, not a schedule for generating GitHub activity.
 | 0.3.0a3 | Local RSA JWK/JWKS public n/e, bounded JSON admission and export guards | Installed-package suite, generated-key omission fixtures and public example; manual Kali testing pending |
 | 0.4.0a1 | Offline report validation and selected-check brief reuse, with source/rendered identity receipts | Installed-package suite, malformed/import omission fixtures and archived-report compatibility checks; manual Kali testing pending |
 | 0.4.0a2 | Opt-in versioned priority ordering and a reproducible 18-case synthetic retention evaluation | Installed-package suite, negative controls, bounded rendering and saved-report compatibility; manual Kali and real-workload usefulness pending |
+| 0.4.0a3 | Optional compact PNG/JWK field projections with source pointers and exact omission counts | Reproduced within-check loss on generated artifacts, installed-package suite and provenance/limit checks; manual Kali and independent usefulness pending |
 | 0.1.0 stable / 0.1.x | Kali validation, parser compatibility fixes, sharper failure reporting | Reproduced installation on a clean Kali VM, recorded doctor output, no unresolved critical regression |
 | 0.2.0 | Deeper forensics/RE: PCAPNG, selected packet dissection, improved PE detail | Bounded malformed-input fixtures and useful evidence beyond the alpha |
 | 0.3.0 | Better web/crypto: explicit custom CA support, stronger soft-404 handling, richer crypto formats | Negative controls, no secret-export regression, reproducible examples |
@@ -23,8 +24,8 @@ represent coherent capabilities, not a schedule for generating GitHub activity.
 
 ## Next concrete issues
 
-1. Validate the current 0.4.0a2 package together on Kali when the maintainer is
-   ready, including the inherited reporting fixes, ExifTool, PCAPNG, PE, packet-header, custom-CA HTTPS, soft-404, JWK, offline reuse and priority-order cases.
+1. Validate the current 0.4.0a3 package together on Kali when the maintainer is
+   ready, including the inherited reporting fixes, ExifTool, PCAPNG, PE, packet-header, custom-CA HTTPS, soft-404, JWK, offline reuse, priority order and compact-field cases.
    The maintainer's 0.1.0a1 validation is recorded in `docs/VALIDATION.md`;
    retain version-specific results and inspect the JSON/Markdown contents.
 2. Add the first false-positive or missed-observation regression from a real,
@@ -36,9 +37,11 @@ represent coherent capabilities, not a schedule for generating GitHub activity.
 4. Tighten redaction and schema contracts before expanding collectors.
 5. The first deterministic priority policy now has synthetic budget-pressure
    fixtures. Next, obtain redistributable reports with independently labeled
-   useful observations and missed leads before broadening it. A possible next
-   increment is explicit within-check summaries with field provenance and
-   omission counts, driven by a fixture where ordering alone loses a key detail.
+   useful observations and missed leads before broadening it. PNG/JWK compact
+   projections now address two generated-artifact losses beyond standard excerpt
+   limits, with field provenance and omission counts. Candidate future profiles
+   for PE or capture metadata require their own reproducible loss cases and
+   precise field contracts; do not generalize from the first two profiles.
    Keep extraction and external plugins deferred until their boundaries
    have fixtures; imported report commands remain data only.
    Further packet decoding and deeper PE structures need independent-reader
@@ -61,6 +64,10 @@ acceptance. The same later session should cover permitted MSVC/MinGW PE samples.
 real-world usefulness and model accuracy remain unmeasured. Neither increment
 implements artifact extraction or complete collector-data validation, and no
 pending manual gate is closed.
+
+0.4.0a3 adds only the initial PNG/JWK compact projection profiles. Synthetic
+artifacts exercise the actual collectors, but independent real-CTF usefulness,
+extraction and full collector-data validation remain outside this increment.
 
 The earlier 200-entry catalog is a planning backlog. It is not a shipped feature
 count or an obligation to implement every proposed check.

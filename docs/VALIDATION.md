@@ -19,6 +19,7 @@ with that report for independent replay.
 | 0.3.0a3 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-23 UTC | Fresh installed wheel: 243 tests passed, no skips; public JWK/JWKS and private-field omission fixtures verified; manual Kali testing pending |
 | 0.4.0a1 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-24 UTC | Fresh installed wheel: 279 tests passed, no skips; 18 archived reports admitted/rendered; manual Kali acceptance pending |
 | 0.4.0a2 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-24 Asia/Karachi | Fresh installed wheel: 298 tests passed, no skips; 18 synthetic ordering cases and 25 archived reports checked; manual Kali acceptance pending |
+| 0.4.0a3 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-25 Asia/Karachi | Fresh installed wheel: 321 tests passed, no skips; actual generated PNG/JWKS loss cases, 100 archived-report renderings and unchanged standard output checked; manual Kali acceptance pending |
 
 ## Environment details
 
@@ -29,13 +30,86 @@ with that report for independent replay.
 | file | 5.45 | 5.47 |
 | GNU readelf | Binutils 2.42 | Binutils 2.47 |
 | OpenSSL CLI / curl TLS backend | 3.0.13 / OpenSSL 3.0.13 | CLI 3.6.4; curl backend not supplied |
-| Python ssl library (0.3.0a1–0.4.0a2 runs) | OpenSSL 3.5.8 | Not supplied |
+| Python ssl library (0.3.0a1–0.4.0a3 runs) | OpenSSL 3.5.8 | Not supplied |
 | curl | 8.5.0 | 8.22.0 |
 | ExifTool | Not installed; unavailable handling exercised | 13.55, found by doctor; forensic category runs reported successful |
 | Installation | Offline wheel build, fresh venv, installed wheel | git clone, venv, pip install .; later editable installation |
 
 The Kali installation method does not change the maintainer's publishing
 preference: all GitHub updates and releases use the browser.
+
+## 0.4.0a3 development verification
+
+Verified on 2026-10-25; the installed suite finished at 09:45:55 Asia/Karachi
+(04:45:55 UTC). Built a wheel offline and installed it into a fresh virtual
+environment. Tests ran outside the source repository with `PYTHONPATH` unset;
+imports resolved to that environment's `site-packages`.
+
+```text
+wired2ai 0.4.0a3
+Ran 321 tests in 7.029s
+OK
+```
+
+All 321 tests passed, with no skips. The 23 new methods cover actual parser
+outputs, independent PNG CRC/pixel/trailer verification, positive and negative
+projection cases, original JSON pointers and sanitization markers, omission
+counts, malformed fields, whole-value byte caps, notes/reference/row limits,
+dynamic fences, tight-budget fallback, complete 128-check inventories, stable
+selection and ordering, default behavior, offline operation, private output
+permissions and no overwrite. The elapsed test time is not a performance claim.
+
+Before implementation, installed 0.4.0a2 reproduced within-check detail loss
+using two generated inputs: a valid one-pixel PNG with 183 chunks and a 27-byte
+trailer, and a 16-key public JWKS with a square-modulus observation on the last
+key. Both focal checks were complete. Their standard excerpts lost those fields
+even when each was the only selected check under a 32 KiB overall budget.
+
+The installed 0.4.0a3 CLI collected fresh reports from the committed inputs,
+validated both, and rendered each in standard/compact detail at 8 and 32 KiB:
+
+| Focal check | Standard, 8 KiB | Standard, 32 KiB | Compact, either budget |
+| --- | --- | --- | --- |
+| PNG F002 | 2,250-byte notes-only brief; trailer missing | 8,198-byte excerpt brief; trailer missing | 4,501-byte brief; trailer fields retained |
+| JWK K005 | 2,454-byte notes-only brief; square observation missing | 8,213-byte excerpt brief; square observation missing | 6,493-byte brief; last-key observation retained |
+
+Sizes count the complete Markdown, not just the compact block. All eight briefs
+fit their requested budgets and retained the full source status inventory.
+Every displayed source pointer resolved to the expected sanitized value: 13 PNG
+data fields, and 28 JWK data fields plus one check note. PNG omitted 918 of 931
+source data values; JWK omitted 195 of 223. The JWK profile attempted three key
+rows but retained fields from only two, explicitly reporting 14 rows without
+fields. These counts concern the imported JSON, not complete original artifacts.
+Source report bytes and hashes remained unchanged. Output hashes were recomputed.
+
+The full PNG collection had five complete, one partial, one not-applicable and
+one unavailable check; ExifTool is absent on this host. Its focal F002 was
+complete. The JWKS collection had four complete and five intentionally skipped
+checks. These fixture results do not imply that every category check completed.
+The generator, actual PNG brief and per-case comparisons are in `examples/`;
+see [COMPACT.md](COMPACT.md) for reproduction and the exact projection contract.
+
+Compatibility checks admitted 32 archived report occurrences from the five
+preserved 0.3.0a1–0.4.0a2 ZIPs, representing 25 distinct report hashes. All 25
+rendered within 8 KiB in both orders and both detail modes (100 renderings),
+preserving producer provenance and source inventories. The seven current
+collection examples rendered byte-identically to installed 0.4.0a2 in both
+orders after changing only the renderer version in the opening heading
+(14 comparisons). Existing collection examples remain historical 0.4.0a1 data.
+The earlier 18-case priority evaluation retained its 2/12 versus 12/12 positive
+marker counts, with no negative controls promoted and no changed expected bands.
+
+The release includes 114 source files. Packaging compares all 19 runtime modules
+against the tested wheel, checks relative documentation links and example
+hash/reference consistency, and audits archive bytes and Windows attributes.
+Browser publishing uses two batches: 59 example files and 55 remaining files.
+
+Manual Kali acceptance remains **pending**, including earlier increments.
+These are constructed regression cases, not independent real-CTF measurements.
+The compact profiles cover PNG and public JWK fields only, can omit useful
+material, and do not authenticate source claims or improve collector coverage.
+Hosted GitHub Actions, ExifTool on this host, model accuracy and analyst time
+savings remain unverified.
 
 ## 0.4.0a2 development verification
 
@@ -685,7 +759,7 @@ These checks do not replace a corpus of independently reviewed real challenges.
 
 ## Remaining coverage and release gates
 
-- Run the complete 0.4.0a2 package on Kali, including ExifTool, the inherited
+- Run the complete 0.4.0a3 package on Kali, including ExifTool, the inherited
   a2 reporting fixes, probe skipping and the TLS test log. Record the installed
   OS/Python/tool versions; the new work does not close the earlier Kali gate.
 - Inspect real dumpcap PCAPNG files, multiple interfaces/sections, snaplen
@@ -719,6 +793,9 @@ These checks do not replace a corpus of independently reviewed real challenges.
   reports. Inspect the versioned ranks, preserved statuses and omission records;
   reproduce the synthetic evaluation, then evaluate permitted real reports with
   independently labeled useful observations before making usefulness claims.
+- Compare standard and compact detail on the generated PNG/JWKS inputs, then
+  on permitted real reports. Inspect source pointers and omissions, especially
+  partial JWK rows and large scalar fields; retain the original reports.
 - A passing hosted GitHub Actions run remains unverified here. Check the actual
   Actions result after uploading this release.
 - ARM Linux, other Python versions, parser fuzzing, strong isolation, forensic
@@ -750,9 +827,14 @@ README. From the folder containing `pyproject.toml`, install from source and run
 .venv/bin/wired2ai brief examples/jwks-report/report.json --checks K005 --markdown-kib 8 --out ./runs/reuse-acceptance
 .venv/bin/wired2ai brief examples/jwks-report/report.json --order priority --markdown-kib 8 --out ./runs/priority-acceptance
 .venv/bin/python examples/evaluate_briefs.py --out ./runs/brief-evaluation
+.venv/bin/python examples/make_compact_demo.py --out ./runs/compact-inputs
+.venv/bin/wired2ai triage ./runs/compact-inputs/compact-demo.png --category forensics --out ./runs/compact-png
+.venv/bin/wired2ai triage ./runs/compact-inputs/compact-jwks.json --category crypto --out ./runs/compact-jwks
+.venv/bin/wired2ai brief ./runs/compact-png/report.json --checks F002 --order priority --detail compact --markdown-kib 8 --out ./runs/png-compact
+.venv/bin/wired2ai brief ./runs/compact-jwks/report.json --checks K005 --order priority --detail compact --markdown-kib 8 --out ./runs/jwks-compact
 ```
 
-The version should be `0.4.0a2`; the suite currently contains 298 tests. Record any
+The version should be `0.4.0a3`; the suite currently contains 321 tests. Record any
 skips as reduced coverage. Repeat the PNG trailer/invalid-byte and capped-result
 cases and inspect both JSON and Markdown. Save the actual environment and test
 results before claiming that this release has been validated on Kali. These
@@ -770,7 +852,8 @@ verdict. For packet headers, compare F004 against `docs/PACKETS.md`, then compar
 permitted real captures with a current independent reader. Include Linux SLL2,
 fragments, snaplen truncation and unsupported link types. This one session can
 cover the accumulated reporting, PCAPNG, PE, packet-summary, custom-CA and
-soft-404, public JWK, offline reuse and priority ordering work. For the dynamic-fallback demo, expect a completed W005 with both
+soft-404, public JWK, offline reuse, priority ordering and compact-field work.
+For the dynamic-fallback demo, expect a completed W005 with both
 classifications inconclusive; a successful process exit does not mean exposure.
 
 For JWK, compare K005 with `docs/JWK.md`: two public pairs from the example,
@@ -782,3 +865,9 @@ its source and Markdown hashes independently; distinguish the original producer
 version/time from the new renderer version/time. A valid envelope can still
 contain untrue observations or sensitive content. This check remains deferred
 until the combined manual Kali session.
+
+For compact detail, verify the 27-byte PNG trailer and the last public key's
+square observation against their original reports. Follow `docs/COMPACT.md` to
+compare the standard 32 KiB briefs. Confirm JSON pointers resolve, omission
+counts remain explicit and unsupported profiles keep standard detail. Check the
+source and rendered-file hashes; a pointer identifies a claim, not its truth.

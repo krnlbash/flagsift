@@ -121,6 +121,15 @@ does not fetch anything, execute commands or change redaction. Under a tight
 budget, even a prioritized check can lose detail; every source status remains in
 the inventory and omissions are recorded. This is not prompt-injection resistance.
 
+Compact PNG/JWK projections copy only allowlisted scalar fields from admitted
+reports. They mark changes caused by existing sanitization, omit oversized
+values whole and preserve source JSON locations and omission counts. Unknown
+fields and chunk tables are not copied; named private JWK parameters are outside
+the compact profile. This is not a retroactive secret scrubber: unsupported
+profiles/statuses and insufficient-space fallbacks use the existing standard
+renderer. Source target metadata and fallback text still need review. A JSON
+pointer and source hash locate a claimed value; neither verifies its truth.
+
 ## Reporting a problem
 
 Report reproducible failures with a harmless minimized fixture and the output

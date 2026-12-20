@@ -20,7 +20,7 @@ never rewritten. Reading it can update its access time.
 ## What validation means
 
 The reader accepts envelope schema `0.1` from wired2ai producer versions
-`0.1.0a1`, `0.1.0a2`, `0.2.0a1`–`0.2.0a3`, `0.3.0a1`–`0.3.0a3` and `0.4.0a1`–`0.4.0a2`.
+`0.1.0a1`, `0.1.0a2`, `0.2.0a1`–`0.2.0a3`, `0.3.0a1`–`0.3.0a3` and `0.4.0a1`–`0.4.0a3`.
 Unknown schema or producer versions are refused rather than interpreted under
 an assumed future contract. This is a deliberately restricted import profile,
 not a general JSON Schema validator or a complete collector-data validator.
@@ -92,12 +92,13 @@ silently import an incomplete prefix or infer that the source collection failed.
   check inventory and selected details. Imported titles, target metadata, notes
   and data stay inside dynamic fenced blocks. Inventory labels use validated
   IDs/statuses. Partial/failed statuses are preserved.
-- `reuse.json`: a `reuse-0.2` rendering receipt containing source report hash,
+- `reuse.json`: a `reuse-0.3` rendering receipt containing source report hash,
   source producer version/time, new renderer version/time, requested budget,
   selected/unselected check IDs, referenced evidence IDs, detail omissions and
   the rendered Markdown's actual hash and byte length. Version 0.4.0a2 adds
   `ordering` with mode, policy, tie breaker, detail order and fixed ranking reasons.
-  Earlier `reuse-0.1` receipts remain historical artifacts and are not rewritten.
+  Version 0.4.0a3 adds `detail_policy` and optional per-check `projection`
+  metadata. Earlier receipts remain historical artifacts and are not rewritten.
 
 The receipt is a separate format, not another triage report and not an
 authenticity signature. `validate` expects the original `report.json`, not
@@ -108,10 +109,11 @@ Original target metadata can still contain paths, URLs or sensitive values.
 Without `--checks`, all source checks are selected. With it, pass one or more
 unique IDs present in the source; source order is the default. Other IDs
 remain visible as not selected. Invalid selections fail before output creation.
-Each selected detail gets up to 6,000 JSON-content bytes. Target metadata gets
+Each selected standard detail gets up to 6,000 JSON-content bytes. Target metadata gets
 up to 2,048. If a detail does not fit the remaining budget, a notes-only excerpt
 is attempted, otherwise the detail is omitted. `reuse.json` records `full`,
-`excerpt`, `notes_only` or `omitted` for every selected check. Even notes-only
+`excerpt`, `notes_only` or `omitted` for every selected standard check. Compact
+projections use `compact` with explicit per-field coverage. Even notes-only
 text may be excerpted, with an explicit marker. The receipt retains all IDs.
 
 ## Optional priority ordering
@@ -171,6 +173,12 @@ that important detail survives. The existing greedy full/excerpt, notes-only,
 then omitted fallback remains in use. The priority-mode explanatory paragraph
 also consumes bytes and can change which later context blocks fit. Use a larger
 budget or `--checks` when necessary and inspect the receipt.
+
+Version 0.4.0a3 separately adds `--detail compact` for selected PNG F002/JWK K005
+fields, with source locations and omission counts. It addresses two reproduced
+within-check losses without changing the ordering policy. Standard detail stays
+the default; unsupported shapes/statuses and space-limited projections fall back
+explicitly. See [compact profiles and their limits](COMPACT.md).
 
 The [synthetic corpus](../examples/brief-corpus.json) and
 [evaluation script](../examples/evaluate_briefs.py) provide 18 hand-authored
