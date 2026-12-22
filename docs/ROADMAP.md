@@ -16,6 +16,7 @@ represent coherent capabilities, not a schedule for generating GitHub activity.
 | 0.4.0a1 | Offline report validation and selected-check brief reuse, with source/rendered identity receipts | Installed-package suite, malformed/import omission fixtures and archived-report compatibility checks; manual Kali testing pending |
 | 0.4.0a2 | Opt-in versioned priority ordering and a reproducible 18-case synthetic retention evaluation | Installed-package suite, negative controls, bounded rendering and saved-report compatibility; manual Kali and real-workload usefulness pending |
 | 0.4.0a3 | Optional compact PNG/JWK field projections with source pointers and exact omission counts | Reproduced within-check loss on generated artifacts, installed-package suite and provenance/limit checks; manual Kali and independent usefulness pending |
+| 0.4.0a4 | Explicit offline evidence-copy verification with bounded reads and exact-number comparison | Missing/changed-copy, hostile-input, installed-suite and archived-run checks; manual Kali pending |
 | 0.1.0 stable / 0.1.x | Kali validation, parser compatibility fixes, sharper failure reporting | Reproduced installation on a clean Kali VM, recorded doctor output, no unresolved critical regression |
 | 0.2.0 | Deeper forensics/RE: PCAPNG, selected packet dissection, improved PE detail | Bounded malformed-input fixtures and useful evidence beyond the alpha |
 | 0.3.0 | Better web/crypto: explicit custom CA support, stronger soft-404 handling, richer crypto formats | Negative controls, no secret-export regression, reproducible examples |
@@ -24,8 +25,8 @@ represent coherent capabilities, not a schedule for generating GitHub activity.
 
 ## Next concrete issues
 
-1. Validate the current 0.4.0a3 package together on Kali when the maintainer is
-   ready, including the inherited reporting fixes, ExifTool, PCAPNG, PE, packet-header, custom-CA HTTPS, soft-404, JWK, offline reuse, priority order and compact-field cases.
+1. Validate the current 0.4.0a4 package together on Kali when the maintainer is
+   ready, including the inherited reporting fixes, ExifTool, PCAPNG, PE, packet-header, custom-CA HTTPS, soft-404, JWK, offline reuse, priority order, compact fields and evidence-copy verification.
    The maintainer's 0.1.0a1 validation is recorded in `docs/VALIDATION.md`;
    retain version-specific results and inspect the JSON/Markdown contents.
 2. Add the first false-positive or missed-observation regression from a real,
@@ -34,7 +35,9 @@ represent coherent capabilities, not a schedule for generating GitHub activity.
    useful observations, misleading observations and report size. If using an
    LLM, compare the same model/settings with and without the report; do not
    claim reduced hallucination without measurement.
-4. Tighten redaction and schema contracts before expanding collectors.
+4. Tighten redaction and collector-data schema contracts before expanding collectors.
+   Evidence-copy verification detects missing/changed copies but does not authenticate
+   a report or establish observation truth.
 5. The first deterministic priority policy now has synthetic budget-pressure
    fixtures. Next, obtain redistributable reports with independently labeled
    useful observations and missed leads before broadening it. PNG/JWK compact
@@ -71,3 +74,7 @@ extraction and full collector-data validation remain outside this increment.
 
 The earlier 200-entry catalog is a planning backlog. It is not a shipped feature
 count or an obligation to implement every proposed check.
+
+0.4.0a4 compares expected evidence copies with a saved report through an explicit
+directory argument. Extra-file manifests, authentication, extraction and real
+Kali acceptance remain outside this increment.

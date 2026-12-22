@@ -211,3 +211,20 @@ These cases exercise actual collectors on generated artifacts. They do not
 establish usefulness on independently reviewed real CTFs or LLM accuracy.
 Original reports and full rendering receipts can be reproduced with the commands
 above; development run directories are excluded from the release ZIP.
+
+## Evidence-copy verification
+
+```bash
+python examples/make_verify_demo.py --out ./runs/verify-demo
+```
+
+The generator copies the harmless historical crypto report into three private
+runs: clean, missing E002, and altered E002 stdout. It runs no collectors or
+native tools and refuses overwrite. Report-only validation accepts all three;
+verification reports consistent, inconsistent (missing), and inconsistent
+(mismatch), respectively.
+
+`verification-demo.json` is the actual installed 0.4.0a4 result. Generated run
+directories are excluded from this source archive. See [verification scope and
+limits](../docs/VERIFY.md). These comparisons do not authenticate the report,
+inspect extra files or close the pending manual Kali gate.

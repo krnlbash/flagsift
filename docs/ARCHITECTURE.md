@@ -31,6 +31,7 @@ writing the JSON, evidence files and size-bounded Markdown brief.
 | `priority.py` | Opt-in deterministic ordering of admitted checks by status and allowlisted source claims; fixed reason codes |
 | `compact.py` | Optional bounded PNG/JWK scalar projections, exact source locations, sanitization markers and omission counts |
 | `report.py` | Common check/evidence contract, redaction, private files and Markdown budget |
+| `verify.py` | Bounded offline comparison of explicit evidence copies with embedded records |
 
 There is intentionally no general-purpose plugin loader in this alpha.
 Collector interfaces can evolve before external plugins depend on them. JSON
@@ -149,3 +150,15 @@ the imported text. Pointers are constructed from fixed field names and source
 indices. Exact counts describe scalar values/empty containers in the source
 JSON, not unseen artifact contents. `reuse-0.3` adds a detail policy and projection
 metadata; [COMPACT.md](COMPACT.md) specifies scope, bounds and fallbacks.
+
+`verify` branches before collector dispatch. Shared `decode_json` retains the
+existing bounded JSON guards; `parse_report` adds envelope checks. A separate
+comparison-only tree preserves literal number spelling so float rounding cannot
+hide changed decimals. These trees are never serialized as reports. Comparison
+is type-sensitive and ignores object order and insignificant whitespace.
+
+Validated IDs become filenames under a pinned, explicit directory descriptor.
+Final symlinks, nonregular files and changed reads cannot match. Per-file and
+aggregate byte caps bound work. Fixed result metadata includes hashes and source
+pointers without evidence values. No directory enumeration or automatic sibling
+traversal occurs. See [VERIFY.md](VERIFY.md) for the exact policy.

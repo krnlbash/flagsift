@@ -6,6 +6,7 @@
 | --- | --- |
 | `wired2ai --version` | Show the package version |
 | `wired2ai validate REPORT.json [--json]` | Validate an existing supported report offline |
+| `wired2ai verify REPORT.json --evidence-dir PATH [--json]` | Compare expected evidence copies with embedded records, offline |
 | `wired2ai brief REPORT.json --out PATH [--checks ID ...] [--markdown-kib N] [--order source\|priority] [--detail standard\|compact]` | Render selected observations into a new brief and receipt |
 | `wired2ai doctor [--json]` | Inspect Linux/Python and installed native tools |
 | `wired2ai triage FILE [--category auto\|pwn\|re\|crypto\|forensics]` | Snapshot a file and collect one category |
@@ -31,6 +32,10 @@ not a vulnerability score or an authenticity check. The new receipt format is
 from supported PNG F002 and JWK K005 checks, with source JSON pointers and
 omission counts. It can be combined with either order. Other checks and limited
 projection fallbacks keep standard detail. See [compact field contracts](COMPACT.md).
+
+`verify` requires an explicit `--evidence-dir`, compares only expected `E*.json`
+files and exports fixed metadata without evidence values. It runs no collectors
+and does not inspect unexpected files or `context.md`. See [VERIFY.md](VERIFY.md).
 
 ## Options
 
@@ -97,6 +102,12 @@ For `validate`/`brief`, exit 0 means supported input was admitted (and a brief
 was written if requested), even when source checks failed. Exit 2 indicates
 invalid/unsupported input or an operational error. `--strict` is not a reuse
 option; inspect validation `status_counts` and original check statuses.
+
+For `verify`, exit 0 means every expected copy matches. Exit 1 means an
+inconsistency or incomplete comparison; inspect individual records. Exit 2
+means source admission or opening the explicit directory failed. JSON uses
+`verify-0.1`. Matching failed-command evidence does not establish successful
+collection or authenticate the source.
 
 ## Current check IDs
 

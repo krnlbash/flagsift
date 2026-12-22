@@ -25,7 +25,7 @@ MAX_CHECKS = 128
 MAX_EVIDENCE = 1024
 MAX_DETAIL_BYTES = 6000
 SUPPORTED_VERSIONS = {"0.1.0a1", "0.1.0a2", "0.2.0a1", "0.2.0a2", "0.2.0a3",
-                      "0.3.0a1", "0.3.0a2", "0.3.0a3", "0.4.0a1", "0.4.0a2", "0.4.0a3"}
+                      "0.3.0a1", "0.3.0a2", "0.3.0a3", "0.4.0a1", "0.4.0a2", "0.4.0a3", "0.4.0a4"}
 CATEGORY_PREFIX = {"web": "W", "pwn": "P", "re": "R", "crypto": "K", "forensics": "F"}
 ENVELOPE = {"schema_version", "tool", "category", "started_at", "target", "limits", "checks", "evidence", "handling"}
 CHECK_FIELDS = {"id", "title", "status", "data", "evidence_ids", "notes"}
@@ -275,13 +275,36 @@ def validate_document(report: dict) -> None:
                  and identity["data"]["size_bytes"] == target["size_bytes"], "C001 identity differs from the target identity")
 
 
-def parse_report(data: bytes) -> dict:
+class JSONNumber(str):
+    """A comparison-only JSON number token, distinct from a JSON string."""
+
+
+def _literal_integer(text: str) -> JSONNumber:
+    _integer(text)
+    return JSONNumber(text)
+
+
+def _literal_float(text: str) -> JSONNumber:
+    if len(text) > 128:
+        raise ReuseError("JSON floating-point token exceeds 128 characters", "unsupported")
+    _float(text)
+    return JSONNumber(text)
+
+
+def decode_json(data: bytes, *, literal_numbers: bool = False):
+    """Bounded JSON admission, optionally preserving exact number spelling.
+
+    Literal-number trees are comparison-only and must not be serialized as reports.
+    """
     if len(data) > MAX_REPORT_BYTES:
         raise ReuseError("Report exceeds the 8 MiB input limit", "unsupported")
     try:
         text = data.decode("utf-8-sig", "strict")
         _preflight(text)
-        document = json.loads(text, object_pairs_hook=_unique, parse_int=_integer, parse_float=_float, parse_constant=_constant)
+        document = json.loads(text, object_pairs_hook=_unique,
+                              parse_int=_literal_integer if literal_numbers else _integer,
+                              parse_float=_literal_float if literal_numbers else _float,
+                              parse_constant=_constant)
     except ReuseError:
         raise
     except UnicodeDecodeError:
@@ -292,6 +315,11 @@ def parse_report(data: bytes) -> dict:
         raise ReuseError("JSON decoder resource limit exceeded", "unsupported") from None
     for _ in _walk(document):
         pass
+    return document
+
+
+def parse_report(data: bytes) -> dict:
+    document = decode_json(data)
     validate_document(document)
     return document
 

@@ -2,7 +2,7 @@
 
 Local CTF triage with traceable evidence for analysts and LLMs.
 
-**Version: 0.4.0a3 — compact PNG/JWK fields with source locations.** Maintainer: **krnlbash**.
+**Version: 0.4.0a4 — offline evidence-copy verification.** Maintainer: **krnlbash**.
 Target platform: Kali Linux; Python 3.11+. The maintainer reports successful
 0.1.0a1 testing on Kali rolling with Python 3.14.7, including all 59 original
 tests and 60 after a local curl-diagnostic regression was added. Later changes,
@@ -173,7 +173,20 @@ observation. See [compact scope, limits and reproduction](docs/COMPACT.md).
 
 ## Read the result
 
-Each run creates:
+Check copied or downloaded evidence files against their saved report:
+
+```bash
+.venv/bin/wired2ai verify ./runs/crypto-01/report.json --evidence-dir ./runs/crypto-01/evidence --json
+.venv/bin/python examples/make_verify_demo.py --out ./runs/verify-demo
+```
+
+`verify` detects missing, changed or unreadable copies through bounded offline
+reads. It requires an explicit directory and exports no evidence values. A match
+means consistency with the report, not authenticity or successful collection.
+Unexpected files and `context.md` are outside its scope. See
+[verification policy and limits](docs/VERIFY.md).
+
+Each fresh triage/web run creates:
 
 - `context.md`: a Markdown brief within a byte budget, with a check inventory and explicit omissions.
 - `report.json`: all collected structured observations, evidence references, tool versions and limits.
@@ -261,7 +274,7 @@ of a workflow file is not evidence of a passing run. The repository includes a [
 ## Publishing through the browser
 
 The maintainer's workflow is **GitHub browser uploads for every version**.
-The browser-upload ZIP contains all 114 repository files, including
+The browser-upload ZIP contains all 119 repository files, including
 `pyproject.toml`, `.gitignore`, and `.github/workflows/ci.yml`. Extract it on
 Windows and use GitHub's **Add file → Upload files** page in two batches:
 upload the `examples` folder first, then all remaining top-level contents.
@@ -272,8 +285,8 @@ The archive is source-only: everything inside is intended for the repository.
 Installation uses the source command above. Uploading extracted files creates
 GitHub commits; it does not import a separate local Git history or tag. Create
 the alpha tag and pre-release through GitHub's Releases page when ready.
-The Python version `0.4.0a3` corresponds to the release label
-`v0.4.0-alpha.3`. See the [browser release guide](docs/RELEASING.md) for the
+The Python version `0.4.0a4` corresponds to the release label
+`v0.4.0-alpha.4`. See the [browser release guide](docs/RELEASING.md) for the
 complete procedure and updates to later versions.
 
 This initial implementation was developed with Codex assistance; project

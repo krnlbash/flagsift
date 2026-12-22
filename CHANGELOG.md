@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0a4 — 2026-10-25
+
+Fourth report-reuse increment; release label `v0.4.0-alpha.4`.
+
+- Add `verify REPORT --evidence-dir PATH [--json]` to compare expected evidence copies with embedded records, without rerunning collectors or following recorded commands/paths.
+- Reproduce clean/missing/changed copy cases that all pass report-only validation. Preserve exact number spelling to prevent floating-point rounding hiding differences; ignore JSON formatting and object order.
+- Pin the explicit directory, reject final symlinks/nonregular files and changed reads, and cap each sidecar at 8 MiB and aggregate reads at 16 MiB. Retain every expected ID in results.
+- Emit `verify-0.1` with fixed reasons, source/sidecar hashes, source pointers, counts and incomplete states, without evidence values or diffs. Report `0.1` and brief receipt `reuse-0.3` stay unchanged.
+- Add 28 regression/integration methods, the harmless three-case generator and actual verification results. Existing collectors and historical examples remain unchanged.
+- Package all 119 files for browser upload: 61 example files and 58 remaining files.
+
+Manual Kali acceptance stays **pending**. Consistent copies do not establish
+authenticity, collection correctness or real-CTF usefulness.
+
 ## 0.4.0a3 — 2026-10-25
 
 Third report-reuse increment; release label `v0.4.0-alpha.3`.

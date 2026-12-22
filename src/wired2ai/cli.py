@@ -21,6 +21,7 @@ from .forensics import collect_forensics
 from .report import Report, clean_text
 from .reuse import ReuseError, load_report, validation_summary, write_brief
 from .runner import Runner, TOOLS
+from .verify import verify_evidence
 from .web import collect_web, display_url, validate_url
 
 
@@ -49,6 +50,10 @@ def parser() -> argparse.ArgumentParser:
     validate = commands.add_parser("validate", help="Validate an existing report.json offline; no collectors run")
     validate.add_argument("report", type=Path)
     validate.add_argument("--json", action="store_true", help="Emit validation metadata or a fixed error as JSON")
+    verify = commands.add_parser("verify", help="Compare an explicit evidence directory with a saved report, offline")
+    verify.add_argument("report", type=Path)
+    verify.add_argument("--evidence-dir", type=Path, required=True, help="Directory containing the expected E*.json copies")
+    verify.add_argument("--json", action="store_true", help="Emit bounded comparison metadata; never evidence values")
     brief = commands.add_parser("brief", help="Render an existing report.json offline into a new brief directory")
     brief.add_argument("report", type=Path)
     brief.add_argument("--out", type=Path, required=True, help="New output directory; never overwritten")
@@ -104,6 +109,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "doctor":
             return diagnose(args.json)
+        if args.command == "verify":
+            return verify_command(args)
         if args.command in {"validate", "brief"}:
             return reuse_command(args)
         output = args.out or Path("wired2ai-runs") / (datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + secrets.token_hex(4))
@@ -178,6 +185,29 @@ def reuse_command(args) -> int:
             status, message = (exc.status if isinstance(exc, ReuseError) else "error"), str(exc)
         if args.command == "validate" and args.json:
             print(json.dumps({"status": status, "error": message, "validator_version": __version__}, indent=2))
+        else:
+            print("wired2ai: " + clean_text(message), file=sys.stderr)
+        return 2
+
+
+def verify_command(args) -> int:
+    try:
+        result = verify_evidence(args.report, args.evidence_dir)
+        if args.json:
+            print(json.dumps(result, indent=2))
+        else:
+            print(f"Evidence copies: {result['status']}; {result['status_counts'].get('matched', 0)} of {result['expected_records']} match.")
+            print(f"Source report SHA-256: {result['source_report']['sha256']}")
+            for row in result["records"]:
+                if row["status"] != "matched":
+                    print(f"{row['id']}: {row['status']}. {row['note']}")
+            print("Consistency only; not authenticity or successful collection. Unexpected files and context.md were not checked.")
+        return 0 if result["status"] == "consistent" else 1
+    except (OSError, ValueError) as exc:
+        status = exc.status if isinstance(exc, ReuseError) else "error"
+        message = str(exc) if isinstance(exc, ReuseError) else "Report or explicit evidence directory could not be admitted safely."
+        if args.json:
+            print(json.dumps({"status": status, "error": message, "verifier_version": __version__}, indent=2))
         else:
             print("wired2ai: " + clean_text(message), file=sys.stderr)
         return 2

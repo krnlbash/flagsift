@@ -130,6 +130,17 @@ profiles/statuses and insufficient-space fallbacks use the existing standard
 renderer. Source target metadata and fallback text still need review. A JSON
 pointer and source hash locate a claimed value; neither verifies its truth.
 
+`verify` separately reads an explicitly selected evidence directory. Validated
+IDs become fixed filenames under its pinned descriptor. Final directory/file
+symlinks, nonregular files and changed reads are refused; parent components
+resolve normally, so use a trusted parent. Each sidecar is capped at 8 MiB and
+all sidecar reads at 16 MiB. Per-file stability is not an atomic directory
+snapshot. Comparison preserves number spelling and occurs before redaction.
+Output includes no values or diffs. Extra files and Markdown are outside scope.
+An attacker can edit the report and copies together and still obtain a match;
+this is consistency, not authentication or forensic chain of custody. See
+[verification scope](docs/VERIFY.md).
+
 ## Reporting a problem
 
 Report reproducible failures with a harmless minimized fixture and the output

@@ -20,6 +20,7 @@ with that report for independent replay.
 | 0.4.0a1 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-24 UTC | Fresh installed wheel: 279 tests passed, no skips; 18 archived reports admitted/rendered; manual Kali acceptance pending |
 | 0.4.0a2 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-24 Asia/Karachi | Fresh installed wheel: 298 tests passed, no skips; 18 synthetic ordering cases and 25 archived reports checked; manual Kali acceptance pending |
 | 0.4.0a3 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-25 Asia/Karachi | Fresh installed wheel: 321 tests passed, no skips; actual generated PNG/JWKS loss cases, 100 archived-report renderings and unchanged standard output checked; manual Kali acceptance pending |
+| 0.4.0a4 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-25 Asia/Karachi | Fresh installed wheel: 349 tests passed, no skips; 25 archived reports / 83 evidence copies and 28 unchanged briefs checked; manual Kali pending |
 
 ## Environment details
 
@@ -30,13 +31,72 @@ with that report for independent replay.
 | file | 5.45 | 5.47 |
 | GNU readelf | Binutils 2.42 | Binutils 2.47 |
 | OpenSSL CLI / curl TLS backend | 3.0.13 / OpenSSL 3.0.13 | CLI 3.6.4; curl backend not supplied |
-| Python ssl library (0.3.0a1–0.4.0a3 runs) | OpenSSL 3.5.8 | Not supplied |
+| Python ssl library (0.3.0a1–0.4.0a4 runs) | OpenSSL 3.5.8 | Not supplied |
 | curl | 8.5.0 | 8.22.0 |
 | ExifTool | Not installed; unavailable handling exercised | 13.55, found by doctor; forensic category runs reported successful |
 | Installation | Offline wheel build, fresh venv, installed wheel | git clone, venv, pip install .; later editable installation |
 
 The Kali installation method does not change the maintainer's publishing
 preference: all GitHub updates and releases use the browser.
+
+## 0.4.0a4 development verification
+
+Verified on 2026-10-25; the final installed suite finished at
+13:59:32 Asia/Karachi (08:59:32 UTC).
+
+Built a wheel offline and installed it into a fresh environment. Tests ran
+outside the repository with `PYTHONPATH` unset; imports resolved to the new
+`site-packages` installation.
+
+```text
+wired2ai 0.4.0a4
+Ran 349 tests in 7.374s
+OK
+```
+
+All 349 tests passed without skips. The 28 new methods cover actual example
+copies, missing/changed records, byte hashes, explicit-directory scope, unknown
+file non-enumeration, input immutability, JSON and read limits, literal numbers,
+malformed inputs, directory-descriptor pinning, change/short-read handling,
+1,024-record inventories, CLI exits and private demo files. Socket/subprocess
+doubles enforce offline operation. This is regression evidence, not an audit
+or performance benchmark.
+
+Boundary cases include exactly 8 MiB per sidecar, one extra byte, and exactly
+16 MiB aggregate reads. Invalid bytes consume budget too. Symlinks, FIFOs and
+directories receive no content reads. The decimal regression compares
+9007199254740992.0 and 9007199254740993.0: normal float decoding equates them,
+but verification preserves the original tokens and reports a difference.
+
+Installed 0.4.0a3 was restored from its saved archive for the baseline. All three
+harmless copied-run reports pass its report-only validation. Installed 0.4.0a4
+produced these actual CLI results:
+
+| Case | Expected-copy result | Overall status / exit |
+| --- | --- | --- |
+| Clean | Two matches | Consistent / 0 |
+| E002 missing | One match, one missing | Inconsistent / 1 |
+| E002 stdout changed | One match, one mismatch | Inconsistent / 1 |
+
+`examples/verification-demo.json` contains actual generated results, reproduced
+by `examples/make_verify_demo.py`. Source producer fields remain historical
+0.4.0a1 data. No collector was rerun for those copies.
+
+Archived-run checks covered 39 report occurrences across six preserved
+0.3.0a1–0.4.0a3 archives, representing 25 distinct reports and 83 evidence records.
+Every expected copy matched. All seven current collection examples also rendered
+identically to installed 0.4.0a3 except for the version heading, under both orders
+and both detail modes (28 comparisons). Earlier example artifacts stay unchanged.
+
+The release contains 119 files: 61 example files and 58 remaining files. Packaging
+compares all 20 runtime modules with the tested wheel, validates relative links
+and example hashes, and checks ZIP content bytes and Windows attributes.
+
+Manual Kali acceptance remains **pending**, including earlier increments.
+Hosted GitHub Actions and ExifTool on this host remain unverified. A consistent
+report/copy pair can be fabricated together. Unexpected files, authenticity,
+real-CTF usefulness, model accuracy and analyst time savings are outside these
+results. See [VERIFY.md](VERIFY.md).
 
 ## 0.4.0a3 development verification
 
@@ -759,7 +819,7 @@ These checks do not replace a corpus of independently reviewed real challenges.
 
 ## Remaining coverage and release gates
 
-- Run the complete 0.4.0a3 package on Kali, including ExifTool, the inherited
+- Run the complete 0.4.0a4 package on Kali, including ExifTool, the inherited
   a2 reporting fixes, probe skipping and the TLS test log. Record the installed
   OS/Python/tool versions; the new work does not close the earlier Kali gate.
 - Inspect real dumpcap PCAPNG files, multiple interfaces/sections, snaplen
@@ -832,9 +892,11 @@ README. From the folder containing `pyproject.toml`, install from source and run
 .venv/bin/wired2ai triage ./runs/compact-inputs/compact-jwks.json --category crypto --out ./runs/compact-jwks
 .venv/bin/wired2ai brief ./runs/compact-png/report.json --checks F002 --order priority --detail compact --markdown-kib 8 --out ./runs/png-compact
 .venv/bin/wired2ai brief ./runs/compact-jwks/report.json --checks K005 --order priority --detail compact --markdown-kib 8 --out ./runs/jwks-compact
+.venv/bin/wired2ai verify examples/crypto-report/report.json --evidence-dir examples/crypto-report/evidence --json
+.venv/bin/python examples/make_verify_demo.py --out ./runs/verify-demo
 ```
 
-The version should be `0.4.0a3`; the suite currently contains 321 tests. Record any
+The version should be `0.4.0a4`; the suite currently contains 349 tests. Record any
 skips as reduced coverage. Repeat the PNG trailer/invalid-byte and capped-result
 cases and inspect both JSON and Markdown. Save the actual environment and test
 results before claiming that this release has been validated on Kali. These
@@ -871,3 +933,8 @@ square observation against their original reports. Follow `docs/COMPACT.md` to
 compare the standard 32 KiB briefs. Confirm JSON pointers resolve, omission
 counts remain explicit and unsupported profiles keep standard detail. Check the
 source and rendered-file hashes; a pointer identifies a claim, not its truth.
+
+For evidence verification during the pending Kali session, inspect the demo's
+clean/missing/changed results and repeat the commands in `docs/VERIFY.md`.
+Expect exit 0 for clean copies, and exit 1 for both deliberate inconsistencies.
+Matching failed-command evidence does not establish successful collection.

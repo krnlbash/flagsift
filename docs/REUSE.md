@@ -20,7 +20,7 @@ never rewritten. Reading it can update its access time.
 ## What validation means
 
 The reader accepts envelope schema `0.1` from wired2ai producer versions
-`0.1.0a1`, `0.1.0a2`, `0.2.0a1`–`0.2.0a3`, `0.3.0a1`–`0.3.0a3` and `0.4.0a1`–`0.4.0a3`.
+`0.1.0a1`, `0.1.0a2`, `0.2.0a1`–`0.2.0a3`, `0.3.0a1`–`0.3.0a3` and `0.4.0a1`–`0.4.0a4`.
 Unknown schema or producer versions are refused rather than interpreted under
 an assumed future contract. This is a deliberately restricted import profile,
 not a general JSON Schema validator or a complete collector-data validator.
@@ -55,6 +55,10 @@ report's claimed challenge-file hash. No original artifact hash is recomputed,
 and matching internal identities do not authenticate an edited report.
 Sibling evidence files may be absent or inconsistent; they are explicitly
 outside this reader's scope. The embedded evidence array is the reference source.
+
+Version 0.4.0a4 adds a separate `verify REPORT --evidence-dir PATH` command for
+comparing those copies. `validate` and `brief` retain their report-only scope.
+See [evidence-copy verification](VERIFY.md).
 
 ## Admission limits
 
