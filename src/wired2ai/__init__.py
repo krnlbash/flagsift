@@ -1,3 +1,3 @@
 """wired2ai: local, evidence-first CTF triage."""
 
-__version__ = "0.4.0a4"
+__version__ = "0.4.0a5"

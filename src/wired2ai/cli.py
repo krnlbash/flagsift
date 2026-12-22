@@ -7,6 +7,7 @@ import json
 import math
 import os
 import platform
+import re
 import secrets
 import sys
 import tempfile
@@ -15,6 +16,7 @@ from pathlib import Path
 
 from . import __version__
 from .binary import collect_binary
+from .carve import MAX_ARTIFACT_BYTES, MAX_SOURCE_BYTES, carve_range
 from .crypto import collect_crypto
 from .files import common_file, snapshot_input
 from .forensics import collect_forensics
@@ -41,6 +43,17 @@ def timeout_value(value: str) -> float:
     return number
 
 
+def byte_count(low: int, high: int):
+    def parse(value: str) -> int:
+        if len(value) > 16 or re.fullmatch(r"(?:0[xX][0-9a-fA-F]+|[0-9]+)", value) is None:
+            raise argparse.ArgumentTypeError("use unsigned decimal bytes or a 0x hexadecimal value")
+        number = int(value, 16 if value.lower().startswith("0x") else 10)
+        if not low <= number <= high:
+            raise argparse.ArgumentTypeError(f"byte count must be between {low} and {high}")
+        return number
+    return parse
+
+
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(description="Local CTF triage: traceable evidence for analysts and LLMs.")
     root.add_argument("--version", action="version", version=f"wired2ai {__version__}")
@@ -54,6 +67,12 @@ def parser() -> argparse.ArgumentParser:
     verify.add_argument("report", type=Path)
     verify.add_argument("--evidence-dir", type=Path, required=True, help="Directory containing the expected E*.json copies")
     verify.add_argument("--json", action="store_true", help="Emit bounded comparison metadata; never evidence values")
+    carve = commands.add_parser("carve", help="Copy an explicit byte range into a raw, unredacted artifact and receipt")
+    carve.add_argument("target", type=Path)
+    carve.add_argument("--offset", type=byte_count(0, MAX_SOURCE_BYTES - 1), required=True, help="Zero-based byte offset; decimal or 0x hex")
+    carve.add_argument("--length", type=byte_count(1, MAX_ARTIFACT_BYTES), required=True, help="Exact byte count; maximum 16 MiB; no implicit to-end mode")
+    carve.add_argument("--out", type=Path, required=True, help="New output directory; existing paths are refused")
+    carve.add_argument("--max-file-mib", type=bounded_int(1, 256), default=32, help="Maximum complete source snapshot (default: 32 MiB)")
     brief = commands.add_parser("brief", help="Render an existing report.json offline into a new brief directory")
     brief.add_argument("report", type=Path)
     brief.add_argument("--out", type=Path, required=True, help="New output directory; never overwritten")
@@ -111,6 +130,8 @@ def main(argv: list[str] | None = None) -> int:
             return diagnose(args.json)
         if args.command == "verify":
             return verify_command(args)
+        if args.command == "carve":
+            return carve_command(args)
         if args.command in {"validate", "brief"}:
             return reuse_command(args)
         output = args.out or Path("wired2ai-runs") / (datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + secrets.token_hex(4))
@@ -210,4 +231,17 @@ def verify_command(args) -> int:
             print(json.dumps({"status": status, "error": message, "verifier_version": __version__}, indent=2))
         else:
             print("wired2ai: " + clean_text(message), file=sys.stderr)
+        return 2
+
+
+def carve_command(args) -> int:
+    try:
+        receipt = carve_range(args.target, args.offset, args.length, args.out, args.max_file_mib * 1024 * 1024)
+        print(f"Artifact: {clean_text(str(args.out.absolute() / 'artifact.bin'))}")
+        print(f"Copied {receipt['selection']['length']} raw bytes; SHA-256: {receipt['artifact']['sha256']}")
+        print("Receipt: derive.json. Raw output is unredacted; no target or derived program was executed.")
+        return 0
+    except (OSError, ValueError) as exc:
+        message = str(exc) if isinstance(exc, ValueError) else "Source or output could not be accessed safely; a write failure can leave incomplete output."
+        print("wired2ai: " + clean_text(message), file=sys.stderr)
         return 2

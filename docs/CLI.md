@@ -7,6 +7,7 @@
 | `wired2ai --version` | Show the package version |
 | `wired2ai validate REPORT.json [--json]` | Validate an existing supported report offline |
 | `wired2ai verify REPORT.json --evidence-dir PATH [--json]` | Compare expected evidence copies with embedded records, offline |
+| `wired2ai carve FILE --offset BYTES --length BYTES --out PATH [--max-file-mib N]` | Copy one explicit raw byte range with a provenance receipt |
 | `wired2ai brief REPORT.json --out PATH [--checks ID ...] [--markdown-kib N] [--order source\|priority] [--detail standard\|compact]` | Render selected observations into a new brief and receipt |
 | `wired2ai doctor [--json]` | Inspect Linux/Python and installed native tools |
 | `wired2ai triage FILE [--category auto\|pwn\|re\|crypto\|forensics]` | Snapshot a file and collect one category |
@@ -37,15 +38,21 @@ projection fallbacks keep standard detail. See [compact field contracts](COMPACT
 files and exports fixed metadata without evidence values. It runs no collectors
 and does not inspect unexpected files or `context.md`. See [VERIFY.md](VERIFY.md).
 
+`carve` accepts unsigned decimal or `0x` hex offsets/lengths. Both are required;
+zero-based offsets address the complete original file. The exact range must fit.
+It writes raw `artifact.bin` and metadata-only `derive.json` in a new directory,
+with no native tools, decompression or automatic analysis. The 16 MiB artifact
+limit is fixed. See [CARVE.md](CARVE.md).
+
 ## Options
 
 | Option | Default | Accepted range / behavior |
 | --- | --- | --- |
-| `--out PATH` | Unique `wired2ai-runs/` subdirectory | PATH must not already exist |
+| `--out PATH` | Unique for triage/web; required for carve/brief | PATH must not already exist |
 | `--timeout SECONDS` | 10 | 0.1–60, finite; each native process/request |
 | `--max-output-kib N` | 64 | 16–1024, combined stdout/stderr per command |
 | `--markdown-kib N` | 32 | 8–256; UTF-8 byte budget, not tokens |
-| `--max-file-mib N` | 32 | 1–256; triage only; complete snapshot required |
+| `--max-file-mib N` | 32 | 1–256; triage/carve; complete snapshot required |
 | `--max-requests N` | 10 | 1–20; web only; redirects count |
 | `--probe-paths` | Off | Up to seven extra scoped GETs: robots, two Git controls + HEAD, two environment controls + .env |
 | `--ca-bundle FILE` | curl default trust | HTTPS only; certificate-only PEM, at most 1 MiB and 256 blocks; bounded private snapshot |
@@ -108,6 +115,11 @@ inconsistency or incomplete comparison; inspect individual records. Exit 2
 means source admission or opening the explicit directory failed. JSON uses
 `verify-0.1`. Matching failed-command evidence does not establish successful
 collection or authenticate the source.
+
+For `carve`, exit 0 means both the artifact and `derive-0.1` receipt were written.
+Exit 2 means invalid input or I/O failure; exit 130 means interruption. Invalid
+ranges create no output; write failures can leave partial files. There is no
+`--strict`, `--json`, inferred range or overwrite mode for carving.
 
 ## Current check IDs
 

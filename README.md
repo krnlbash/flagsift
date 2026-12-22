@@ -2,7 +2,7 @@
 
 Local CTF triage with traceable evidence for analysts and LLMs.
 
-**Version: 0.4.0a4 — offline evidence-copy verification.** Maintainer: **krnlbash**.
+**Version: 0.4.0a5 — bounded byte-range carving with provenance.** Maintainer: **krnlbash**.
 Target platform: Kali Linux; Python 3.11+. The maintainer reports successful
 0.1.0a1 testing on Kali rolling with Python 3.14.7, including all 59 original
 tests and 60 after a local curl-diagnostic regression was added. Later changes,
@@ -23,9 +23,9 @@ send anything to an LLM, or guarantee that an LLM's conclusions are correct.
 | Pwn | ELF headers, static NX/PIE/RELRO/canary indicators, libraries and selected symbols; PE32/PE32+ headers, sections, mitigation declarations, imports/exports and trailing-data accounting | No `ldd`, target execution, gadget discovery, DLL resolution or runtime protection claims |
 | Reverse engineering | ELF/PE evidence plus grouped strings/offsets and language/runtime hints; PE named/ordinal imports, exports and forwarders | No decompiler, call graph, emulator, unpacker or signature verification |
 | Cryptography | Byte statistics, bounded one-layer hex/base64 candidates, literal RSA n/e/c sanity checks, PEM public components/X.509 metadata, local RSA JWK/JWKS public n/e with field provenance | No factoring service, brute force, private-key dump, trust verification or encrypted-key unlocking |
-| Digital forensics | File identity, PNG chunks/CRC/trailing data, ZIP directory risks, classic PCAP/PCAPNG structure plus bounded Ethernet/SLL/raw-IP and TCP/UDP/ICMP/ARP header summaries | No extraction, image decompression, disk/memory-image analysis, payload export, reassembly or application detection |
+| Digital forensics | File identity, PNG chunks/CRC/trailing data, ZIP directory risks, classic PCAP/PCAPNG structure plus bounded Ethernet/SLL/raw-IP and TCP/UDP/ICMP/ARP header summaries; separate explicit byte-range carving | No automatic extraction, decompression, disk/memory-image analysis, collector payload export, reassembly or application detection |
 
-File categories share a complete snapshot SHA-256, source filesystem timestamps,
+During triage, file categories share a complete snapshot SHA-256, source filesystem timestamps,
 native format identification, a 64-byte header preview and selected ASCII/UTF-16
 strings where export policy permits them. JSON candidates suppress raw/native
 previews across category overrides; K005 exports only admitted RSA public n/e.
@@ -131,8 +131,8 @@ both classifications. See [web controls and limits](docs/WEB-CONTROLS.md).
 `--category auto` selects RE for ELF/MZ inputs, crypto for text/JSON candidates, and forensics for
 other files. This is a convenience heuristic; specify the category when you know
 the challenge. Pwn and RE intentionally share their low-level ELF collectors.
-An existing `--out` path is always rejected. Omitting it creates a unique directory
-under `wired2ai-runs/`.
+An existing `--out` path is always rejected. For triage/web, omitting it creates
+a unique directory under `wired2ai-runs/`; carving and brief reuse require it.
 
 ## Reuse an existing report
 
@@ -172,6 +172,19 @@ artifacts reproduce the earlier loss of a PNG trailer and a late-key RSA
 observation. See [compact scope, limits and reproduction](docs/COMPACT.md).
 
 ## Read the result
+
+To copy an explicitly selected range into a separate artifact:
+
+```bash
+.venv/bin/wired2ai carve examples/compact-demo.png --offset 5899 --length 27 --out ./runs/png-tail
+```
+
+`carve` writes exact bytes to `artifact.bin` and records the complete source hash,
+range and artifact hash in `derive.json`. Output must be new; ranges are never
+silently shortened. The source limit defaults to 32 MiB; derivatives are capped
+at 16 MiB. **The artifact is raw and unredacted**, separate from collector guards.
+No execution, decompression or automatic analysis occurs. See
+[carving scope and failures](docs/CARVE.md).
 
 Check copied or downloaded evidence files against their saved report:
 
@@ -237,7 +250,7 @@ stdout/stderr per command, a 32 KiB Markdown brief and 10 web requests including
 redirects. These are byte/time limits, not model-specific token guarantees. A
 large file is rejected instead of silently hashing or analyzing only its prefix.
 
-Output is treated as untrusted data. Markdown fences and terminal control
+Collector/report output is treated as untrusted data. Markdown fences and terminal control
 characters are handled defensively, and familiar secret patterns are redacted.
 Web environment probes export variable names only; raw response bodies are not
 saved. **Redaction can miss secrets, personal data or obfuscated material. Review
@@ -274,7 +287,7 @@ of a workflow file is not evidence of a passing run. The repository includes a [
 ## Publishing through the browser
 
 The maintainer's workflow is **GitHub browser uploads for every version**.
-The browser-upload ZIP contains all 119 repository files, including
+The browser-upload ZIP contains all 124 repository files, including
 `pyproject.toml`, `.gitignore`, and `.github/workflows/ci.yml`. Extract it on
 Windows and use GitHub's **Add file → Upload files** page in two batches:
 upload the `examples` folder first, then all remaining top-level contents.
@@ -285,8 +298,8 @@ The archive is source-only: everything inside is intended for the repository.
 Installation uses the source command above. Uploading extracted files creates
 GitHub commits; it does not import a separate local Git history or tag. Create
 the alpha tag and pre-release through GitHub's Releases page when ready.
-The Python version `0.4.0a4` corresponds to the release label
-`v0.4.0-alpha.4`. See the [browser release guide](docs/RELEASING.md) for the
+The Python version `0.4.0a5` corresponds to the release label
+`v0.4.0-alpha.5`. See the [browser release guide](docs/RELEASING.md) for the
 complete procedure and updates to later versions.
 
 This initial implementation was developed with Codex assistance; project

@@ -228,3 +228,22 @@ verification reports consistent, inconsistent (missing), and inconsistent
 directories are excluded from this source archive. See [verification scope and
 limits](../docs/VERIFY.md). These comparisons do not authenticate the report,
 inspect extra files or close the pending manual Kali gate.
+
+## Explicit PNG trailer carving
+
+```bash
+wired2ai carve examples/compact-demo.png --offset 5899 --length 27 --out ./runs/png-tail
+```
+
+`png-carve/artifact.bin` and `png-carve/derive.json` are actual installed
+0.4.0a5 output from that selection. The artifact contains the harmless synthetic
+`WIRED2AI_COMPACT_DEMO_TAIL` marker plus a newline. An independent PNG chunk/CRC
+walk locates IEND at offset 5899; the complete input is 5926 bytes.
+
+The receipt records the complete source hash, selected range, artifact hash,
+limits and observed source times without a payload preview or source path.
+Creation/source times can differ on rerun; hashes match unchanged bytes.
+The committed example is safe synthetic data, but the command itself makes a
+**raw, unredacted** byte copy. It does not discover object boundaries, decompress
+archives, run the derivative or automatically triage it. See
+[carving scope and independent verification](../docs/CARVE.md).

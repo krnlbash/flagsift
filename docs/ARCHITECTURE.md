@@ -32,6 +32,7 @@ writing the JSON, evidence files and size-bounded Markdown brief.
 | `compact.py` | Optional bounded PNG/JWK scalar projections, exact source locations, sanitization markers and omission counts |
 | `report.py` | Common check/evidence contract, redaction, private files and Markdown budget |
 | `verify.py` | Bounded offline comparison of explicit evidence copies with embedded records |
+| `carve.py` | Explicit bounded byte copying from a complete snapshot, with derivative hashes and a separate receipt |
 
 There is intentionally no general-purpose plugin loader in this alpha.
 Collector interfaces can evolve before external plugins depend on them. JSON
@@ -162,3 +163,12 @@ Final symlinks, nonregular files and changed reads cannot match. Per-file and
 aggregate byte caps bound work. Fixed result metadata includes hashes and source
 pointers without evidence values. No directory enumeration or automatic sibling
 traversal occurs. See [VERIFY.md](VERIFY.md) for the exact policy.
+
+`carve` branches before collector/runner creation. After validating arguments
+and output absence, it snapshots/hashes the complete source and copies exactly
+one in-bounds slice. Fixed child names use exclusive descriptor-relative writes
+beneath a new private directory; final directory identity is checked. Raw bytes
+are written before the metadata-only `derive-0.1` receipt. Failure can leave
+partial output; this is not atomic. Collector redaction/omission policies do not
+transform this explicit raw copy. No archive names, decompression or automatic
+follow-up analysis are used.

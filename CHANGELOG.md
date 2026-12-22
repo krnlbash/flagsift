@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0a5 — 2026-10-25
+
+First bounded artifact-derivation increment; release label `v0.4.0-alpha.5`.
+
+- Add `carve FILE --offset BYTES --length BYTES --out NEWDIR` for one explicit, exact byte range. Accept decimal and hexadecimal counts; reject overruns rather than silently shortening output.
+- Reuse the complete regular-file snapshot boundary (32 MiB default, configurable through 256 MiB) and cap the derivative at 16 MiB. No target execution, native tools, network, decompression or automatic follow-up triage.
+- Write private, fixed-name `artifact.bin` and metadata-only `derive.json` under a pinned output directory. Refuse existing output; record source/artifact SHA-256, exact offsets, observed source times and limits. Write failures can leave incomplete output.
+- Explicitly distinguish the raw, unredacted byte copy from collector export guards. Payload values and source paths are excluded from the receipt; raw artifacts are not automatically safe to share or run.
+- Add 26 regression/integration methods and an actual installed-package carve of the existing synthetic PNG's 27-byte trailer. Keep historical reports and collector behavior unchanged.
+- Package all 124 source files for browser upload: 63 example files and 61 remaining files.
+
+Manual Kali acceptance remains **pending**. This is explicit byte copying, not
+automatic object recovery, archive extraction or authenticated forensic acquisition.
+
 ## 0.4.0a4 — 2026-10-25
 
 Fourth report-reuse increment; release label `v0.4.0-alpha.4`.

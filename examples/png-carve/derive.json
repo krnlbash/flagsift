@@ -1,0 +1,40 @@
+{
+  "schema_version": "derive-0.1",
+  "tool": {
+    "name": "wired2ai",
+    "version": "0.4.0a5"
+  },
+  "operation": "byte_range_carve",
+  "created_at": "2026-10-25T16:38:39.737421+00:00",
+  "source": {
+    "sha256": "05d0a9ab55c4c9e851c325af22f73ffaf36e5bfb0aa10718945cf2443ec3c38c",
+    "size_bytes": 5926,
+    "hash_scope": "complete snapshot",
+    "format_hint": "png",
+    "source_mtime_ns": 1792918584969272817,
+    "source_ctime_ns": 1792945960217451286,
+    "ctime_meaning": "inode change time, not creation time"
+  },
+  "selection": {
+    "offset": 5899,
+    "length": 27,
+    "end_offset_exclusive": 5926
+  },
+  "artifact": {
+    "filename": "artifact.bin",
+    "size_bytes": 27,
+    "sha256": "f497c3a5be0915e55239df7799639ba84a4bc9b23ec1cb75b2056d0cba7edb22",
+    "format_hint": "text"
+  },
+  "limits": {
+    "max_source_bytes": 33554432,
+    "max_artifact_bytes": 16777216
+  },
+  "handling": {
+    "artifact": "Raw unredacted selected bytes; may contain sensitive or malicious content.",
+    "execution": "No target execution, decompression, native tools or network requests.",
+    "source": "Contents are not rewritten; reading can update access time.",
+    "provenance": "Hashes identify the observed bytes; not authentication or chain of custody.",
+    "format": "Signature hints only; no claim that the selected range is a valid object."
+  }
+}

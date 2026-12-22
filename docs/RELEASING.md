@@ -8,20 +8,20 @@ command-line Git.
 
 ## Upload the complete project from Windows
 
-1. Download `wired2ai-0.4.0a4-github-browser.zip` and choose **Extract All**
+1. Download `wired2ai-0.4.0a5-github-browser.zip` and choose **Extract All**
    in Windows. Extract into a new folder so files from an older package cannot
    be mixed into the upload.
 2. Open that folder. It should contain `README.md` and `pyproject.toml` directly,
    alongside `.github`, `docs`, `examples`, `schemas`, `src`, and `tests`.
-   The ZIP contains 119 files, and every file belongs in the repository. GitHub
+   The ZIP contains 124 files, and every file belongs in the repository. GitHub
    permits up to 100 files per browser upload, so use two batches: `examples/`
-   contains 61 files; all other top-level contents contain 58 files.
+   contains 63 files; all other top-level contents contain 61 files.
 3. Open the `krnlbash/wired2ai` repository in the browser. Choose **Add file →
    Upload files**, or the existing-file upload link if GitHub shows an empty
    repository setup page.
 4. First drag the **examples folder itself** from Windows File Explorer onto
    the upload page. Its paths must start with `examples/`. Commit with
-   `Prepare 0.4.0a4 evidence verification examples`.
+   `Prepare 0.4.0a5 carving example`.
 5. Open **Add file → Upload files** again. Select every other top-level file
    and folder from the extracted ZIP, excluding `examples`, and drag them onto
    the page. Keep the directory structure intact; do not drag the enclosing
@@ -29,7 +29,7 @@ command-line Git.
    `.github/workflows/ci.yml`, and `docs/VALIDATION.md`. The latter must not be
    nested under `examples/`. Include both `src/wired2ai/__init__.py` and
    `src/wired2ai/__main__.py`.
-6. Enter the commit message `Release 0.4.0a4: add offline evidence verification` and
+6. Enter the commit message `Release 0.4.0a5: add bounded byte-range carving` and
    commit the files to `main`. If your repository requires a pull request,
    follow that branch/review flow in the browser.
 7. After both batches, confirm that the main repository page displays the README and that
@@ -56,11 +56,12 @@ files must exist in their actual folders.
 ## Create the alpha release through the browser
 
 After the upload and review, use the repository's **Releases** page to draft a
-release. Create or select the new tag `v0.4.0-alpha.4` against the intended `main`
+release. Create or select the new tag `v0.4.0-alpha.5` against the intended `main`
 commit after both upload batches. Keep all previously published tags fixed.
-Use `wired2ai 0.4.0 alpha 4` as the title and summarize explicit offline evidence verification,
-bounded reads, exact-number comparison, the actual copy demo and local 349-test result
-and pending combined Kali acceptance.
+Use `wired2ai 0.4.0 alpha 5` as the title and summarize explicit byte-range carving,
+source/artifact hashes, raw-output limits, the synthetic PNG trailer example and
+the local test result recorded in `docs/VALIDATION.md`. Keep combined Kali
+acceptance marked pending.
 PCAPNG support is retained, with real-capture acceptance still pending. The maintainer's
 successful historical Kali report covers 0.1.0a1.
 Mark the new release as a
@@ -85,7 +86,7 @@ appropriate, run meaningful tests, and record the real environment/results in
 workflow. Documentation-only packaging changes can retain the application
 version when the runtime code is unchanged.
 
-For this alpha, the installed package passed 349 tests on Ubuntu 24.04/Python 3.12.
+For this alpha, use the installed-package results recorded in `docs/VALIDATION.md`.
 The maintainer reports 59 original tests and 60 with a local curl patch passing
 on Kali/Python 3.14.7 for 0.1.0a1. That historical result does not validate later
 changes. The prepared CI workflow runs on Ubuntu 24.04; check its actual result

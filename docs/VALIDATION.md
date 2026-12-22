@@ -21,6 +21,7 @@ with that report for independent replay.
 | 0.4.0a2 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-24 Asia/Karachi | Fresh installed wheel: 298 tests passed, no skips; 18 synthetic ordering cases and 25 archived reports checked; manual Kali acceptance pending |
 | 0.4.0a3 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-25 Asia/Karachi | Fresh installed wheel: 321 tests passed, no skips; actual generated PNG/JWKS loss cases, 100 archived-report renderings and unchanged standard output checked; manual Kali acceptance pending |
 | 0.4.0a4 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-25 Asia/Karachi | Fresh installed wheel: 349 tests passed, no skips; 25 archived reports / 83 evidence copies and 28 unchanged briefs checked; manual Kali pending |
+| 0.4.0a5 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-25 Asia/Karachi | Fresh installed wheel: 375 tests passed, no skips; exact PNG trailer/hashes, seven saved reports and 28 unchanged briefs checked; manual Kali pending |
 
 ## Environment details
 
@@ -31,13 +32,65 @@ with that report for independent replay.
 | file | 5.45 | 5.47 |
 | GNU readelf | Binutils 2.42 | Binutils 2.47 |
 | OpenSSL CLI / curl TLS backend | 3.0.13 / OpenSSL 3.0.13 | CLI 3.6.4; curl backend not supplied |
-| Python ssl library (0.3.0a1–0.4.0a4 runs) | OpenSSL 3.5.8 | Not supplied |
+| Python ssl library (0.3.0a1–0.4.0a5 runs) | OpenSSL 3.5.8 | Not supplied |
 | curl | 8.5.0 | 8.22.0 |
 | ExifTool | Not installed; unavailable handling exercised | 13.55, found by doctor; forensic category runs reported successful |
 | Installation | Offline wheel build, fresh venv, installed wheel | git clone, venv, pip install .; later editable installation |
 
 The Kali installation method does not change the maintainer's publishing
 preference: all GitHub updates and releases use the browser.
+
+## 0.4.0a5 development verification
+
+Verified on 2026-10-25; the installed suite finished at
+21:37:58 Asia/Karachi (16:37:58 UTC).
+
+Built a wheel offline and installed it into a fresh virtual environment. Tests
+ran outside the repository with `PYTHONPATH` unset; package imports resolved
+to that environment's `site-packages` installation.
+
+```text
+wired2ai 0.4.0a5
+Ran 375 tests in 7.506s
+OK
+```
+
+All 375 tests passed without skips. The 26 new methods exercise exact first,
+middle, last and complete-file ranges; independent hashes; decimal/hex counts;
+invalid input; the actual 16 MiB artifact boundary and one extra byte; whole-source
+limits; symlinks/FIFOs/directories; refusal to overwrite; private file modes;
+source preservation; directory replacement; failed writes; CLI exits and receipt
+separation. Socket/subprocess doubles reject any attempted network or native
+command use. Crafted private-marker, JSON and capture bytes remain exact in
+explicit raw artifacts but absent from receipts. An archive with a `../` member
+is copied only as raw bytes, without member extraction.
+
+An independent chunk/CRC walk in the suite locates the committed PNG's IEND end
+at offset 5899. Its complete size is 5926 bytes. The installed CLI copied the
+following 27 bytes into [examples/png-carve/](../examples/png-carve/) and recorded
+the complete source SHA-256, selected interval and artifact SHA-256. Independent
+hash/slice checks matched; source bytes, permissions and observed modification/
+change times were unchanged. A 28-byte request from the same offset returned
+exit 2 and created no output directory. A fresh installed forensics collection's
+F002 trailing offset/length agreed with the selection. This is a constructed
+fixture, not independently established usefulness on a real challenge.
+
+All seven historical collection examples still passed evidence-copy verification.
+Their briefs matched installed 0.4.0a4 except for the version heading under both
+orders and both detail modes (28 comparisons). Existing collector code and
+historical example artifacts were unchanged. This increment does not repeat or
+extend the broader archived-corpus claims recorded under previous releases.
+
+The release contains 124 files: 63 example files and 61 remaining files. Packaging
+compares all 21 runtime modules with the tested wheel, checks relative links and
+the new example hashes, and verifies ZIP bytes and Windows attributes.
+
+Manual Kali acceptance remains **pending**, including previous increments.
+ExifTool is unavailable on this host and hosted GitHub Actions is unverified.
+Carved bytes are raw and unredacted; no safe-to-run claim follows from mode 0600
+or a hash. Output writes are not atomic and may leave partial files on failure.
+No automatic boundary discovery, archive decompression, acquisition guarantees,
+real-CTF usefulness or model-accuracy claim is validated. See [CARVE.md](CARVE.md).
 
 ## 0.4.0a4 development verification
 
@@ -819,7 +872,7 @@ These checks do not replace a corpus of independently reviewed real challenges.
 
 ## Remaining coverage and release gates
 
-- Run the complete 0.4.0a4 package on Kali, including ExifTool, the inherited
+- Run the complete 0.4.0a5 package on Kali, including ExifTool, the inherited
   a2 reporting fixes, probe skipping and the TLS test log. Record the installed
   OS/Python/tool versions; the new work does not close the earlier Kali gate.
 - Inspect real dumpcap PCAPNG files, multiple interfaces/sections, snaplen
@@ -856,6 +909,9 @@ These checks do not replace a corpus of independently reviewed real challenges.
 - Compare standard and compact detail on the generated PNG/JWKS inputs, then
   on permitted real reports. Inspect source pointers and omissions, especially
   partial JWK rows and large scalar fields; retain the original reports.
+- Repeat explicit byte-range carving on Kali with the synthetic PNG and a
+  permitted real artifact. Check source/artifact hashes and exact ranges
+  independently; inspect invalid-range, existing-output and raw-data behavior.
 - A passing hosted GitHub Actions run remains unverified here. Check the actual
   Actions result after uploading this release.
 - ARM Linux, other Python versions, parser fuzzing, strong isolation, forensic
@@ -894,9 +950,10 @@ README. From the folder containing `pyproject.toml`, install from source and run
 .venv/bin/wired2ai brief ./runs/compact-jwks/report.json --checks K005 --order priority --detail compact --markdown-kib 8 --out ./runs/jwks-compact
 .venv/bin/wired2ai verify examples/crypto-report/report.json --evidence-dir examples/crypto-report/evidence --json
 .venv/bin/python examples/make_verify_demo.py --out ./runs/verify-demo
+.venv/bin/wired2ai carve examples/compact-demo.png --offset 5899 --length 27 --out ./runs/png-tail
 ```
 
-The version should be `0.4.0a4`; the suite currently contains 349 tests. Record any
+The version should be `0.4.0a5`; the suite currently contains 375 tests. Record any
 skips as reduced coverage. Repeat the PNG trailer/invalid-byte and capped-result
 cases and inspect both JSON and Markdown. Save the actual environment and test
 results before claiming that this release has been validated on Kali. These
@@ -938,3 +995,10 @@ For evidence verification during the pending Kali session, inspect the demo's
 clean/missing/changed results and repeat the commands in `docs/VERIFY.md`.
 Expect exit 0 for clean copies, and exit 1 for both deliberate inconsistencies.
 Matching failed-command evidence does not establish successful collection.
+
+For carving, use the independent hash/range snippet in `docs/CARVE.md` against
+`./runs/png-tail`. Confirm the exact 27-byte trailer and repeat an out-of-range
+request into a different new path: expect exit 2 with no new output directory.
+Retrying into the successful output path must also fail without altering its
+files. Treat a selected real artifact as raw data; inspect before sharing and
+keep source copies unchanged. These manual Kali checks remain pending.

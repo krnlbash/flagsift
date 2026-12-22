@@ -41,6 +41,17 @@ still exploit bugs in those tools. The same applies to Python and its parsers.
 
 ## Data handling
 
+The separate `carve` command explicitly copies raw selected bytes. Its
+`artifact.bin` is unredacted and can contain sensitive or malicious content;
+the collector guards below do not transform that byte copy. No source names,
+paths or payload previews enter its receipt. Complete source snapshots and
+exact ranges are bounded; artifacts have a fixed 16 MiB cap. Fixed exclusive
+child names use a pinned new directory with private nonexecutable file modes.
+Existing output is refused; a replaced directory path fails the final identity
+check. Use trusted parents. I/O failures can leave partial output; writes are
+not atomic or guaranteed durable. No decompression, archive-member extraction
+or execution occurs. See [CARVE.md](docs/CARVE.md).
+
 Report files are private to the current account by default. Original artifacts
 are not included in reports. Temporary copies are deleted on normal exit; forceful
 termination or a crash can leave temporary files. Deletion is not secure erasure.
@@ -56,7 +67,7 @@ original path, certificate bodies or local snapshot path. Hashes can correlate
 runs; neither parsing a bundle nor recording its policy proves a verified peer. Source paths, binary strings,
 EXIF data and other metadata can still contain sensitive information.
 
-Local JSON candidates use built-in identification and suppress raw header/string,
+During triage, local JSON candidates use built-in identification and suppress raw header/string,
 decoding and native metadata exports across file category overrides. K005 exports
 only validated RSA public n/e fields and fixed structural metadata. Private and
 symmetric values, arbitrary metadata values and unknown member names are omitted.
@@ -65,7 +76,7 @@ prefixes or declared JSON extensions; embedded/encoded containers can evade it.
 A malicious input can label a secret as public n/e. This is omission, not
 anonymization or general secret detection. See [JWK limits](docs/JWK.md).
 
-Recognized PCAP and PCAPNG inputs have a separate metadata-only export policy. Generic
+During triage, recognized PCAP and PCAPNG inputs have a separate metadata-only export policy. Generic
 header/string previews, native format/ExifTool extraction and crypto payload
 previews are suppressed even with a category override. The built-in parser
 exports numeric structure and offsets, not packet bodies, text options, name
