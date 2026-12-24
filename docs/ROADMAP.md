@@ -19,6 +19,7 @@ represent coherent capabilities, not a schedule for generating GitHub activity.
 | 0.4.0a4 | Explicit offline evidence-copy verification with bounded reads and exact-number comparison | Missing/changed-copy, hostile-input, installed-suite and archived-run checks; manual Kali pending |
 | 0.4.0a5 | Explicit bounded byte-range carving with source/artifact hashes and a separate metadata receipt | Exact-range, limit, no-overwrite and filesystem tests; reproducible PNG trailer; manual Kali pending |
 | 0.4.0a6 | ZIP archives located before, after or between other bytes, with exact ranges for carving | Reproduced a5 failures and joined-archive miss, damage/ambiguity/limit fixtures, unchanged plain results; hosted Linux suite and manual Kali pending |
+| 0.4.0a7 | Flag search, layered decoding, weak-RSA attempts, JPEG/PNG hidden data and opt-in ZIP member search | Full suite on Kali under WSL 2, 16 constructed challenges and four controls; manual acceptance and real challenges pending |
 | 0.1.0 stable / 0.1.x | Kali validation, parser compatibility fixes, sharper failure reporting | Reproduced installation on a clean Kali VM, recorded doctor output, no unresolved critical regression |
 | 0.2.0 | Deeper forensics/RE: PCAPNG, selected packet dissection, improved PE detail | Bounded malformed-input fixtures and useful evidence beyond the alpha |
 | 0.3.0 | Better web/crypto: explicit custom CA support, stronger soft-404 handling, richer crypto formats | Negative controls, no secret-export regression, reproducible examples |
@@ -27,8 +28,8 @@ represent coherent capabilities, not a schedule for generating GitHub activity.
 
 ## Next concrete issues
 
-1. Validate the current 0.4.0a6 package together on Kali when the maintainer is
-   ready, including the inherited reporting fixes, ExifTool, PCAPNG, PE, packet-header, custom-CA HTTPS, soft-404, JWK, offline reuse, priority order, compact fields, evidence-copy verification, byte-range carving and ZIP location.
+1. Validate the current 0.4.0a7 package together on Kali when the maintainer is
+   ready, including the inherited reporting fixes, ExifTool, PCAPNG, PE, packet-header, custom-CA HTTPS, soft-404, JWK, offline reuse, priority order, compact fields, evidence-copy verification, byte-range carving, ZIP location and the 0.4.0a7 solving checks.
    The maintainer's 0.1.0a1 validation is recorded in `docs/VALIDATION.md`;
    retain version-specific results and inspect the JSON/Markdown contents.
 2. Add the first false-positive or missed-observation regression from a real,
@@ -92,3 +93,8 @@ previous manual acceptance gate is closed by this increment.
 carving. Archive-member extraction, ZIP64 and JPEG segment parsing remain outside
 this increment, and its fixtures are constructed rather than real challenges. No
 previous manual acceptance gate is closed.
+
+0.4.0a7 moves from observation toward solving simple tasks. It reverses two earlier
+limits deliberately: bounded RSA factoring, and in-memory member decompression with
+`--deep`. Next candidates are an opt-in packet-payload search, repeating-key XOR and
+Vigenere. Choose them from real challenges that this release misses.

@@ -39,7 +39,7 @@ class CLITests(unittest.TestCase):
             self.assertEqual(report["category"], "crypto")
             self.assertEqual(report["target"]["size_bytes"], source.stat().st_size)
             ids = {item["id"] for item in report["evidence"]}
-            self.assertEqual(len(report["checks"]), 9)
+            self.assertEqual(len(report["checks"]), 11)
             for check in report["checks"]:
                 self.assertIn(check["status"], STATUSES)
                 self.assertTrue(set(check["evidence_ids"]).issubset(ids))
@@ -88,7 +88,8 @@ class CLITests(unittest.TestCase):
                            check=True, capture_output=True, timeout=15)
             for category in ("pwn", "re"):
                 code, _ = self.run_cli(["triage", str(binary), "--category", category, "--strict", "--out", str(root / category)])
-                self.assertEqual(code, 0)
+                # The file program is optional; strict mode reports its absence with exit 1.
+                self.assertEqual(code, 0 if Runner.locate("file") else 1)
                 report = json.loads((root / category / "report.json").read_text())
                 mitigations = next(c for c in report["checks"] if c["id"].endswith("002") and c["id"].startswith(("P", "R")))
                 self.assertEqual(mitigations["data"]["relro"], "full RELRO indicators")

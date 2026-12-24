@@ -13,6 +13,10 @@ from unittest.mock import patch
 from wired2ai.cli import main
 from wired2ai.pe import PEImage, UnsupportedPE
 from wired2ai.report import Report
+from wired2ai.runner import Runner
+
+# The file program is optional; strict mode reports its absence with exit 1.
+STRICT_OK = 0 if Runner.locate("file") else 1
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -356,7 +360,7 @@ class PEIntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory_path:
             for category in ("pwn", "re", "auto"):
                 code, report, output = self.run_image(directory_path, image_bytes(), category)
-                self.assertEqual(code, 0)
+                self.assertEqual(code, STRICT_OK)
                 checks = [c for c in report["checks"] if c["id"][0] in "PR" and c["id"][-1] in "1234"]
                 self.assertEqual(len(checks), 4)
                 self.assertTrue(all(c["status"] == "complete" and c["evidence_ids"] == ["E001"] for c in checks))
@@ -375,7 +379,7 @@ class PEIntegrationTests(unittest.TestCase):
 
     def test_bad_headers_skip_dependents_and_unsupported_is_distinct(self):
         for offset, fmt, value, expected, exit_code in ((0x3C, "I", 0xFFFFFFFF, "failed", 1),
-                                                       (OPTIONAL, "H", 0x107, "unsupported", 0)):
+                                                       (OPTIONAL, "H", 0x107, "unsupported", STRICT_OK)):
             data = bytearray(image_bytes())
             struct.pack_into("<" + fmt, data, offset, value)
             with tempfile.TemporaryDirectory() as directory_path:

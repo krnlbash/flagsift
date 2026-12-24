@@ -243,7 +243,7 @@ class JWKIntegrationTests(unittest.TestCase):
             self.assertEqual(check["status"], "complete")
             self.assertEqual(check["evidence_ids"], ["E001"])
             self.assertEqual(len(report["evidence"]), 1)
-            self.assertEqual(len(report["checks"]), 9)
+            self.assertEqual(len(report["checks"]), 11)
             self.assertLessEqual((output / "context.md").stat().st_size, 8192)
 
     def test_secret_values_absent_across_all_file_categories_and_export_files(self):

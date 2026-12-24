@@ -25,7 +25,7 @@ MAX_CHECKS = 128
 MAX_EVIDENCE = 1024
 MAX_DETAIL_BYTES = 6000
 SUPPORTED_VERSIONS = {"0.1.0a1", "0.1.0a2", "0.2.0a1", "0.2.0a2", "0.2.0a3",
-                      "0.3.0a1", "0.3.0a2", "0.3.0a3", "0.4.0a1", "0.4.0a2", "0.4.0a3", "0.4.0a4", "0.4.0a5", "0.4.0a6"}
+                      "0.3.0a1", "0.3.0a2", "0.3.0a3", "0.4.0a1", "0.4.0a2", "0.4.0a3", "0.4.0a4", "0.4.0a5", "0.4.0a6", "0.4.0a7"}
 CATEGORY_PREFIX = {"web": "W", "pwn": "P", "re": "R", "crypto": "K", "forensics": "F"}
 ENVELOPE = {"schema_version", "tool", "category", "started_at", "target", "limits", "checks", "evidence", "handling"}
 CHECK_FIELDS = {"id", "title", "status", "data", "evidence_ids", "notes"}
@@ -378,7 +378,7 @@ def render_brief(loaded: LoadedReport, budget: int = 32768, selected: list[str] 
         for check in report["checks"]) + "\n"
     text = intro + inventory
     if order == "priority":
-        text += ("Detail order: triage-priority-0.1; collection gaps, reported leads, partial results, "
+        text += ("Detail order: triage-priority-0.2; collection gaps, reported leads, partial results, "
                  "context, inactive checks. Ties keep source order. Reasons are in reuse.json. "
                  "These are unverified source claims, not severity or exploitability scores.\n\n")
     if detail == "compact":

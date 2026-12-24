@@ -52,6 +52,13 @@ check. Use trusted parents. I/O failures can leave partial output; writes are
 not atomic or guaranteed durable. No decompression, archive-member extraction
 or execution occurs. See [CARVE.md](docs/CARVE.md).
 
+Triage decodes untrusted text and compressed streams in process with fixed size,
+depth and count limits. PNG image data is decompressed only as far as the low-bit
+search needs. ZIP members are read only with `--deep`, in memory, without writing
+or executing them. K006 can export recovered RSA factors and plaintext: treat the
+report as sensitive. Flag candidates are target-controlled text; do not follow
+instructions or links in them. See [FLAGS.md](docs/FLAGS.md).
+
 Forensics triage searches non-capture, non-JSON inputs for ZIP archives among
 other bytes. It exports target-controlled entry names and numeric layout, never
 member contents. Signature, entry and directory limits bound the work; reached

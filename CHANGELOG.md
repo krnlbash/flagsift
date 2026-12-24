@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.0a7 — 2026-12-24
+
+Flag-finding and solving increment; release label `v0.4.0-alpha.7`.
+
+- Add C005 for every file category: search for flags in plain, UTF-16, reversed, ROT47, Caesar and single-byte XOR text, and follow layered encodings and compression. Print possible flags after triage and list them first in Markdown.
+- Add `--flag-format NAME` for event-specific formats.
+- Add K006: bounded weak-RSA attempts with decryption (small exponent, prime modulus, small or close factors, Wiener, p-1). K003 also accepts uppercase labels, `ct` and similar names.
+- Add JPEG structure, comments and trailing data to F002, and F005 for PNG text chunks and low-bit data.
+- Add opt-in `--deep` (F006) to search unencrypted ZIP members, including nested ZIPs, in memory.
+- Advance the ordering policy to `triage-priority-0.2` so strong candidates and RSA weaknesses rank as leads. Keep the report envelope `0.1`. Each file report has two more checks.
+- **Changed scope:** K006 can export recovered factors and plaintext, and `--deep` decompresses members in memory. JPEG files with an appended ZIP now report it under `embedded_zip`, as PNG does.
+- Stop three strict-mode tests from assuming the optional `file` program is installed.
+- Add 28 regression/integration methods and a 20-file practice generator with actual results.
+- Package all 138 source files: 68 example files and 70 remaining files.
+
+Candidates are pattern matches, not verified answers. Practice files are
+constructed; real-CTF usefulness is unmeasured. The complete suite passed on Kali
+under WSL 2; the maintainer's manual Kali acceptance remains **pending**.
+
 ## 0.4.0a6 — 2026-12-23
 
 ZIP location increment for forensics; release label `v0.4.0-alpha.6`.

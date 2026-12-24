@@ -23,6 +23,7 @@ with that report for independent replay.
 | 0.4.0a4 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-25 Asia/Karachi | Fresh installed wheel: 349 tests passed, no skips; 25 archived reports / 83 evidence copies and 28 unchanged briefs checked; manual Kali pending |
 | 0.4.0a5 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-25 Asia/Karachi | Fresh installed wheel: 375 tests passed, no skips; exact PNG trailer/hashes, seven saved reports and 28 unchanged briefs checked; manual Kali pending |
 | 0.4.0a6 | Windows 11, Python 3.12.10; 2026-12-23 Asia/Karachi | Source tree, partial coverage only: 27 of 28 new tests passed with Linux flags approximated; complete Linux suite and manual Kali pending |
+| 0.4.0a7 | Kali rolling 2026.3 under WSL 2, Python 3.14.11; 2026-12-25 Asia/Karachi | Installed package: 432 tests passed; 16 of 16 constructed flags found; `file` and ExifTool absent; manual maintainer acceptance pending |
 
 ## Environment details
 
@@ -40,6 +41,38 @@ with that report for independent replay.
 
 The Kali installation method does not change the maintainer's publishing
 preference: all GitHub updates and releases use the browser.
+
+## 0.4.0a7 development verification
+
+Installed from the source ZIP into a fresh virtual environment on Kali rolling
+2026.3 under WSL 2, with Python 3.14.11, GNU readelf 2.47.50, OpenSSL 3.6.3 and
+curl 8.21.0. `file` and ExifTool were not installed, so their collectors were only
+tested as unavailable. These checks were automated, not a manual maintainer session.
+
+```text
+wired2ai 0.4.0a7
+Ran 432 tests
+OK
+```
+
+The first run had three failures. Those tests expected `--strict` to exit 0, but it
+correctly exits 1 when `file` is missing; the tests now account for that. With a
+stand-in `file` program the same tests also passed with exit 0.
+
+The CLI found 16 of 16 expected practice flags and gave no strong candidate for four
+controls; results match
+[examples/practice-results.json](../examples/practice-results.json). Separate inputs
+made with `gzip`, `base64`, `tr`, OpenSSL primes and `gcc` were also solved, and a ZIP
+carved from a PNG opened correctly. A compiled XOR example exposed zero padding being
+added to a flag name; this is fixed and has a regression test.
+
+Scans of 706 ordinary Kali files (700 programs and 6 PNG images) and 209 Python files
+on Windows produced no candidates. A strong 2,048-bit RSA modulus was reported as
+`no_match` in about 1.5 seconds. Timings are from one computer.
+
+The practice files were written alongside the features, so the result shows that the
+techniques work, not how often they help. Real-CTF usefulness remains unmeasured.
+The release contains 138 files: 68 example files and 70 remaining files.
 
 ## 0.4.0a6 development verification
 
@@ -899,7 +932,7 @@ These checks do not replace a corpus of independently reviewed real challenges.
 
 ## Remaining coverage and release gates
 
-- Run the complete 0.4.0a6 package on Kali, including ExifTool, the inherited
+- Run the complete 0.4.0a7 package on Kali, including ExifTool, the inherited
   a2 reporting fixes, probe skipping and the TLS test log. Record the installed
   OS/Python/tool versions; the new work does not close the earlier Kali gate.
 - Inspect real dumpcap PCAPNG files, multiple interfaces/sections, snaplen
@@ -942,6 +975,8 @@ These checks do not replace a corpus of independently reviewed real challenges.
 - Triage `examples/zip-demo.png` on Kali, carve the reported range and open the copy
   with an independent ZIP tool. Repeat with a permitted real carrier file, and
   check overlapping, ZIP64 and `zip -A` inputs.
+- Run `examples/make_practice.py --evaluate` on Kali, then try solved real challenges
+  and record hits, misses and misleading candidates separately.
 - A passing hosted GitHub Actions run remains unverified here. Check the actual
   Actions result after uploading this release.
 - ARM Linux, other Python versions, parser fuzzing, strong isolation, forensic
@@ -983,9 +1018,10 @@ README. From the folder containing `pyproject.toml`, install from source and run
 .venv/bin/wired2ai carve examples/compact-demo.png --offset 5899 --length 27 --out ./runs/png-tail
 .venv/bin/wired2ai triage examples/zip-demo.png --category forensics --out ./runs/zip-demo
 .venv/bin/wired2ai carve examples/zip-demo.png --offset 72 --length 271 --out ./runs/zip-copy
+.venv/bin/python examples/make_practice.py --evaluate
 ```
 
-The version should be `0.4.0a6`; the suite currently contains 403 tests. Record any
+The version should be `0.4.0a7`; the suite currently contains 432 tests. Record any
 skips as reduced coverage. Repeat the PNG trailer/invalid-byte and capped-result
 cases and inspect both JSON and Markdown. Save the actual environment and test
 results before claiming that this release has been validated on Kali. These

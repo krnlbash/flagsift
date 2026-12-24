@@ -8,20 +8,20 @@ command-line Git.
 
 ## Upload the complete project from Windows
 
-1. Download `wired2ai-0.4.0a6-github-browser.zip` and choose **Extract All**
+1. Download `wired2ai-0.4.0a7-github-browser.zip` and choose **Extract All**
    in Windows. Extract into a new folder so files from an older package cannot
    be mixed into the upload.
 2. Open that folder. It should contain `README.md` and `pyproject.toml` directly,
    alongside `.github`, `docs`, `examples`, `schemas`, `src`, and `tests`.
-   The ZIP contains 130 files, and every file belongs in the repository. GitHub
+   The ZIP contains 138 files, and every file belongs in the repository. GitHub
    permits up to 100 files per browser upload, so use two batches: `examples/`
-   contains 66 files; all other top-level contents contain 64 files.
+   contains 68 files; all other top-level contents contain 70 files.
 3. Open the `krnlbash/wired2ai` repository in the browser. Choose **Add file →
    Upload files**, or the existing-file upload link if GitHub shows an empty
    repository setup page.
 4. First drag the **examples folder itself** from Windows File Explorer onto
    the upload page. Its paths must start with `examples/`. Commit with
-   `Prepare 0.4.0a6 ZIP location examples`.
+   `Prepare 0.4.0a7 practice examples`.
 5. Open **Add file → Upload files** again. Select every other top-level file
    and folder from the extracted ZIP, excluding `examples`, and drag them onto
    the page. Keep the directory structure intact; do not drag the enclosing
@@ -29,7 +29,7 @@ command-line Git.
    `.github/workflows/ci.yml`, and `docs/VALIDATION.md`. The latter must not be
    nested under `examples/`. Include both `src/wired2ai/__init__.py` and
    `src/wired2ai/__main__.py`.
-6. Enter the commit message `Release 0.4.0a6: locate ZIP archives among other bytes` and
+6. Enter the commit message `Release 0.4.0a7: add flag search, decoding and weak-RSA solving` and
    commit the files to `main`. If your repository requires a pull request,
    follow that branch/review flow in the browser.
 7. After both batches, confirm that the main repository page displays the README and that
@@ -56,10 +56,10 @@ files must exist in their actual folders.
 ## Create the alpha release through the browser
 
 After the upload and review, use the repository's **Releases** page to draft a
-release. Create or select the new tag `v0.4.0-alpha.6` against the intended `main`
+release. Create or select the new tag `v0.4.0-alpha.7` against the intended `main`
 commit after both upload batches. Keep all previously published tags fixed.
-Use `wired2ai 0.4.0 alpha 6` as the title and summarize ZIP location among other bytes,
-the joined-archive fix, search limits, the synthetic PNG/ZIP example and
+Use `wired2ai 0.4.0 alpha 7` as the title and summarize flag search, layered decoding, weak-RSA
+attempts, image checks, `--deep`, the constructed practice results and
 the test result recorded in `docs/VALIDATION.md`. Keep combined Kali
 acceptance marked pending.
 PCAPNG support is retained, with real-capture acceptance still pending. The maintainer's

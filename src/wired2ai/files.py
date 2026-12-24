@@ -11,9 +11,13 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
+from .flags import inspect_flags
 from .jwk import looks_like_json
 from .report import Report
 from .runner import Runner
+
+
+FLAG_TITLE = "Flag patterns and layered decoding"
 
 
 @dataclass
@@ -22,6 +26,8 @@ class FileInput:
     workdir: Path
     data: bytes
     profile: dict
+    flag_names: tuple = ()
+    deep: bool = False
 
 
 def identify(data: bytes) -> str:
@@ -141,6 +147,8 @@ def common_file(report: Report, source: FileInput, runner: Runner) -> dict:
         for check_id, title in (("C003", "Header bytes"), ("C004", "Selected strings and offsets")):
             report.add(check_id, title, "skipped", notes=[
                 "Capture metadata-only export: raw bytes and strings can expose packet contents, options or decryption secrets."])
+        report.add("C005", FLAG_TITLE, "skipped", notes=[
+            "Capture metadata-only export: packet contents are not searched for flag patterns."])
         return {"strings": []}
     if source.profile["format_hint"] == "json":
         report.add("C002", "Format identification", "complete", {"signature_hint": "json"}, refs=[ref],
@@ -148,6 +156,8 @@ def common_file(report: Report, source: FileInput, runner: Runner) -> dict:
         for check_id, title in (("C003", "Header bytes"), ("C004", "Selected strings and offsets")):
             report.add(check_id, title, "skipped", notes=[
                 "JSON export guard: raw headers and strings may contain private or symmetric key material."])
+        report.add("C005", FLAG_TITLE, "skipped", notes=[
+            "JSON export guard: encoded values may contain private or symmetric key material."])
         return {"strings": [], "suppressed": True}
     result, ref = report.command(runner, ["file", "--brief", "--", str(source.path)], source.workdir)
     report.add("C002", "Native format identification", result.status,
@@ -156,10 +166,13 @@ def common_file(report: Report, source: FileInput, runner: Runner) -> dict:
     if source.profile["private_key_marker"]:
         report.add("C003", "Header bytes", "skipped", notes=["Suppressed for input containing a private-key PEM marker."])
         report.add("C004", "Selected strings and offsets", "skipped", notes=["Suppressed to avoid copying private-key material into the report."])
+        report.add("C005", FLAG_TITLE, "skipped", notes=["Suppressed for input containing a private-key PEM marker."])
         return {"strings": []}
     report.add("C003", "Header bytes", "complete", {"offset": 0, "length": min(64, len(source.data)),
                "hex": source.data[:64].hex(" ")}, refs=["E001"])
     strings = extract_strings(source.data)
     report.add("C004", "Selected strings and offsets", "partial" if strings["selection_truncated"] else "complete",
                strings, refs=["E001"], notes=string_selection_notes(strings))
+    status, data, notes = inspect_flags(source.data, source.flag_names)
+    report.add("C005", FLAG_TITLE, status, data, refs=["E001"], notes=notes)
     return strings

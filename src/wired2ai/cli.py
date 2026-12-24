@@ -18,6 +18,7 @@ from . import __version__
 from .binary import collect_binary
 from .carve import MAX_ARTIFACT_BYTES, MAX_SOURCE_BYTES, carve_range
 from .crypto import collect_crypto
+from .flags import flag_name
 from .files import common_file, snapshot_input
 from .forensics import collect_forensics
 from .report import Report, clean_text
@@ -41,6 +42,13 @@ def timeout_value(value: str) -> float:
     if not math.isfinite(number) or not 0.1 <= number <= 60:
         raise argparse.ArgumentTypeError("timeout must be finite and between 0.1 and 60 seconds")
     return number
+
+
+def flag_format(value: str) -> str:
+    try:
+        return flag_name(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from None
 
 
 def byte_count(low: int, high: int):
@@ -86,6 +94,9 @@ def parser() -> argparse.ArgumentParser:
     triage.add_argument("target", type=Path)
     triage.add_argument("--category", choices=["auto", "pwn", "re", "crypto", "forensics"], default="auto")
     triage.add_argument("--max-file-mib", type=bounded_int(1, 256), default=32, help="Maximum complete snapshot size (default: 32)")
+    triage.add_argument("--flag-format", type=flag_format, action="append", default=[], metavar="NAME",
+                        help="Also search for NAME{...}; repeatable. flag, ctf, htb and thm endings are built in")
+    triage.add_argument("--deep", action="store_true", help="Forensics: also search inside unencrypted ZIP members, in memory only")
     web = commands.add_parser("web", help="Make bounded GET requests to an explicit HTTP(S) target")
     web.add_argument("target")
     web.add_argument("--ca-bundle", type=Path, metavar="FILE",
@@ -150,7 +161,10 @@ def main(argv: list[str] | None = None) -> int:
                             ca_bundle=args.ca_bundle)
         else:
             limits["max_file_bytes"] = args.max_file_mib * 1024 * 1024
+            limits["flag_formats"] = args.flag_format
+            limits["zip_member_search"] = args.deep
             with snapshot_input(args.target, limits["max_file_bytes"]) as source:
+                source.flag_names, source.deep = tuple(args.flag_format), args.deep
                 category = args.category
                 if category == "auto":
                     category = "re" if source.profile["format_hint"] in {"elf", "pe_candidate"} else (
@@ -170,6 +184,11 @@ def main(argv: list[str] | None = None) -> int:
             counts[check["status"]] = counts.get(check["status"], 0) + 1
         print(f"Report: {clean_text(str(output.absolute() / 'context.md'))}")
         print("Checks: " + ", ".join(f"{name}={count}" for name, count in sorted(counts.items())))
+        candidates = report.flag_candidates()
+        for row in candidates[:5]:
+            print(f"Possible flag ({row['check']}, {row['confidence']}): {clean_text(row['text'][:240])}  [{row['method']}]")
+        if len(candidates) > 5:
+            print(f"{len(candidates) - 5} more candidates are in the report.")
         print("Review redactions and check statuses before sharing. No LLM request was made.")
         return 1 if args.strict and any(counts.get(status) for status in ("failed", "timeout", "unavailable")) else 0
     except (OSError, ValueError) as exc:

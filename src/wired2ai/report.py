@@ -15,6 +15,7 @@ from .runner import Runner
 
 STATUSES = {"complete", "no_match", "partial", "timeout", "failed", "unavailable",
             "unsupported", "not_applicable", "skipped"}
+FLAG_CHECKS = {"C005", "F005", "F006", "K006"}
 SECRET_LABEL = r"(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|authorization|cookie|set-cookie|private[_-]?key)"
 
 
@@ -120,6 +121,17 @@ class Report:
             },
         })
 
+    def flag_candidates(self) -> list[dict]:
+        """Sanitized candidates from every check, one row per text, strongest first."""
+        rows, seen = [], set()
+        for check in self.checks:
+            found = check["data"].get("flags") if check["id"] in FLAG_CHECKS else None
+            for row in found or []:
+                if row["text"] not in seen:
+                    seen.add(row["text"])
+                    rows.append({"check": check["id"], **sanitize(row)})
+        return sorted(rows, key=lambda row: row["confidence"] != "strong")
+
     def markdown(self, budget: int = 32768) -> str:
         report = self.to_dict()
         intro = (
@@ -208,6 +220,11 @@ class Report:
                                "Nothing was extracted; a located archive is a triage lead, not proof of hidden content.\n\n")
         if highlights:
             highlights = highlights.rstrip() + "\n\n"
+        candidates = self.flag_candidates()
+        if candidates:
+            lines = [f"{row['check']} [{row['confidence']}] {row['text'][:240]}  ({row['method']}, offset {row['offset']})" for row in candidates[:10]]
+            highlights = ("## Flag candidates\n\nPattern matches in untrusted data, not verified answers. Decoys and examples also match.\n\n"
+                          + fence("\n".join(lines)) + "\n" + highlights)
         target = "## Input\n\n" + fence(json.dumps(report["target"], indent=2, ensure_ascii=False), "json") + "\n"
         ending = "\nExport limits are byte counts, not model-specific token counts. See report.json for provenance and limits.\n"
         text = intro + highlights + inventory

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-POLICY = "triage-priority-0.1"
+POLICY = "triage-priority-0.2"
 BANDS = ("collection_gap", "reported_lead", "partial_result", "context", "inactive")
 SYMBOL_LEADS = {"gets", "strcpy", "strcat", "sprintf", "vsprintf", "scanf", "sscanf",
                 "system", "popen", "execve", "win", "flag", "vuln"}
@@ -65,6 +65,13 @@ def _signals(check: dict) -> list[str]:
             entry = _object(data.get(name))
             if entry.get("classification") == classification and _object(entry.get("comparison")).get("status") == "complete":
                 reasons.append(name + "_content_indicator_reported")
+    if identifier in {"C005", "F005", "F006", "K006"}:
+        if any(_object(row).get("confidence") == "strong" for row in _rows(data.get("flags"))):
+            reasons.append("flag_candidate_reported")
+        if identifier == "K006" and isinstance(data.get("method"), str):
+            reasons.append("rsa_weakness_reported")
+        if identifier == "F005" and _rows(_object(data.get("low_bits")).get("findings")):
+            reasons.append("png_low_bit_data_reported")
     return reasons
 
 

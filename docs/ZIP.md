@@ -3,7 +3,8 @@
 Version 0.4.0a6 lets the forensics check F002 locate a ZIP that has bytes after
 it, before it, or both, such as an archive appended to an image. It reports
 directory metadata and exact file offsets. It does not extract, decompress,
-check member CRCs, try passwords or run anything.
+check member CRCs, try passwords or run anything. To search inside members, see
+`--deep` in [FLAGS.md](FLAGS.md).
 
 ```bash
 wired2ai triage examples/zip-demo.png --category forensics --out ./runs/zip-demo
@@ -56,8 +57,8 @@ accepted archive can still be damaged, encrypted or misleading.
 
 A plain ZIP keeps its earlier F002 fields. Otherwise F002 adds `layout`,
 `anomalies` and `anomalies_seen`; a ZIP input also has `whole_file_error`, the
-reason whole-file parsing was not used. For PNG inputs the same object is under
-`embedded_zip`, beside the chunk data, and is kept even if PNG parsing fails.
+reason whole-file parsing was not used. For PNG and, since 0.4.0a7, JPEG inputs the same object
+is under `embedded_zip`, beside the image structure, and is kept even if image parsing fails.
 
 - `archive_offset`, `archive_bytes`, `archive_end_exclusive`: the archive range.
   Offsets are absolute and zero-based, so the first two can be given to `carve`.
@@ -69,8 +70,8 @@ reason whole-file parsing was not used. For PNG inputs the same object is under
 - `unsupported_candidates`, `scan_limited`: reasons the search may be incomplete.
 
 Located archives appear in the Markdown highlights and in `anomalies`, which the
-existing `triage-priority-0.1` policy already ranks as a reported lead. That
-policy and the report envelope `0.1` are unchanged.
+existing priority policy already ranks as a reported lead. The report envelope
+`0.1` is unchanged.
 
 ## Bounds and scope
 

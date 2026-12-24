@@ -24,7 +24,8 @@ from wired2ai.reuse import load_report
 ROOT = Path(__file__).resolve().parents[1]
 DEMO = runpy.run_path(str(ROOT / "examples/make_zip_demo.py"))
 make_zip, make_png, TAIL = DEMO["zip_bytes"], DEMO["png_bytes"], DEMO["TAIL"]
-JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 60
+JPEG = bytes.fromhex("ffd8ffe000104a46494600010100000100010000ffd9")
+PDF = b"%PDF-1.7\n" + b"\x00" * 50
 
 
 def end_record(count, size, offset, comment=b""):
@@ -53,7 +54,7 @@ def triage(data, hint=None):
     report = Report("forensics", {"kind": "file", "name": "fixture", "size_bytes": len(data)}, {})
     report.observation("file_snapshot", {"size_bytes": len(data)})
     source = types.SimpleNamespace(data=data, path=Path("fixture"), workdir=Path("."),
-                                   profile={"format_hint": hint or identify(data), "private_key_marker": False})
+                                   profile={"format_hint": hint or identify(data), "private_key_marker": False}, flag_names=(), deep=False)
     result = types.SimpleNamespace(status="unavailable", stdout="")
     with patch.object(Report, "command", lambda self, runner, argv, cwd: (result, "E001")):
         collect_forensics(report, source, None)
@@ -154,7 +155,7 @@ class LocationTests(unittest.TestCase):
                     self.assertLessEqual(row["archive_end_exclusive"], len(data))
 
     def test_zip64_is_reported_as_unsupported_not_absent(self):
-        data = JPEG + b"PK\x06\x07" + bytes(16) + end_record(0xffff, 0xffffffff, 0xffffffff)
+        data = PDF + b"PK\x06\x07" + bytes(16) + end_record(0xffff, 0xffffffff, 0xffffffff)
         located, notes = find_embedded_zip(data)
         self.assertIsNone(located)
         self.assertIn("ZIP64=1", notes[0])
@@ -207,9 +208,9 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(rank_check(check)["band"], "reported_lead")
         self.assertIn(f"{len(TAIL)} bytes after the last", report.markdown())
 
-    def test_unknown_and_jpeg_carriers_report_exact_offset(self):
+    def test_unknown_and_pdf_carriers_report_exact_offset(self):
         archive = make_zip()
-        for prefix, hint in ((b"\x00\xff" * 32, "unknown"), (JPEG, "jpeg")):
+        for prefix, hint in ((b"\x00\xff" * 32, "unknown"), (PDF, "pdf")):
             with self.subTest(hint=hint):
                 report, check = triage(prefix + archive)
                 row = check["data"]["layout"]["archives"][0]
@@ -219,8 +220,8 @@ class CollectorTests(unittest.TestCase):
                 self.assertIn(f"at offset {len(prefix)}, length {len(archive)}", report.markdown())
 
     def test_carrier_without_zip_stays_unsupported(self):
-        _, check = triage(JPEG)
-        self.assertEqual((check["status"], check["data"]), ("unsupported", {"format_hint": "jpeg"}))
+        _, check = triage(PDF)
+        self.assertEqual((check["status"], check["data"]), ("unsupported", {"format_hint": "pdf"}))
 
     def test_png_keeps_trailer_lead_and_adds_archive(self):
         png, archive = make_png(), make_zip()
@@ -236,6 +237,14 @@ class CollectorTests(unittest.TestCase):
         self.assertIn(f"ZIP archive 0 at offset {len(png)}", markdown)
         compact, _ = compact_check(check, 0, 4096)
         self.assertIn("ZIP archive located", compact)
+
+    def test_jpeg_keeps_structure_and_adds_archive(self):
+        archive = make_zip()
+        report, check = triage(JPEG + archive)
+        data = check["data"]
+        self.assertEqual((data["format"], data["trailing_offset"]), ("jpeg", len(JPEG)))
+        self.assertEqual(data["embedded_zip"]["layout"]["archives"][0]["archive_offset"], len(JPEG))
+        self.assertIn(f"at offset {len(JPEG)}, length {len(archive)}", report.markdown())
 
     def test_png_without_zip_is_unchanged(self):
         png = make_png() + TAIL

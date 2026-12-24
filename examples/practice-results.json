@@ -1,0 +1,217 @@
+{
+  "wired2ai": "0.4.0a7",
+  "scope": "Constructed practice files; not a measure of success on real challenges.",
+  "found": 16,
+  "expected": 16,
+  "controls_with_candidates": 0,
+  "cases": [
+    {
+      "name": "plain.bin",
+      "options": [],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "check": "C005",
+      "method": "plain",
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "utf16.bin",
+      "options": [],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "check": "C005",
+      "method": "utf-16",
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "reversed.txt",
+      "options": [],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "check": "C005",
+      "method": "reversed",
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "rot13.txt",
+      "options": [],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "check": "C005",
+      "method": "caesar",
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "caesar7.txt",
+      "options": [],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "check": "C005",
+      "method": "caesar",
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "xor-byte.bin",
+      "options": [],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "check": "C005",
+      "method": "xor",
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "onion.txt",
+      "options": [],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "check": "C005",
+      "method": "base64 > base32 > gzip > hex > base64",
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "binary.txt",
+      "options": [],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "check": "C005",
+      "method": "binary",
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "rsa-cube.txt",
+      "options": [],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "check": "K006",
+      "method": "rsa",
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "rsa-close.txt",
+      "options": [],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "check": "K006",
+      "method": "rsa",
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "png-text.png",
+      "options": [],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "check": "F005",
+      "method": "png zTXt > plain",
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "png-lsb.png",
+      "options": [],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "check": "F005",
+      "method": "png low bits: rgb bit 0 msb-first",
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "jpeg-comment.jpg",
+      "options": [],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "check": "C005",
+      "method": "plain",
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "zip-member.zip",
+      "options": [
+        "--deep"
+      ],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "check": "F006",
+      "method": "zip member > plain",
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "zip-nested.zip",
+      "options": [
+        "--deep"
+      ],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "check": "F006",
+      "method": "zip member > plain",
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "png-zip.png",
+      "options": [
+        "--deep"
+      ],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "check": "F006",
+      "method": "zip member > plain",
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "control-code.txt",
+      "options": [],
+      "flag_expected": false,
+      "exit": 0,
+      "flag_found": false,
+      "check": null,
+      "method": null,
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "control-noise.bin",
+      "options": [],
+      "flag_expected": false,
+      "exit": 0,
+      "flag_found": false,
+      "check": null,
+      "method": null,
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "control-image.png",
+      "options": [],
+      "flag_expected": false,
+      "exit": 0,
+      "flag_found": false,
+      "check": null,
+      "method": null,
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "control-zip.zip",
+      "options": [
+        "--deep"
+      ],
+      "flag_expected": false,
+      "exit": 0,
+      "flag_found": false,
+      "check": null,
+      "method": null,
+      "other_strong_candidates": 0
+    }
+  ]
+}

@@ -14,6 +14,8 @@ from collections.abc import Callable
 from .crypto import byte_statistics, sampling_notes
 from .files import FileInput
 from .pcapng import UnsupportedPcapng, inspect_pcapng
+from .images import inspect_jpeg, inspect_png_content
+from .members import search_members
 from .packets import PacketSummary
 from .report import Report
 from .runner import Runner
@@ -261,6 +263,8 @@ def container_selection_notes(kind: str, structure: dict) -> list[str]:
         if structure["anomalies_seen"] > len(structure["anomalies"]):
             notes.append(f"Kept {len(structure['anomalies'])} of {structure['anomalies_seen']} observed anomalies (selection limit 80).")
         return notes
+    if kind == "jpeg":
+        return [f"Kept {len(structure['segments'])} of {structure['segments_seen']} JPEG segments (selection limit 256)."]
     if kind == "zip":
         return [f"Kept {len(structure['entries'])} of {structure['entry_count']} ZIP directory entries (selection limit 100; risk entries first)."]
     notes = []
@@ -277,7 +281,7 @@ def container_incomplete(structure: dict) -> bool:
 
 
 def attach_embedded_zip(structure: dict, embedded: dict) -> None:
-    """Add a located archive to PNG observations, keeping existing leads first."""
+    """Add a located archive to image observations, keeping existing leads first."""
     structure["embedded_zip"] = embedded
     position = 1 if structure["trailing_bytes"] else 0
     structure["anomalies"][position:position] = embedded["anomalies"]
@@ -292,7 +296,7 @@ def collect_forensics(report: Report, source: FileInput, runner: Runner) -> None
     report.add("F001", "Byte distribution", "partial" if stats["sample_truncated"] else "complete", stats,
                refs=["E001"], notes=sampling_notes(stats))
     kind = source.profile["format_hint"]
-    parsers = {"png": inspect_png, "zip": inspect_zip, "pcap": inspect_pcap, "pcapng": inspect_pcapng}
+    parsers = {"png": inspect_png, "jpeg": inspect_jpeg, "zip": inspect_zip, "pcap": inspect_pcap, "pcapng": inspect_pcapng}
     summary = PacketSummary(source.data) if kind in {"pcap", "pcapng"} else None
     structure = None
     # Captures and JSON keep their metadata-only policies: member names could expose
@@ -321,7 +325,7 @@ def collect_forensics(report: Report, source: FileInput, runner: Runner) -> None
                    notes=[f"Only the located ZIP was parsed; the surrounding {kind} content has no built-in structural parser here.", *search])
     else:
         report.add("F002", "Container structure", "unsupported", {"format_hint": kind},
-                   notes=["Built-in structural parsers cover PNG, bounded non-ZIP64 ZIP directories, classic PCAP and PCAPNG 1.0 metadata. Disk/memory images are deferred.", *search])
+                   notes=["Built-in structural parsers cover PNG, JPEG, bounded non-ZIP64 ZIP directories, classic PCAP and PCAPNG 1.0 metadata. Disk/memory images are deferred.", *search])
     if kind in {"pcap", "pcapng"}:
         report.add("F003", "Metadata fields", "skipped", notes=[
             "Capture metadata-only export: generic ExifTool output is suppressed; bounded observations are in F002/F004."])
@@ -343,3 +347,17 @@ def collect_forensics(report: Report, source: FileInput, runner: Runner) -> None
     else:
         status, data, notes = summary.finish(structure)
         report.add("F004", "Packet protocol summary", status, data, refs=["E001"], notes=notes)
+
+    if kind == "png" and not source.profile["private_key_marker"]:
+        status, data, notes = inspect_png_content(source.data, source.flag_names)
+        report.add("F005", "PNG text and low-bit data", status, data, refs=["E001"], notes=notes)
+    else:
+        report.add("F005", "PNG text and low-bit data", "skipped" if kind == "png" else "not_applicable",
+                   notes=["Private-key marker: image text export suppressed." if kind == "png" else "Requires a PNG input."])
+    if kind in {"pcap", "pcapng", "json"}:
+        report.add("F006", "ZIP member search", "skipped", notes=["Capture and JSON inputs keep their metadata-only export policies."])
+    elif not source.deep:
+        report.add("F006", "ZIP member search", "skipped", notes=["Opt-in: use --deep to search inside ZIP members in memory."])
+    else:
+        status, data, notes = search_members(source.data, source.flag_names)
+        report.add("F006", "ZIP member search", status, data, refs=["E001"], notes=notes)

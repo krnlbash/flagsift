@@ -52,6 +52,8 @@ limit is fixed. See [CARVE.md](CARVE.md).
 | `--timeout SECONDS` | 10 | 0.1–60, finite; each native process/request |
 | `--max-output-kib N` | 64 | 16–1024, combined stdout/stderr per command |
 | `--markdown-kib N` | 32 | 8–256; UTF-8 byte budget, not tokens |
+| `--flag-format NAME` | flag, ctf, htb, thm endings | Triage only; 2–32 characters, repeatable; searches NAME{...} |
+| `--deep` | Off | Triage/forensics; search unencrypted ZIP members in memory |
 | `--max-file-mib N` | 32 | 1–256; triage/carve; complete snapshot required |
 | `--max-requests N` | 10 | 1–20; web only; redirects count |
 | `--probe-paths` | Off | Up to seven extra scoped GETs: robots, two Git controls + HEAD, two environment controls + .env |
@@ -124,12 +126,15 @@ ranges create no output; write failures can leave partial files. There is no
 ## Current check IDs
 
 - C001–C004: snapshot identity, format identification, header bytes, selected strings.
+- C005: flag patterns and layered decoding; see [flag search](FLAGS.md).
 - P001–P004: ELF header, mitigation indicators, declared dependencies, symbols.
 - R001–R004: corresponding RE binary observations; R005: selected string groups.
 - K001–K004: statistics, encoding candidates, literal RSA checks, public PEM/X.509 data.
 - K005: bounded local JWK/JWKS RSA public parameters with JSON paths; see [JWK scope](JWK.md).
+- K006: bounded weak-RSA attempts using K003 values.
 - F001–F003: statistics, supported container structure, optional ExifTool metadata.
 - F004: bounded packet-header summary for recognized PCAP/PCAPNG; not applicable to other files.
+- F005: PNG text and low-bit data. F006: ZIP member search with `--deep`.
 - W001–W005: response/redirects, headers, HTML, optional robots, optional exposure indicators with two controls per artifact.
 
 For PE inputs, P/R001 is the header check, P/R002 covers layout and mitigation

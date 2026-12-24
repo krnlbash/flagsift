@@ -13,7 +13,11 @@ from collections import Counter
 from .files import FileInput, contains_private_key
 from .jwk import inspect_jwk, looks_like_json, rsa_observations
 from .report import Report
+from .rsa import solve_rsa
 from .runner import Runner
+
+
+RSA_TITLE = "Bounded weak-RSA attempts"
 
 
 def byte_statistics(data: bytes) -> dict:
@@ -79,6 +83,9 @@ def encoding_selection_notes(encodings: dict) -> list[str]:
     return notes
 
 
+PARAMETER_ALIASES = {"modulus": "n", "exponent": "e", "ct": "c", "cipher": "c", "ciphertext": "c"}
+
+
 def rsa_parameters(data: bytes) -> dict:
     if len(data) > 1048576:
         return {"parameters": {}, "reason": "Text parameter parser limited to 1 MiB"}
@@ -107,9 +114,10 @@ def rsa_parameters(data: bytes) -> dict:
     else:
         entries = []
         for line_number, line in enumerate(text.splitlines(), 1):
-            match = re.fullmatch(r"\s*([nec])\s*[:=]\s*(0x[0-9a-fA-F]+|[0-9]+)\s*", line)
+            match = re.fullmatch(r"\s*([nec]|modulus|exponent|ct|cipher|ciphertext)\s*[:=]\s*(0x[0-9a-fA-F]+|[0-9]+)\s*", line, re.I)
             if match:
-                entries.append((match[1], match[2], f"line {line_number}"))
+                label = match[1].lower()
+                entries.append((PARAMETER_ALIASES.get(label, label), match[2].lower(), f"line {line_number}"))
     duplicates = []
     for key, value, location in entries:
         if key in values:
@@ -130,7 +138,13 @@ def rsa_parameters(data: bytes) -> dict:
     return {"parameters": {key: {"decimal": str(value), "bits": value.bit_length(), "source": locations[key]}
                            for key, value in values.items()}, "observations": findings,
             "duplicate_assignments_ignored": duplicates,
-            "limits": "Only literal n/e/c in flat JSON or assignment lines; at most 4096 input characters and 13600 bits per integer. No eval, import, factoring, or padding verification."}
+            "limits": "Only literal n/e/c in flat JSON or assignment lines; at most 4096 input characters and 13600 bits per integer. No eval, import or padding verification; K006 makes separate bounded attempts."}
+
+
+def add_rsa_attempts(report: Report, params: dict, source: FileInput) -> None:
+    values = {key: int(row["decimal"]) for key, row in params.get("parameters", {}).items()}
+    status, data, notes = solve_rsa(values.get("n"), values.get("e"), values.get("c"), source.flag_names)
+    report.add("K006", RSA_TITLE, status, data, refs=["E001"], notes=notes)
 
 
 def collect_crypto(report: Report, source: FileInput, runner: Runner) -> None:
@@ -140,7 +154,7 @@ def collect_crypto(report: Report, source: FileInput, runner: Runner) -> None:
     if source.profile["format_hint"] in {"pcap", "pcapng"}:
         for check_id, title in (("K002", "Encoding candidates"), ("K003", "Literal RSA parameter checks"),
                                 ("K004", "PEM public components or certificate metadata"),
-                                ("K005", "JWK/JWKS public RSA parameters")):
+                                ("K005", "JWK/JWKS public RSA parameters"), ("K006", RSA_TITLE)):
             report.add(check_id, title, "skipped", notes=[
                 "Capture metadata-only export applies across category overrides; use --category forensics for capture structure."])
         return
@@ -152,7 +166,9 @@ def collect_crypto(report: Report, source: FileInput, runner: Runner) -> None:
             params = rsa_parameters(source.data)
             report.add("K003", "Literal RSA parameter checks", "complete" if params["parameters"] else
                        ("skipped" if "reason" in params else "no_match"), params, refs=["E001"])
+            add_rsa_attempts(report, params, source)
         else:
+            report.add("K006", RSA_TITLE, "skipped", notes=["JWK or unadmitted JSON: no key recovery is attempted."])
             report.add("K003", "Literal RSA parameter checks", "skipped", notes=[
                 "JWK or unadmitted JSON: public parameter analysis is confined to K005."])
         report.add("K004", "PEM public components or certificate metadata", "skipped", notes=[
@@ -164,6 +180,7 @@ def collect_crypto(report: Report, source: FileInput, runner: Runner) -> None:
     if source.profile["private_key_marker"]:
         report.add("K002", "Encoding candidates", "skipped", notes=["Private-key container: payload previews suppressed."])
         report.add("K003", "Literal RSA parameter checks", "skipped", notes=["Private-key container: only public-component export is attempted."])
+        report.add("K006", RSA_TITLE, "skipped", notes=["Private-key container: no key recovery is attempted."])
     else:
         encodings = encoding_candidates(source.data)
         report.add("K002", "Encoding candidates", "partial" if encodings["selection_truncated"] else
@@ -172,6 +189,7 @@ def collect_crypto(report: Report, source: FileInput, runner: Runner) -> None:
         params = rsa_parameters(source.data)
         report.add("K003", "Literal RSA parameter checks", "complete" if params["parameters"] else
                    ("skipped" if "reason" in params else "no_match"), params, refs=["E001"])
+        add_rsa_attempts(report, params, source)
     data = source.data
     if b"-----BEGIN ENCRYPTED PRIVATE KEY-----" in data or re.search(rb"Proc-Type:\s*4,ENCRYPTED", data, re.I):
         report.add("K004", "PEM public components or certificate metadata", "skipped",

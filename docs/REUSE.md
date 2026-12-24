@@ -20,7 +20,7 @@ never rewritten. Reading it can update its access time.
 ## What validation means
 
 The reader accepts envelope schema `0.1` from wired2ai producer versions
-`0.1.0a1`, `0.1.0a2`, `0.2.0a1`–`0.2.0a3`, `0.3.0a1`–`0.3.0a3` and `0.4.0a1`–`0.4.0a6`.
+`0.1.0a1`, `0.1.0a2`, `0.2.0a1`–`0.2.0a3`, `0.3.0a1`–`0.3.0a3` and `0.4.0a1`–`0.4.0a7`.
 Unknown schema or producer versions are refused rather than interpreted under
 an assumed future contract. This is a deliberately restricted import profile,
 not a general JSON Schema validator or a complete collector-data validator.
@@ -126,7 +126,7 @@ Version 0.4.0a2 adds `--order priority`. The default `--order source` retains
 the previous order and rendering algorithm. Selecting IDs with `--checks`
 still happens first; the ranker never adds an unselected check to the details.
 
-Policy `triage-priority-0.1` attempts details in these bands, in order:
+Policy `triage-priority-0.2` attempts details in these bands, in order:
 
 | Band | Recorded condition |
 | --- | --- |
@@ -145,6 +145,7 @@ The initial signal allowlist is deliberately narrow:
 
 | Check | Fields that can cause earlier placement |
 | --- | --- |
+| C005, F005, F006, K006 | A `strong` row in `flags`; a K006 `method`; F005 low-bit `findings` |
 | F002 | `iend_reached: true` with a positive integer `trailing_bytes`; a nonempty string in `anomalies`; positive integer `risk_entry_count` |
 | P002/R002 | Exact executable-stack-request label; for `format: pe`, positive `trailing_data.unclassified_bytes` or a nonempty anomaly string |
 | P003/R003 | PE `symbol_sample` row with `analysis_lead: true` |

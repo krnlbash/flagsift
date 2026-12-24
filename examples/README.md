@@ -265,3 +265,15 @@ long and is followed by 23 bytes.
 whole-file parser with archive location in memory; it is not a triage report.
 Running the generator from a source tree with `--evaluate` needs wired2ai installed
 or `PYTHONPATH=src`. See [location rules and limits](../docs/ZIP.md).
+
+## Practice challenges
+
+```bash
+python examples/make_practice.py --out ./practice
+python examples/make_practice.py --evaluate
+```
+
+This creates 16 small files whose flags look like `practiceCTF{name_of_file}`, plus
+four decoys. `--evaluate` runs the installed CLI on each file; it needs Linux.
+`practice-results.json` is actual 0.4.0a7 output, reproduced on Kali. The files are constructed to match implemented techniques and
+do not measure success on real challenges. See [flag search](../docs/FLAGS.md).
