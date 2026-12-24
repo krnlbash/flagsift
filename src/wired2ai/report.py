@@ -196,6 +196,16 @@ class Report:
                               f"- F002: {data['trailing_bytes']} bytes after IEND at offset {data['trailing_offset']}. "
                               f"Evidence: {', '.join(check['evidence_ids'])}. "
                               "Inspect the trailing data; this is a triage lead, not proof of hidden content or an exploit.\n\n")
+            located = data.get("embedded_zip", data) if check["id"] == "F002" else {}
+            if located.get("layout"):
+                layout = located["layout"]
+                highlights = (highlights.rstrip() + "\n") if highlights else "## Notable observations\n\n"
+                for row in layout["archives"]:
+                    highlights += (f"- F002: ZIP archive {row['archive_index']} at offset {row['archive_offset']}, "
+                                   f"length {row['archive_bytes']}; {row['entry_count']} directory entries.\n")
+                highlights += (f"- F002: {layout['leading_bytes']} bytes before the first and {layout['trailing_bytes']} bytes after the last "
+                               f"described archive. Status: {check['status']}. Evidence: {', '.join(check['evidence_ids'])}. "
+                               "Nothing was extracted; a located archive is a triage lead, not proof of hidden content.\n\n")
         if highlights:
             highlights = highlights.rstrip() + "\n\n"
         target = "## Input\n\n" + fence(json.dumps(report["target"], indent=2, ensure_ascii=False), "json") + "\n"

@@ -18,6 +18,7 @@ represent coherent capabilities, not a schedule for generating GitHub activity.
 | 0.4.0a3 | Optional compact PNG/JWK field projections with source pointers and exact omission counts | Reproduced within-check loss on generated artifacts, installed-package suite and provenance/limit checks; manual Kali and independent usefulness pending |
 | 0.4.0a4 | Explicit offline evidence-copy verification with bounded reads and exact-number comparison | Missing/changed-copy, hostile-input, installed-suite and archived-run checks; manual Kali pending |
 | 0.4.0a5 | Explicit bounded byte-range carving with source/artifact hashes and a separate metadata receipt | Exact-range, limit, no-overwrite and filesystem tests; reproducible PNG trailer; manual Kali pending |
+| 0.4.0a6 | ZIP archives located before, after or between other bytes, with exact ranges for carving | Reproduced a5 failures and joined-archive miss, damage/ambiguity/limit fixtures, unchanged plain results; hosted Linux suite and manual Kali pending |
 | 0.1.0 stable / 0.1.x | Kali validation, parser compatibility fixes, sharper failure reporting | Reproduced installation on a clean Kali VM, recorded doctor output, no unresolved critical regression |
 | 0.2.0 | Deeper forensics/RE: PCAPNG, selected packet dissection, improved PE detail | Bounded malformed-input fixtures and useful evidence beyond the alpha |
 | 0.3.0 | Better web/crypto: explicit custom CA support, stronger soft-404 handling, richer crypto formats | Negative controls, no secret-export regression, reproducible examples |
@@ -26,8 +27,8 @@ represent coherent capabilities, not a schedule for generating GitHub activity.
 
 ## Next concrete issues
 
-1. Validate the current 0.4.0a5 package together on Kali when the maintainer is
-   ready, including the inherited reporting fixes, ExifTool, PCAPNG, PE, packet-header, custom-CA HTTPS, soft-404, JWK, offline reuse, priority order, compact fields, evidence-copy verification and byte-range carving.
+1. Validate the current 0.4.0a6 package together on Kali when the maintainer is
+   ready, including the inherited reporting fixes, ExifTool, PCAPNG, PE, packet-header, custom-CA HTTPS, soft-404, JWK, offline reuse, priority order, compact fields, evidence-copy verification, byte-range carving and ZIP location.
    The maintainer's 0.1.0a1 validation is recorded in `docs/VALIDATION.md`;
    retain version-specific results and inspect the JSON/Markdown contents.
 2. Add the first false-positive or missed-observation regression from a real,
@@ -86,3 +87,8 @@ It does not infer boundaries, extract archive members, decompress or execute
 anything. Before broader derivation, require real missed-observation fixtures,
 explicit output/redaction contracts and independent checks of boundaries. No
 previous manual acceptance gate is closed by this increment.
+
+0.4.0a6 locates ZIP archives among other bytes and reports ranges for explicit
+carving. Archive-member extraction, ZIP64 and JPEG segment parsing remain outside
+this increment, and its fixtures are constructed rather than real challenges. No
+previous manual acceptance gate is closed.

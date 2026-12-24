@@ -32,6 +32,7 @@ writing the JSON, evidence files and size-bounded Markdown brief.
 | `compact.py` | Optional bounded PNG/JWK scalar projections, exact source locations, sanitization markers and omission counts |
 | `report.py` | Common check/evidence contract, redaction, private files and Markdown budget |
 | `verify.py` | Bounded offline comparison of explicit evidence copies with embedded records |
+| `ziplayout.py` | Bounded, structure-validated location of ZIP archives among other bytes; no member access |
 | `carve.py` | Explicit bounded byte copying from a complete snapshot, with derivative hashes and a separate receipt |
 
 There is intentionally no general-purpose plugin loader in this alpha.
@@ -172,3 +173,10 @@ are written before the metadata-only `derive-0.1` receipt. Failure can leave
 partial output; this is not atomic. Collector redaction/omission policies do not
 transform this explicit raw copy. No archive names, decompression or automatic
 follow-up analysis are used.
+
+F002 first tries the whole-file ZIP parser. If that fails, or the accepted
+directory does not end at the final end record, `ziplayout.py` locates archives
+from their directory structure. PNG, JPEG and unrecognized inputs use the same
+locator; captures and JSON do not. Entry metadata is decoded from directory
+bytes only. Several valid layouts are all reported, never resolved by guessing.
+See [ZIP.md](ZIP.md).

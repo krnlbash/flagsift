@@ -150,6 +150,11 @@ forensics. Failed/unsupported container parsing skips F004 and discards any
 accumulated header results. Packet-level issues make F004 partial without making
 a structurally valid F002 fail. Both formats omit payloads and addresses.
 
+F002 also locates ZIP archives among other bytes in ZIP, PNG, JPEG and other
+non-capture, non-JSON inputs, and reports ranges usable with `carve`. No option is
+needed beyond the forensics category. Overlapping archives, unsupported candidates
+or a stopped search make it partial. See [ZIP location](ZIP.md).
+
 PE names/ordinals, section permissions, entropy samples, RVA mappings, forwarders
 and certificate/trailing-data fields are documented in [PE coverage](PE.md).
 No deep-mode switch is needed. Auto category selection routes MZ candidates to

@@ -2,11 +2,11 @@
 
 Local CTF triage with traceable evidence for analysts and LLMs.
 
-**Version: 0.4.0a5 — bounded byte-range carving with provenance.** Maintainer: **krnlbash**.
+**Version: 0.4.0a6 — ZIP archives located among other bytes.** Maintainer: **krnlbash**.
 Target platform: Kali Linux; Python 3.11+. The maintainer reports successful
 0.1.0a1 testing on Kali rolling with Python 3.14.7, including all 59 original
-tests and 60 after a local curl-diagnostic regression was added. Later changes,
-including this release, are validated separately on Ubuntu 24.04/Python 3.12.
+tests and 60 after a local curl-diagnostic regression was added. Later changes
+are validated separately on Ubuntu 24.04/Python 3.12.
 The new package's Kali rerun is pending. See the environment-specific
 [validation record](docs/VALIDATION.md).
 
@@ -23,7 +23,7 @@ send anything to an LLM, or guarantee that an LLM's conclusions are correct.
 | Pwn | ELF headers, static NX/PIE/RELRO/canary indicators, libraries and selected symbols; PE32/PE32+ headers, sections, mitigation declarations, imports/exports and trailing-data accounting | No `ldd`, target execution, gadget discovery, DLL resolution or runtime protection claims |
 | Reverse engineering | ELF/PE evidence plus grouped strings/offsets and language/runtime hints; PE named/ordinal imports, exports and forwarders | No decompiler, call graph, emulator, unpacker or signature verification |
 | Cryptography | Byte statistics, bounded one-layer hex/base64 candidates, literal RSA n/e/c sanity checks, PEM public components/X.509 metadata, local RSA JWK/JWKS public n/e with field provenance | No factoring service, brute force, private-key dump, trust verification or encrypted-key unlocking |
-| Digital forensics | File identity, PNG chunks/CRC/trailing data, ZIP directory risks, classic PCAP/PCAPNG structure plus bounded Ethernet/SLL/raw-IP and TCP/UDP/ICMP/ARP header summaries; separate explicit byte-range carving | No automatic extraction, decompression, disk/memory-image analysis, collector payload export, reassembly or application detection |
+| Digital forensics | File identity, PNG chunks/CRC/trailing data, ZIP directory risks, ZIP archives located before, after or between other bytes, classic PCAP/PCAPNG structure plus bounded Ethernet/SLL/raw-IP and TCP/UDP/ICMP/ARP header summaries; separate explicit byte-range carving | No automatic extraction, decompression, disk/memory-image analysis, collector payload export, reassembly or application detection |
 
 During triage, file categories share a complete snapshot SHA-256, source filesystem timestamps,
 native format identification, a 64-byte header preview and selected ASCII/UTF-16
@@ -186,6 +186,15 @@ at 16 MiB. **The artifact is raw and unredacted**, separate from collector guard
 No execution, decompression or automatic analysis occurs. See
 [carving scope and failures](docs/CARVE.md).
 
+Forensics triage also locates ZIP archives appended to an image or surrounded by
+other bytes. It lists directory entries and the exact range to give `carve`:
+
+```bash
+.venv/bin/wired2ai triage examples/zip-demo.png --category forensics --out ./runs/zip-demo
+```
+
+Nothing is extracted. See [ZIP location rules and limits](docs/ZIP.md).
+
 Check copied or downloaded evidence files against their saved report:
 
 ```bash
@@ -287,7 +296,7 @@ of a workflow file is not evidence of a passing run. The repository includes a [
 ## Publishing through the browser
 
 The maintainer's workflow is **GitHub browser uploads for every version**.
-The browser-upload ZIP contains all 124 repository files, including
+The browser-upload ZIP contains all 130 repository files, including
 `pyproject.toml`, `.gitignore`, and `.github/workflows/ci.yml`. Extract it on
 Windows and use GitHub's **Add file → Upload files** page in two batches:
 upload the `examples` folder first, then all remaining top-level contents.
@@ -298,8 +307,8 @@ The archive is source-only: everything inside is intended for the repository.
 Installation uses the source command above. Uploading extracted files creates
 GitHub commits; it does not import a separate local Git history or tag. Create
 the alpha tag and pre-release through GitHub's Releases page when ready.
-The Python version `0.4.0a5` corresponds to the release label
-`v0.4.0-alpha.5`. See the [browser release guide](docs/RELEASING.md) for the
+The Python version `0.4.0a6` corresponds to the release label
+`v0.4.0-alpha.6`. See the [browser release guide](docs/RELEASING.md) for the
 complete procedure and updates to later versions.
 
 This initial implementation was developed with Codex assistance; project

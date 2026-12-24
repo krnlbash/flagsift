@@ -52,6 +52,12 @@ check. Use trusted parents. I/O failures can leave partial output; writes are
 not atomic or guaranteed durable. No decompression, archive-member extraction
 or execution occurs. See [CARVE.md](docs/CARVE.md).
 
+Forensics triage searches non-capture, non-JSON inputs for ZIP archives among
+other bytes. It exports target-controlled entry names and numeric layout, never
+member contents. Signature, entry and directory limits bound the work; reached
+limits are disclosed. Embedded archives can evade this search, and absence of a
+result is not evidence of absence. See [ZIP.md](docs/ZIP.md).
+
 Report files are private to the current account by default. Original artifacts
 are not included in reports. Temporary copies are deleted on normal exit; forceful
 termination or a crash can leave temporary files. Deletion is not secure erasure.

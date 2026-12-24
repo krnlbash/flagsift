@@ -17,6 +17,8 @@ from .pcapng import UnsupportedPcapng, inspect_pcapng
 from .packets import PacketSummary
 from .report import Report
 from .runner import Runner
+from .ziplayout import (describe_layout, layout_incomplete, layout_messages, layout_notes,
+                        locate_archives, search_notes)
 
 
 def inspect_png(data: bytes) -> dict:
@@ -100,7 +102,69 @@ def inspect_png(data: bytes) -> dict:
             "limit": "Chunk and CRC inspection only; image data is never decompressed. Multiple consecutive IDAT chunks are valid."}
 
 
+def _zip_listing(groups: list[tuple[int | None, list[zipfile.ZipInfo]]]) -> dict:
+    """Summarize directory metadata; an archive index is added only when supplied."""
+    entries = []
+    for archive_index, infos in groups:
+        names = set()
+        for info in infos:
+            name = info.filename
+            normalized = name.replace("\\", "/")
+            mode = (info.external_attr >> 16) & 0xffff
+            risks = []
+            if normalized.startswith("/") or ".." in PurePosixPath(normalized).parts or re.match(r"^[A-Za-z]:", normalized):
+                risks.append("unsafe extraction path")
+            if stat.S_ISLNK(mode):
+                risks.append("symbolic link")
+            if name in names:
+                risks.append("duplicate name")
+            if info.file_size > max(1, info.compress_size) * 100:
+                risks.append("high declared expansion ratio")
+            names.add(name)
+            entry = {"name": name, "compressed_bytes": info.compress_size, "declared_bytes": info.file_size,
+                     "encrypted": bool(info.flag_bits & 1), "risks": risks}
+            entries.append(entry if archive_index is None else {"archive_index": archive_index, **entry})
+    risky = [entry for entry in entries if entry["risks"]]
+    selected = (risky + [entry for entry in entries if not entry["risks"]])[:100]
+    return {"entries": selected, "entry_count": len(entries), "risk_entry_count": len(risky),
+            "declared_total_bytes": sum(entry["declared_bytes"] for entry in entries),
+            "selection_truncated": len(entries) > 100,
+            "limit": "Directory metadata only; no extraction, decompression, member CRC check, or password attempts."}
+
+
+def find_embedded_zip(data: bytes) -> tuple[dict | None, list[str]]:
+    """Locate ZIP archives among other bytes; notes disclose an incomplete search."""
+    located = locate_archives(data)
+    if not located["archives"]:
+        return None, search_notes(located)
+    layout = describe_layout(located, len(data))
+    listing = _zip_listing([(index, item.infos) for index, item in enumerate(located["archives"])])
+    messages = layout_messages(layout)
+    return {**listing, "layout": layout, "anomalies": messages, "anomalies_seen": len(messages)}, layout_notes(layout)
+
+
 def inspect_zip(data: bytes) -> dict:
+    """Inspect a whole-file ZIP; fall back to bounded location if extra bytes surround it."""
+    listing, failure = None, None
+    try:
+        listing = inspect_whole_zip(data)
+        # Joined archives with matching layouts can validate against the first
+        # directory while the final end record belongs to another archive.
+        size, offset = struct.unpack_from("<II", data, data.rfind(b"PK\x05\x06") + 12)
+        if offset + size == data.rfind(b"PK\x05\x06"):
+            return listing
+        reason = "ZIP directory does not end at the final end record"
+    except (ValueError, struct.error, zipfile.BadZipFile, NotImplementedError) as exc:
+        failure, reason = exc, str(exc)
+    located, _ = find_embedded_zip(data)
+    if located is not None:
+        return {**located, "whole_file_error": reason}
+    if failure is not None:
+        raise failure
+    return listing
+
+
+def inspect_whole_zip(data: bytes) -> dict:
     # Preflight the EOCD before ZipFile materializes an attacker-controlled directory.
     tail_start = max(0, len(data) - 65557)
     eocd = data.rfind(b"PK\x05\x06", tail_start)
@@ -129,30 +193,7 @@ def inspect_zip(data: bytes) -> dict:
     if cursor != cd_offset + cd_size or actual_count != count:
         raise ValueError("ZIP directory size/count mismatch")
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
-        entries = []
-        names = set()
-        for info in archive.infolist():
-            name = info.filename
-            normalized = name.replace("\\", "/")
-            mode = (info.external_attr >> 16) & 0xffff
-            risks = []
-            if normalized.startswith("/") or ".." in PurePosixPath(normalized).parts or re.match(r"^[A-Za-z]:", normalized):
-                risks.append("unsafe extraction path")
-            if stat.S_ISLNK(mode):
-                risks.append("symbolic link")
-            if name in names:
-                risks.append("duplicate name")
-            if info.file_size > max(1, info.compress_size) * 100:
-                risks.append("high declared expansion ratio")
-            names.add(name)
-            entries.append({"name": name, "compressed_bytes": info.compress_size, "declared_bytes": info.file_size,
-                            "encrypted": bool(info.flag_bits & 1), "risks": risks})
-        risky = [entry for entry in entries if entry["risks"]]
-        selected = (risky + [entry for entry in entries if not entry["risks"]])[:100]
-        return {"entries": selected, "entry_count": len(entries), "risk_entry_count": len(risky),
-                "declared_total_bytes": sum(entry["declared_bytes"] for entry in entries),
-                "selection_truncated": len(entries) > 100,
-                "limit": "Directory metadata only; no extraction, decompression, member CRC check, or password attempts."}
+        return _zip_listing([(None, archive.infolist())])
 
 
 def inspect_pcap(data: bytes, *, on_packet: Callable[[dict, int], None] | None = None) -> dict:
@@ -206,6 +247,11 @@ def inspect_pcap(data: bytes, *, on_packet: Callable[[dict, int], None] | None =
 def container_selection_notes(kind: str, structure: dict) -> list[str]:
     if kind == "pcapng":
         return structure["notes"]
+    if kind == "zip" and "layout" in structure:
+        notes = layout_notes(structure["layout"])
+        if structure["selection_truncated"]:
+            notes.append(f"Kept {len(structure['entries'])} of {structure['entry_count']} ZIP directory entries (selection limit 100; risk entries first).")
+        return notes
     if not structure["selection_truncated"]:
         return []
     if kind == "png":
@@ -226,6 +272,21 @@ def container_selection_notes(kind: str, structure: dict) -> list[str]:
     return notes
 
 
+def container_incomplete(structure: dict) -> bool:
+    return structure["selection_truncated"] or ("layout" in structure and layout_incomplete(structure["layout"]))
+
+
+def attach_embedded_zip(structure: dict, embedded: dict) -> None:
+    """Add a located archive to PNG observations, keeping existing leads first."""
+    structure["embedded_zip"] = embedded
+    position = 1 if structure["trailing_bytes"] else 0
+    structure["anomalies"][position:position] = embedded["anomalies"]
+    structure["anomalies_seen"] += embedded["anomalies_seen"]
+    if len(structure["anomalies"]) > 80:
+        del structure["anomalies"][80:]
+        structure["selection_truncated"] = True
+
+
 def collect_forensics(report: Report, source: FileInput, runner: Runner) -> None:
     stats = byte_statistics(source.data)
     report.add("F001", "Byte distribution", "partial" if stats["sample_truncated"] else "complete", stats,
@@ -234,18 +295,33 @@ def collect_forensics(report: Report, source: FileInput, runner: Runner) -> None
     parsers = {"png": inspect_png, "zip": inspect_zip, "pcap": inspect_pcap, "pcapng": inspect_pcapng}
     summary = PacketSummary(source.data) if kind in {"pcap", "pcapng"} else None
     structure = None
+    # Captures and JSON keep their metadata-only policies: member names could expose
+    # payload-derived text. A ZIP input is searched by its own parser when needed.
+    embedded, search = None, []
+    if kind not in {"zip", "pcap", "pcapng", "json", "empty"}:
+        embedded, search = find_embedded_zip(source.data)
+        if embedded:
+            search = container_selection_notes("zip", embedded)
     if kind in parsers:
         try:
             structure = parsers[kind](source.data, on_packet=summary.observe) if summary else parsers[kind](source.data)
-            report.add("F002", "Container structure", "partial" if structure["selection_truncated"] else "complete", structure,
-                       refs=["E001"], notes=container_selection_notes(kind, structure))
+            if embedded:
+                attach_embedded_zip(structure, embedded)
+            incomplete = container_incomplete(structure) or bool(search) or bool(embedded and container_incomplete(embedded))
+            report.add("F002", "Container structure", "partial" if incomplete else "complete", structure,
+                       refs=["E001"], notes=container_selection_notes(kind, structure) + search)
         except UnsupportedPcapng as exc:
             report.add("F002", "Container structure", "unsupported", {"error": str(exc)}, refs=["E001"])
         except (ValueError, struct.error, zipfile.BadZipFile, NotImplementedError) as exc:
-            report.add("F002", "Container structure", "failed", {"error": str(exc)}, refs=["E001"])
+            report.add("F002", "Container structure", "failed",
+                       {"error": str(exc), **({"embedded_zip": embedded} if embedded else {})}, refs=["E001"], notes=search)
+    elif embedded:
+        report.add("F002", "Container structure", "partial" if container_incomplete(embedded) else "complete",
+                   {"format_hint": kind, **embedded}, refs=["E001"],
+                   notes=[f"Only the located ZIP was parsed; the surrounding {kind} content has no built-in structural parser here.", *search])
     else:
         report.add("F002", "Container structure", "unsupported", {"format_hint": kind},
-                   notes=["Built-in structural parsers cover PNG, bounded non-ZIP64 ZIP directories, classic PCAP and PCAPNG 1.0 metadata. Disk/memory images are deferred."])
+                   notes=["Built-in structural parsers cover PNG, bounded non-ZIP64 ZIP directories, classic PCAP and PCAPNG 1.0 metadata. Disk/memory images are deferred.", *search])
     if kind in {"pcap", "pcapng"}:
         report.add("F003", "Metadata fields", "skipped", notes=[
             "Capture metadata-only export: generic ExifTool output is suppressed; bounded observations are in F002/F004."])

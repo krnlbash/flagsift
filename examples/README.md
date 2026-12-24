@@ -247,3 +247,21 @@ The committed example is safe synthetic data, but the command itself makes a
 **raw, unredacted** byte copy. It does not discover object boundaries, decompress
 archives, run the derivative or automatically triage it. See
 [carving scope and independent verification](../docs/CARVE.md).
+
+## ZIP archives among other bytes
+
+```bash
+python examples/make_zip_demo.py --out ./runs/zip-inputs
+python examples/make_zip_demo.py --evaluate
+wired2ai triage examples/zip-demo.png --category forensics --out ./runs/zip-demo
+```
+
+The generator writes six harmless inputs: a plain ZIP, a ZIP with a tail, a ZIP
+with a prefix, a PNG with a ZIP and tail, JPEG markers with a ZIP, and two joined
+ZIPs. `zip-demo.png` is the PNG case: the archive starts at offset 72, is 271 bytes
+long and is followed by 23 bytes.
+
+`zip-evaluation.json` is actual 0.4.0a6 output of `--evaluate`. It compares the
+whole-file parser with archive location in memory; it is not a triage report.
+Running the generator from a source tree with `--evaluate` needs wired2ai installed
+or `PYTHONPATH=src`. See [location rules and limits](../docs/ZIP.md).

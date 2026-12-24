@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.0a6 — 2026-12-23
+
+ZIP location increment for forensics; release label `v0.4.0-alpha.6`.
+
+- Locate ZIP archives that have bytes before or after them in forensics F002, including archives appended to PNG, JPEG or unrecognized files. Report entries, absolute offset, length and surrounding byte counts that can be passed to `carve`.
+- Reproduce the 0.4.0a5 gap: a 23-byte tail or any prefix made ZIP inspection fail with no entries. Also fix joined archives with matching layouts being reported as one complete archive.
+- Accept archives from validated directory structure, not signatures. List separate archives without preferring one, count nested archives, and mark overlapping ranges as ambiguous and partial.
+- Bound the search and disclose ZIP64, oversized directories and reached limits. Exclude PCAP/PCAPNG and JSON inputs to keep their export policies.
+- Keep plain ZIP and ordinary PNG results, the report envelope `0.1` and the priority policy unchanged. No extraction, decompression, member CRC check or password attempts.
+- Add 28 regression/integration methods, a six-case synthetic generator, its actual parser results and a demo PNG.
+- Package all 130 source files: 66 example files and 64 remaining files.
+
+Manual Kali acceptance remains **pending**. Development checks ran on Windows,
+which cannot run the complete suite; see `docs/VALIDATION.md`.
+
 ## 0.4.0a5 — 2026-10-25
 
 First bounded artifact-derivation increment; release label `v0.4.0-alpha.5`.

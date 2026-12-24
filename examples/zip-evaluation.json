@@ -1,0 +1,300 @@
+{
+  "wired2ai": "0.4.0a6",
+  "scope": "Constructed inputs; built-in parsers only, not a collection report.",
+  "cases": [
+    {
+      "name": "plain.zip",
+      "size_bytes": 271,
+      "format_hint": "zip",
+      "whole_file_parser": {
+        "entry_count": 2
+      },
+      "located": {
+        "entry_names": [
+          "notes/readme.txt",
+          "marker.txt"
+        ],
+        "layout": {
+          "method": "zip-layout-0.1",
+          "archives": [
+            {
+              "archive_index": 0,
+              "archive_offset": 0,
+              "archive_bytes": 271,
+              "archive_end_exclusive": 271,
+              "directory_offset": 131,
+              "end_record_offset": 249,
+              "comment_bytes": 0,
+              "entry_count": 2,
+              "nested_archives": 0,
+              "offset_base": 0,
+              "offsets_fit_copy": true
+            }
+          ],
+          "archives_seen": 1,
+          "overlaps": 0,
+          "unreadable_archives": 0,
+          "unsupported_candidates": {},
+          "leading_bytes": 0,
+          "trailing_offset": 271,
+          "trailing_bytes": 0,
+          "signatures_examined": 1,
+          "scan_limited": false,
+          "limit": "Directory-validated, non-ZIP64, non-empty archives only. Offsets are absolute in the original file. offsets_fit_copy is false when recorded ZIP offsets would not match a copy of only that range."
+        },
+        "anomalies": [
+          "ZIP archive located at offset 0: 271 bytes, 2 entries"
+        ],
+        "notes": []
+      }
+    },
+    {
+      "name": "tail.zip",
+      "size_bytes": 294,
+      "format_hint": "zip",
+      "whole_file_parser": {
+        "error": "ZIP trailing bytes or inconsistent comment; this bounded parser cannot resolve the directory confidently"
+      },
+      "located": {
+        "entry_names": [
+          "notes/readme.txt",
+          "marker.txt"
+        ],
+        "layout": {
+          "method": "zip-layout-0.1",
+          "archives": [
+            {
+              "archive_index": 0,
+              "archive_offset": 0,
+              "archive_bytes": 271,
+              "archive_end_exclusive": 271,
+              "directory_offset": 131,
+              "end_record_offset": 249,
+              "comment_bytes": 0,
+              "entry_count": 2,
+              "nested_archives": 0,
+              "offset_base": 0,
+              "offsets_fit_copy": true
+            }
+          ],
+          "archives_seen": 1,
+          "overlaps": 0,
+          "unreadable_archives": 0,
+          "unsupported_candidates": {},
+          "leading_bytes": 0,
+          "trailing_offset": 271,
+          "trailing_bytes": 23,
+          "signatures_examined": 1,
+          "scan_limited": false,
+          "limit": "Directory-validated, non-ZIP64, non-empty archives only. Offsets are absolute in the original file. offsets_fit_copy is false when recorded ZIP offsets would not match a copy of only that range."
+        },
+        "anomalies": [
+          "ZIP archive located at offset 0: 271 bytes, 2 entries",
+          "23 bytes follow the last located ZIP archive at offset 271"
+        ],
+        "notes": []
+      }
+    },
+    {
+      "name": "prefix.bin",
+      "size_bytes": 335,
+      "format_hint": "unknown",
+      "whole_file_parser": {
+        "error": "Invalid ZIP central-directory entry"
+      },
+      "located": {
+        "entry_names": [
+          "notes/readme.txt",
+          "marker.txt"
+        ],
+        "layout": {
+          "method": "zip-layout-0.1",
+          "archives": [
+            {
+              "archive_index": 0,
+              "archive_offset": 64,
+              "archive_bytes": 271,
+              "archive_end_exclusive": 335,
+              "directory_offset": 195,
+              "end_record_offset": 313,
+              "comment_bytes": 0,
+              "entry_count": 2,
+              "nested_archives": 0,
+              "offset_base": 64,
+              "offsets_fit_copy": true
+            }
+          ],
+          "archives_seen": 1,
+          "overlaps": 0,
+          "unreadable_archives": 0,
+          "unsupported_candidates": {},
+          "leading_bytes": 64,
+          "trailing_offset": 335,
+          "trailing_bytes": 0,
+          "signatures_examined": 1,
+          "scan_limited": false,
+          "limit": "Directory-validated, non-ZIP64, non-empty archives only. Offsets are absolute in the original file. offsets_fit_copy is false when recorded ZIP offsets would not match a copy of only that range."
+        },
+        "anomalies": [
+          "ZIP archive located at offset 64: 271 bytes, 2 entries"
+        ],
+        "notes": []
+      }
+    },
+    {
+      "name": "png-zip.png",
+      "size_bytes": 366,
+      "format_hint": "png",
+      "whole_file_parser": {
+        "error": "ZIP trailing bytes or inconsistent comment; this bounded parser cannot resolve the directory confidently"
+      },
+      "located": {
+        "entry_names": [
+          "notes/readme.txt",
+          "marker.txt"
+        ],
+        "layout": {
+          "method": "zip-layout-0.1",
+          "archives": [
+            {
+              "archive_index": 0,
+              "archive_offset": 72,
+              "archive_bytes": 271,
+              "archive_end_exclusive": 343,
+              "directory_offset": 203,
+              "end_record_offset": 321,
+              "comment_bytes": 0,
+              "entry_count": 2,
+              "nested_archives": 0,
+              "offset_base": 72,
+              "offsets_fit_copy": true
+            }
+          ],
+          "archives_seen": 1,
+          "overlaps": 0,
+          "unreadable_archives": 0,
+          "unsupported_candidates": {},
+          "leading_bytes": 72,
+          "trailing_offset": 343,
+          "trailing_bytes": 23,
+          "signatures_examined": 1,
+          "scan_limited": false,
+          "limit": "Directory-validated, non-ZIP64, non-empty archives only. Offsets are absolute in the original file. offsets_fit_copy is false when recorded ZIP offsets would not match a copy of only that range."
+        },
+        "anomalies": [
+          "ZIP archive located at offset 72: 271 bytes, 2 entries",
+          "23 bytes follow the last located ZIP archive at offset 343"
+        ],
+        "notes": []
+      }
+    },
+    {
+      "name": "jpeg-zip.jpg",
+      "size_bytes": 293,
+      "format_hint": "jpeg",
+      "whole_file_parser": {
+        "error": "Invalid ZIP central-directory entry"
+      },
+      "located": {
+        "entry_names": [
+          "notes/readme.txt",
+          "marker.txt"
+        ],
+        "layout": {
+          "method": "zip-layout-0.1",
+          "archives": [
+            {
+              "archive_index": 0,
+              "archive_offset": 22,
+              "archive_bytes": 271,
+              "archive_end_exclusive": 293,
+              "directory_offset": 153,
+              "end_record_offset": 271,
+              "comment_bytes": 0,
+              "entry_count": 2,
+              "nested_archives": 0,
+              "offset_base": 22,
+              "offsets_fit_copy": true
+            }
+          ],
+          "archives_seen": 1,
+          "overlaps": 0,
+          "unreadable_archives": 0,
+          "unsupported_candidates": {},
+          "leading_bytes": 22,
+          "trailing_offset": 293,
+          "trailing_bytes": 0,
+          "signatures_examined": 1,
+          "scan_limited": false,
+          "limit": "Directory-validated, non-ZIP64, non-empty archives only. Offsets are absolute in the original file. offsets_fit_copy is false when recorded ZIP offsets would not match a copy of only that range."
+        },
+        "anomalies": [
+          "ZIP archive located at offset 22: 271 bytes, 2 entries"
+        ],
+        "notes": []
+      }
+    },
+    {
+      "name": "two-zips.zip",
+      "size_bytes": 415,
+      "format_hint": "zip",
+      "whole_file_parser": {
+        "error": "Invalid ZIP central-directory entry"
+      },
+      "located": {
+        "entry_names": [
+          "notes/readme.txt",
+          "marker.txt",
+          "second.txt"
+        ],
+        "layout": {
+          "method": "zip-layout-0.1",
+          "archives": [
+            {
+              "archive_index": 0,
+              "archive_offset": 0,
+              "archive_bytes": 271,
+              "archive_end_exclusive": 271,
+              "directory_offset": 131,
+              "end_record_offset": 249,
+              "comment_bytes": 0,
+              "entry_count": 2,
+              "nested_archives": 0,
+              "offset_base": 0,
+              "offsets_fit_copy": true
+            },
+            {
+              "archive_index": 1,
+              "archive_offset": 271,
+              "archive_bytes": 144,
+              "archive_end_exclusive": 415,
+              "directory_offset": 337,
+              "end_record_offset": 393,
+              "comment_bytes": 0,
+              "entry_count": 1,
+              "nested_archives": 0,
+              "offset_base": 271,
+              "offsets_fit_copy": true
+            }
+          ],
+          "archives_seen": 2,
+          "overlaps": 0,
+          "unreadable_archives": 0,
+          "unsupported_candidates": {},
+          "leading_bytes": 0,
+          "trailing_offset": 415,
+          "trailing_bytes": 0,
+          "signatures_examined": 2,
+          "scan_limited": false,
+          "limit": "Directory-validated, non-ZIP64, non-empty archives only. Offsets are absolute in the original file. offsets_fit_copy is false when recorded ZIP offsets would not match a copy of only that range."
+        },
+        "anomalies": [
+          "2 separate ZIP archives fit this file; none was preferred",
+          "ZIP archive located at offset 0: 271 bytes, 2 entries",
+          "ZIP archive located at offset 271: 144 bytes, 1 entries"
+        ],
+        "notes": []
+      }
+    }
+  ]
+}

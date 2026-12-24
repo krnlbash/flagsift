@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wired2ai"
-version = "0.4.0a5"
+version = "0.4.0a6"
 description = "Local CTF triage with traceable evidence for analysts and LLMs"
 readme = "README.md"
 requires-python = ">=3.11"

@@ -22,6 +22,7 @@ with that report for independent replay.
 | 0.4.0a3 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-25 Asia/Karachi | Fresh installed wheel: 321 tests passed, no skips; actual generated PNG/JWKS loss cases, 100 archived-report renderings and unchanged standard output checked; manual Kali acceptance pending |
 | 0.4.0a4 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-25 Asia/Karachi | Fresh installed wheel: 349 tests passed, no skips; 25 archived reports / 83 evidence copies and 28 unchanged briefs checked; manual Kali pending |
 | 0.4.0a5 | Ubuntu 24.04.3, Python 3.12.14; 2026-10-25 Asia/Karachi | Fresh installed wheel: 375 tests passed, no skips; exact PNG trailer/hashes, seven saved reports and 28 unchanged briefs checked; manual Kali pending |
+| 0.4.0a6 | Windows 11, Python 3.12.10; 2026-12-23 Asia/Karachi | Source tree, partial coverage only: 27 of 28 new tests passed with Linux flags approximated; complete Linux suite and manual Kali pending |
 
 ## Environment details
 
@@ -39,6 +40,32 @@ with that report for independent replay.
 
 The Kali installation method does not change the maintainer's publishing
 preference: all GitHub updates and releases use the browser.
+
+## 0.4.0a6 development verification
+
+This increment was developed on Windows 11 with Python 3.12.10, without a local
+Linux host. wired2ai targets Linux, so **these results are not a complete suite
+run**. No wheel was built. Check the hosted Linux result for the release commit.
+
+The new tests ran from the source tree with missing Linux open flags stubbed and
+the platform check bypassed. 27 of the 28 new methods passed; the remaining one
+carves a reported range and needs Linux directory descriptors. The 0.4.0a5 and
+0.4.0a6 suites were run the same way: no inherited test that passed for 0.4.0a5
+failed for 0.4.0a6. Inherited tests that need Linux failed for both versions.
+
+Covered cases include exact ranges for 15 prefix/tail combinations, independently
+opened with Python's `zipfile`; comments; adjusted offsets; nested, separate and
+overlapping archives; every truncation length; two changed values at every byte
+of a small fixture; a 200,000-signature flood; ZIP64; limits; and capture/JSON
+exclusion. Stubbed member-access methods confirm that no member is opened.
+
+F002 parser output matched 0.4.0a5 exactly for the 13 published source ZIPs and
+`examples/compact-demo.png`. Parser results for six constructed inputs are in
+[examples/zip-evaluation.json](../examples/zip-evaluation.json). They come from the
+built-in parsers, not a collection report. See [ZIP.md](ZIP.md).
+
+Real-CTF usefulness, manual Kali acceptance and every earlier pending gate remain
+open. The release contains 130 files: 66 example files and 64 remaining files.
 
 ## 0.4.0a5 development verification
 
@@ -872,7 +899,7 @@ These checks do not replace a corpus of independently reviewed real challenges.
 
 ## Remaining coverage and release gates
 
-- Run the complete 0.4.0a5 package on Kali, including ExifTool, the inherited
+- Run the complete 0.4.0a6 package on Kali, including ExifTool, the inherited
   a2 reporting fixes, probe skipping and the TLS test log. Record the installed
   OS/Python/tool versions; the new work does not close the earlier Kali gate.
 - Inspect real dumpcap PCAPNG files, multiple interfaces/sections, snaplen
@@ -912,6 +939,9 @@ These checks do not replace a corpus of independently reviewed real challenges.
 - Repeat explicit byte-range carving on Kali with the synthetic PNG and a
   permitted real artifact. Check source/artifact hashes and exact ranges
   independently; inspect invalid-range, existing-output and raw-data behavior.
+- Triage `examples/zip-demo.png` on Kali, carve the reported range and open the copy
+  with an independent ZIP tool. Repeat with a permitted real carrier file, and
+  check overlapping, ZIP64 and `zip -A` inputs.
 - A passing hosted GitHub Actions run remains unverified here. Check the actual
   Actions result after uploading this release.
 - ARM Linux, other Python versions, parser fuzzing, strong isolation, forensic
@@ -951,9 +981,11 @@ README. From the folder containing `pyproject.toml`, install from source and run
 .venv/bin/wired2ai verify examples/crypto-report/report.json --evidence-dir examples/crypto-report/evidence --json
 .venv/bin/python examples/make_verify_demo.py --out ./runs/verify-demo
 .venv/bin/wired2ai carve examples/compact-demo.png --offset 5899 --length 27 --out ./runs/png-tail
+.venv/bin/wired2ai triage examples/zip-demo.png --category forensics --out ./runs/zip-demo
+.venv/bin/wired2ai carve examples/zip-demo.png --offset 72 --length 271 --out ./runs/zip-copy
 ```
 
-The version should be `0.4.0a5`; the suite currently contains 375 tests. Record any
+The version should be `0.4.0a6`; the suite currently contains 403 tests. Record any
 skips as reduced coverage. Repeat the PNG trailer/invalid-byte and capped-result
 cases and inspect both JSON and Markdown. Save the actual environment and test
 results before claiming that this release has been validated on Kali. These
