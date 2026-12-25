@@ -1,0 +1,73 @@
+[
+ {
+  "command": "flagsift vault",
+  "output": [
+   "vault  (15904 bytes)",
+   "  what   Linux program, 64-bit x86-64",
+   "  likely pwn (binary exploitation)",
+   "  seen   protections: NX on, no stack canary seen, no PIE (fixed addresses), partial RELRO",
+   "  seen   gets reads without a length limit",
+   "  seen   functions to look at: win",
+   "  seen   can start other programs (system or execve)",
+   "  No flag found yet.",
+   "  Start here:",
+   "   1. Find each call to gets and compare the buffer size with what it accepts.",
+   "   2. Check what reaches win. An unused function is often the goal.",
+   "   3. Run it in a VM and send long and odd input to see how it fails.",
+   "   4. Decompile it in Ghidra and list every place it reads input."
+  ]
+ },
+ {
+  "command": "flagsift shop",
+  "output": [
+   "Files:",
+   "  Dockerfile        container setup",
+   "  app.py            Python source code",
+   "  requirements.txt  project or package list",
+   "Challenge:",
+   "  likely web",
+   "  seen   container files: you can run your own copy",
+   "  seen   app.py line 2: Python web application",
+   "  seen   app.py line 10: renders a template from a string",
+   "  seen   app.py line 15: builds SQL from strings",
+   "  seen   app.py: the real flag is loaded from outside this file",
+   "  Start here:",
+   "   1. Start with app.py.",
+   "   2. List the routes and note which ones use request data.",
+   "   3. Check whether your input reaches the template text (template injection).",
+   "   4. Check whether your input reaches the query (SQL injection).",
+   "   5. Build the container and work against your own copy first.",
+   "   6. Check the pinned package versions for known problems.",
+   "3 files scanned, 0 with a likely flag."
+  ]
+ },
+ {
+  "command": "flagsift traffic.pcap",
+  "output": [
+   "traffic.pcap  (647 bytes)",
+   "  what   network capture",
+   "  likely forensics",
+   "  seen   8 packets",
+   "  seen   transport: UDP 2, TCP 2, ICMPv6 1",
+   "  seen   likely services: HTTPS (2)",
+   "  seen   other traffic: UDP port 4242 (2)",
+   "  note   Packet contents are not searched by this version.",
+   "  No flag found yet.",
+   "  Start here:",
+   "   1. HTTPS is encrypted: look for a TLS key log file or private key in the challenge.",
+   "   2. Follow the UDP port 4242 stream: custom services often carry the challenge.",
+   "   3. In Wireshark, start with Statistics > Protocol Hierarchy and Conversations."
+  ]
+ },
+ {
+  "command": "flagsift secret.txt",
+  "output": [
+   "secret.txt  (310 bytes)",
+   "  what   text that looks like a keyed cipher",
+   "  likely crypto",
+   "  seen   letter counts are flatter than in English",
+   "  FLAG   practiceCTF{vigenere}",
+   "         found by: vigenere key=lantern"
+  ]
+ }
+]

@@ -20,6 +20,9 @@ flagsift triage challenge.bin --deep   # triage: a saved report with evidence
 | Morse, A1Z26, Bacon, Brainfuck | The whole input in that code |
 | Invisible characters, trailing whitespace | Two symbols, read as 8-bit or 7-bit text |
 
+Flags that look like stand-ins, such as `flag{fake_flag}` or `CTF{REDACTED}`, are marked as
+placeholders and do not count as found.
+
 These also run on decoded layers, for example base64 around repeating-key XOR. `--key`
 tries your key as XOR, Vigenere and Beaufort. For event names that end in something other
 than `CTF`, `flag`, `HTB` or `THM`, pass `--flag-format`.

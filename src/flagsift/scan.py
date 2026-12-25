@@ -1,15 +1,17 @@
-"""One-command scan: run every offline search on some bytes and explain the result.
+"""One-command first look: say what an input is, search it for flags and suggest a start.
 
 Reads input only. Nothing is written, executed or sent anywhere, and no native tool is
-called, so this command also works on Windows and macOS.
+called for files, so this also works on Windows and macOS. A URL is fetched once with curl.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
 import stat
 import sys
+import tempfile
 import zlib
 from pathlib import Path
 
@@ -20,30 +22,22 @@ from .files import identify
 from .flags import decode_layers, search_flags
 from .images import inspect_jpeg, inspect_png_content
 from .members import search_members
-from .report import clean_text
+from .recon import CATEGORIES, detect, look, overview
+from .report import Report, clean_text
 from .rsa import solve_rsa
+from .runner import Runner
+from .web import HTMLSignals, WebClient, validate_url
 
 MAX_FILES = 500
 MAX_OPAQUE = 24
 MAX_DERIVED = 40
 MAX_SHOWN = 8
+MAX_LISTED = 15
 CAPTURES = {"pcap", "pcapng"}
-
-HINTS = {
-    "png": ["Look at the picture itself, then try zsteg or a bit-plane viewer.", "Check the metadata: exiftool FILE"],
-    "jpeg": ["Look at the picture itself.", "Check the metadata: exiftool FILE"],
-    "zip": ["List the contents: unzip -l FILE. Look for a password hint elsewhere in the task."],
-    "pdf": ["Open it, select all the text, and check for hidden layers or attachments."],
-    "elf": ["Run flagsift triage FILE --category pwn for protections and symbols.", "Open it in Ghidra and start from main."],
-    "pe_candidate": ["Run flagsift triage FILE --category re for imports and sections.", "Open it in Ghidra. If it is .NET, use ILSpy."],
-    "pcap": ["Open it in Wireshark and follow the TCP and UDP streams.", "Run flagsift triage FILE for a protocol summary."],
-    "text": ["If it is a cipher, look for a key in the task text and pass it with --key."],
-    "json": ["Check for encoded values, and tokens in three parts separated by dots."],
-    "unknown": ["Check the first bytes against a list of file signatures; the header may be damaged.",
-                "Look for a key in the task text and pass it with --key."],
-}
-HINTS["pcapng"] = HINTS["pcap"]
-
+# Downloads often contain a stand-in such as flag{fake_flag}; the real one is on the server.
+PLACEHOLDER = re.compile(r"""(?ix)\{ (?: flag | [.*x?_-]{3,} | [^}]* (?: f[a4@]k[e3] | placeholder | r[e3]d[a4]ct[e3]d | [e3]x[a4]mple | dummy
+    | your[_ -]?flag | flag[_ -]?(?:here|goes) | change[_ -]?me | replace[_ -]?(?:me|this) | n[o0]t[_ -]?(?:th[e3][_ -]?)?r[e3][a4][l1]
+    | l[o0]c[a4][l1][_ -]?(?:fl[a4]g|t[e3][s5]t) | (?<![a-z0-9])t[e3][s5]t(?:[i1]ng)?(?![a-z0-9]) ) [^}]* ) \}""")
 
 def _text(data: bytes) -> str | None:
     if not data or len(data) > ciphers.MAX_TEXT:
@@ -72,16 +66,29 @@ def _solve_text(text: str, extra) -> tuple[list[dict], list[tuple[str, bytes]]]:
     return rows, derived
 
 
-def scan_bytes(data: bytes, extra=(), keys=()) -> dict:
-    kind = identify(data)
-    result = {"type": kind, "bytes": len(data), "flags": [], "decoded": [], "notes": [], "next_steps": []}
+def _mark_placeholders(rows: list[dict]) -> list[dict]:
+    return [{**row, "confidence": "weak", "placeholder": True, "method": row["method"] + "; looks like a placeholder"}
+            if PLACEHOLDER.search(row["text"]) else row for row in rows]
+
+
+def scan_bytes(data: bytes, extra=(), keys=(), name="", size=None) -> dict:
+    """Describe and search data. size is the full input size when data is only its start."""
+    kind, partial = identify(data), size is not None and size > len(data)
+    result = {"type": kind, "bytes": size if partial else len(data), "flags": [], "decoded": [], "notes": [], "next_steps": [],
+              "recon": look(name, data, _text(data), partial=partial)}
+    if partial:
+        result["notes"].append(f"Large input: only the first {len(data) // 1048576} MiB were read, and only plain flags were searched.")
+        result["flags"] = _mark_placeholders([row for row in search_flags(data, extra) if row["method"] == "plain"][:50])
+        strong = any(row["confidence"] == "strong" for row in result["flags"])
+        result["next_steps"] = [] if strong else result["recon"]["directions"]
+        return result
     flags, decoded = [], []
     if kind == "empty":
         result["notes"].append("The input is empty.")
         return result
     if kind in CAPTURES:
         result["notes"].append("Packet contents are not searched by this version.")
-        result["next_steps"] = HINTS[kind]
+        result["next_steps"] = result["recon"]["directions"]
         return result
 
     def take(rows, prefix=()):
@@ -92,7 +99,7 @@ def scan_bytes(data: bytes, extra=(), keys=()) -> dict:
             (decoded if row.pop("decoded", False) else flags).append(row)
 
     readable = _text(data) is not None
-    opaque = [((), data)] if kind == "unknown" and not readable else []
+    opaque = [((), data)] if kind == "unknown" and not readable and detect(data) is None else []
     texts = [((), _text(data))] if readable else []
 
     def collect(path, output):
@@ -172,7 +179,7 @@ def scan_bytes(data: bytes, extra=(), keys=()) -> dict:
         current = best.get(row["text"])
         if current is None or (row["confidence"] == "strong") > (current["confidence"] == "strong"):
             best[row["text"]] = row
-    result["flags"] = sorted(best.values(), key=lambda row: row["confidence"] != "strong")[:50]
+    result["flags"] = sorted(_mark_placeholders(list(best.values())), key=lambda row: row["confidence"] != "strong")[:50]
     shown = {row["text"] for row in result["flags"]}
     for row in decoded:
         if row["text"].strip() and row["text"] not in shown:
@@ -180,33 +187,34 @@ def scan_bytes(data: bytes, extra=(), keys=()) -> dict:
             result["decoded"].append({"text": row["text"], "method": row["method"]})
     result["decoded"] = result["decoded"][:20]
     if not any(row["confidence"] == "strong" for row in result["flags"]):
-        result["next_steps"] += HINTS.get(kind, HINTS["unknown"])
+        result["next_steps"] += result["recon"]["directions"]
     else:
         result["next_steps"] = []
     return result
 
 
-def _read(path: Path, limit: int) -> bytes:
-    if not stat.S_ISREG(os.stat(path).st_mode):
+def _read(path: Path, limit: int) -> tuple[bytes, int]:
+    """Return at most limit bytes and the full size."""
+    status = os.stat(path)
+    if not stat.S_ISREG(status.st_mode):
         raise ValueError("not a regular file")
     with open(path, "rb") as stream:
-        data = stream.read(limit + 1)
-    if len(data) > limit:
-        raise ValueError(f"larger than {limit // 1048576} MiB; raise --max-file-mib")
-    return data
+        data = stream.read(limit)
+    return data, max(status.st_size, len(data))
 
 
 def _inputs(targets, limit: int):
-    """Yield display name, bytes and error for files, folders and standard input."""
+    """Yield display name, (bytes, full size) and error for files, folders and standard input."""
     count = 0
     for target in targets:
         if target == "-":
             data = sys.stdin.buffer.read(limit + 1)
-            yield "standard input", data[:limit], None
+            yield "standard input", (data[:limit], len(data)), None
             continue
         path = Path(target)
         if path.is_dir():
-            paths = sorted(item for item in path.rglob("*") if item.is_file() and not item.is_symlink())
+            paths = sorted((item for item in path.rglob("*") if item.is_file() and not item.is_symlink()),
+                           key=lambda item: (".git" in item.parts, item))
         else:
             paths = [path]
         for item in paths:
@@ -227,61 +235,173 @@ def _line(text: str, size: int = 300) -> str:
     return flat if len(flat) <= size else flat[:size] + " ..."
 
 
-def show(name: str, result: dict, *, many: bool) -> None:
+def _category(view: dict) -> str | None:
+    if view["category"] in (None, "misc"):
+        return None
+    text = CATEGORIES[view["category"]]
+    return text + (f", or {CATEGORIES[view['maybe_also']]}" if view.get("maybe_also") not in (None, "misc") else "")
+
+
+def _steps(steps) -> None:
+    if steps:
+        print("  Start here:")
+        for number, step in enumerate(steps, 1):
+            print(f"   {number}. {_line(step)}")
+
+
+def show(name: str, result: dict) -> None:
     strong = [row for row in result["flags"] if row["confidence"] == "strong"]
     maybe = [row for row in result["flags"] if row["confidence"] != "strong"]
-    if many and not strong:
-        return  # folders list only files with a likely flag
-    print(f"{_line(name)}  ({result['type'].replace('_candidate', '')}, {result['bytes']} bytes)")
+    view = result["recon"]
+    print(f"{_line(name)}  ({result['bytes']} bytes)")
+    print(f"  what   {_line(view['what'])}")
+    if _category(view):
+        print(f"  likely {_category(view)}")
+    for fact in view["facts"]:
+        print(f"  seen   {_line(fact)}")
+    for note in result["notes"]:
+        print(f"  note   {_line(note)}")
     for row in strong[:MAX_SHOWN]:
         print(f"  FLAG   {_line(row['text'])}\n         found by: {_line(row['method'])}")
     if len(strong) > MAX_SHOWN:
         print(f"  {len(strong) - MAX_SHOWN} more likely flags; use --json to see all")
-    if many:
+    if strong:
         return
-    for row in [] if strong else maybe[:MAX_SHOWN]:
+    for row in maybe[:MAX_SHOWN]:
         print(f"  maybe  {_line(row['text'])}\n         found by: {_line(row['method'])}")
-    for row in [] if strong else result["decoded"][:4]:
+    for row in result["decoded"][:4]:
         print(f"  text   {_line(row['text'])}\n         decoded by: {_line(row['method'])}")
-    for note in result["notes"]:
-        print(f"  note   {_line(note)}")
-    if result["next_steps"]:
-        if not strong and not maybe:
-            print("  No flag found.")
-        print("  Try next:")
-        for step in result["next_steps"]:
-            print(f"   - {_line(step.replace('FILE', name))}")
+    if not maybe:
+        print("  No flag found yet.")
+    _steps([step.replace("FILE", name) for step in result["next_steps"]])
+
+
+def _short_names(paths: list[str]) -> list[str]:
+    """Shorten paths by the folder they share."""
+    try:
+        root = os.path.commonpath([os.path.dirname(path) for path in paths])
+    except ValueError:
+        root = ""
+    return [os.path.relpath(path, root) if root else path for path in paths]
+
+
+def show_many(entries: list[dict], view: dict) -> None:
+    """Describe several files as one challenge."""
+    done = [entry for entry in entries if "recon" in entry]
+    shown = [entry for entry in done if ".git" not in Path(entry["input"]).parts]
+    names = dict(zip((entry["input"] for entry in done), _short_names([entry["input"] for entry in done])))
+
+    def short(entry):
+        return _line(names[entry["input"]], 60)
+    print("Files:")
+    width = min(40, max((len(short(entry)) for entry in shown[:MAX_LISTED]), default=0))
+    for entry in shown[:MAX_LISTED]:
+        print(f"  {short(entry):{width}}  {_line(entry['recon']['what'], 100)}")
+    if len(done) > len(shown[:MAX_LISTED]):
+        print(f"  ... and {len(done) - len(shown[:MAX_LISTED])} more")
+    print("Challenge:")
+    print(f"  likely {_category(view) or 'not clear from these files'}")
+    for fact in view["facts"]:
+        print(f"  seen   {_line(fact)}")
+    found, seen = 0, set()
+    for entry in done:
+        for row in entry["flags"]:
+            if row["confidence"] == "strong" and row["text"] not in seen:
+                seen.add(row["text"])
+                found += 1
+                if found <= 40:
+                    print(f"  FLAG   {_line(row['text'])}\n         in {short(entry)}, found by: {_line(row['method'])}")
+    if found > 40:
+        print(f"  {found - 40} more likely flags; use --json to see all")
+    stand_ins = {row["text"]: short(entry) for entry in done for row in entry["flags"] if row.get("placeholder")}
+    for text, name in list(stand_ins.items())[:3]:
+        print(f"  note   {_line(text)} in {name} looks like a placeholder")
+    if found and view["container"]:
+        print("  note   This challenge runs on a server, so a flag in its files may not be the real one.")
+    if not found or view["container"]:
+        _steps(view["directions"])
+
+
+def scan_url(url: str, extra=()) -> dict:
+    """Fetch one page, following redirects inside its scope, and describe it."""
+    target = validate_url(url)
+    with tempfile.TemporaryDirectory(prefix="flagsift-web-") as directory:
+        client = WebClient(target, Report("web", {"kind": "url"}, {}), Runner(timeout=10, max_output=1024 * 1024), Path(directory), 5)
+        page = client.get(client.target)
+    if page.http_status is None:
+        raise ValueError(f"the page could not be fetched: {page.note or page.status}")
+    facts, steps = [f"HTTP {page.http_status}"], []
+    for header in ("server", "x-powered-by"):
+        if page.header(header):
+            facts.append(f"{header}: {page.header(header)}")
+    cookies = [value.split("=")[0].strip() for name, value in page.headers if name == "set-cookie"]
+    if cookies:
+        facts.append("sets cookies: " + ", ".join(cookies[:6]))
+        steps.append("Decode the cookies: a session may be readable, or signed with a weak secret.")
+    if "html" in page.header("content-type").lower():
+        parser = HTMLSignals()
+        parser.feed(page.body.decode("utf-8", "replace"))
+        if parser.title:
+            facts.append(f"title: {parser.title}")
+        if parser.forms:
+            facts.append(f"{len(parser.forms)} forms")
+            steps.append("Send ordinary input through each form first and watch the requests, then test how odd input is handled.")
+        if parser.scripts:
+            facts.append(f"{len(parser.scripts)} scripts")
+            steps.append("Read the site's own scripts: they often name other endpoints.")
+        if parser.comment_count:
+            facts.append(f"{parser.comment_count} HTML comments")
+            steps.insert(0, "View the page source and read its comments.")
+    steps += ["Check robots.txt and exposed files: flagsift web URL --probe-paths",
+              "If the source code is supplied, run flagsift on that folder: it shows where to look first."]
+    flags = search_flags(page.body, extra)
+    for name, value in page.headers:
+        flags += [{**row, "method": f"header {name}"} for row in search_flags(value.encode(), extra)]
+    return {"type": "url", "bytes": len(page.body), "flags": _mark_placeholders(flags), "decoded": [], "notes": [page.note] if page.note else [],
+            "next_steps": steps, "recon": {"type": "url", "what": "web page", "category": "web", "facts": facts, "directions": steps}}
 
 
 def scan_command(args) -> int:
     limit, extra = args.max_file_mib * 1024 * 1024, tuple(args.flag_format)
     if not args.targets and args.text is None:
-        print("flagsift: give a file, a folder, - for standard input, or --text", file=sys.stderr)
+        print("flagsift: give a file, a folder, a URL, - for standard input, or --text", file=sys.stderr)
+        return 2
+    urls = [target for target in args.targets if target.lower().startswith(("http://", "https://"))]
+    if urls and (sys.platform != "linux" or len(args.targets) > 1):
+        print("flagsift: " + ("give one URL at a time" if len(args.targets) > 1 else "URLs need Linux"), file=sys.stderr)
         return 2
     many = len(args.targets) > 1 or any(target != "-" and Path(target).is_dir() for target in args.targets)
     entries, found, failed, scanned = [], 0, 0, 0
-    sources = [("text", args.text.encode("utf-8", "surrogateescape"), None)] if args.text is not None else _inputs(args.targets, limit)
+    sources = [("text", (args.text.encode("utf-8", "surrogateescape"), None), None)] if args.text is not None else (
+        [(urls[0], (b"", None), None)] if urls else _inputs(args.targets, limit))
     for name, data, error in sources:
         if error:
             failed += 1
             entries.append({"input": name, "error": error})
             print(f"flagsift: {_line(name)}: {error}", file=sys.stderr)
             continue
-        scanned += 1
         try:
-            result = scan_bytes(data, extra, args.key)
-        except (ValueError, zlib.error, RecursionError) as exc:
+            result = scan_url(name, extra) if urls else scan_bytes(data[0], extra, args.key, name, data[1])
+        except (OSError, ValueError, zlib.error, RecursionError) as exc:
             failed += 1
-            entries.append({"input": name, "error": f"could not be scanned: {type(exc).__name__}"})
-            print(f"flagsift: {_line(name)}: could not be scanned ({type(exc).__name__})", file=sys.stderr)
+            reason = str(exc) if urls else f"could not be scanned: {type(exc).__name__}"
+            entries.append({"input": name, "error": reason})
+            print(f"flagsift: {_line(name)}: {_line(reason)}", file=sys.stderr)
             continue
+        scanned += 1
+        if urls:
+            result["next_steps"] = [step.replace("URL", name) for step in result["next_steps"]]
         found += any(row["confidence"] == "strong" for row in result["flags"])
         entries.append({"input": name, **result})
-        if not args.json:
-            show(name, result, many=many)
+        if not args.json and not many:
+            show(name, result)
+    done = [entry for entry in entries if "recon" in entry]
+    view = overview(list(zip(_short_names([entry["input"] for entry in done]), (entry["recon"] for entry in done)))) if many else None
     if args.json:
-        print(json.dumps({"flagsift": __version__, "results": entries}, indent=2, ensure_ascii=True))
+        print(json.dumps({"flagsift": __version__, "results": entries, **({"overview": view} if view else {})}, indent=2, ensure_ascii=True))
     elif many:
+        if scanned:
+            show_many(entries, view)
         print(f"{scanned} files scanned, {found} with a likely flag.")
     if found:
         return 0

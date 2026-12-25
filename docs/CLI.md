@@ -5,7 +5,7 @@
 | Command | Meaning |
 | --- | --- |
 | `flagsift FILE...` | Short for `flagsift scan FILE...` |
-| `flagsift scan [FILE...] [--text TEXT] [--key KEY] [--flag-format NAME] [--json]` | Search files, folders, text or `-` (standard input) and print results; writes nothing. Exit 0: likely flag, 1: none, 2: error |
+| `flagsift scan [FILE...] [--text TEXT] [--key KEY] [--flag-format NAME] [--json]` | Describe files, a folder, one URL (Linux), text or `-` (standard input), search for flags and suggest a start; saves nothing. Exit 0: likely flag, 1: none, 2: error |
 | `flagsift --version` | Show the package version |
 | `flagsift validate REPORT.json [--json]` | Validate an existing supported report offline |
 | `flagsift verify REPORT.json --evidence-dir PATH [--json]` | Compare expected evidence copies with embedded records, offline |

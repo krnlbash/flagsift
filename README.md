@@ -4,39 +4,40 @@
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**Point it at a CTF challenge file. It runs the boring first checks and shows you any flag it finds.**
+**The first command to run on any CTF challenge.** Give it a file, a folder or a URL. It tells
+you what you are looking at, which category it looks like, what stands out and where to
+start. If the flag is within reach, it hands you the flag.
 
-```console
-$ flagsift onion.txt
-onion.txt  (text, 129 bytes)
-  FLAG   practiceCTF{onion}
-         found by: base64 > base32 > gzip > hex > base64
+![flagsift describing a program, a web challenge and a network capture, then solving a cipher](docs/demo.gif)
 
-$ flagsift substitution.txt
-substitution.txt  (text, 314 bytes)
-  FLAG   practiceCTF{substitution}
-         found by: substitution cipher; check rare letters
+One command, no Python dependencies, and it never runs the challenge file.
 
-$ flagsift xor-key.bin
-xor-key.bin  (unknown, 309 bytes)
-  FLAG   practiceCTF{xor_key}
-         found by: repeating xor key='tide'
-```
+## What it tells you
 
-One command, no Python dependencies, and it never runs the challenge file. If it finds
-nothing, it tells you what to try next.
-
-## What it does
-
-| Category | Checks |
+| Category | First look |
 | --- | --- |
-| **Any file** | Flags in plain, reversed, UTF-16, Caesar/ROT13, ROT47 and single-byte XOR text; stacked encodings such as base64 > base32 > gzip > hex |
+| **Pwn** | NX, PIE, RELRO and canary; risky functions such as `gets`; interesting function names; a supplied libc and its version |
+| **Reversing** | Linux, Windows, .NET, Android, Java, Python and WebAssembly files; UPX and PyInstaller; Go and Rust; which tool to open it with |
+| **Web** | Source code: the framework and the lines worth reading first (templates, SQL, commands, file paths). URL: headers, cookies, forms, scripts, comments |
+| **Crypto** | What a script uses (AES mode, random numbers, curves); RSA values, hashes, tokens; whether text looks like a simple or keyed cipher |
+| **Forensics** | Captures: protocols and unusual ports. Disk and memory images, event logs, registry hives, databases, archives, Git history |
+| **Stego** | Image and audio details, data after the end of an image, PNG text and low bits, JPEG comments |
+| **Blockchain / misc** | Solidity contracts, Python jails, container setups |
+
+The category is an estimate from structure and names. The steps point at places to check;
+they do not prove a weakness.
+
+## What it can solve
+
+| Area | Techniques |
+| --- | --- |
+| **Encodings** | Flags in plain, reversed, UTF-16, Caesar/ROT13, ROT47 and single-byte XOR text; stacked encodings such as base64 > base32 > gzip > hex |
 | **Classic ciphers** | Vigenere, substitution, affine, Atbash, rail fence and columns, **without the key**; repeating-key XOR; `--key` for keys you already know |
 | **Text codes** | Morse, A1Z26, Bacon, Brainfuck, invisible characters, trailing spaces and tabs |
 | **Crypto** | Weak RSA: small exponent, small or close primes, Wiener, Pollard p-1, then decryption; PEM, X.509 and JWK public keys |
-| **Forensics** | PNG text and low-bit data, JPEG comments, data after the image end, ZIPs hidden in other files, PCAP/PCAPNG summaries |
-| **Pwn / reversing** | ELF and PE headers, NX/PIE/RELRO/canary indicators, imports, exports, strings with offsets |
-| **Web** | Headers, redirects, forms, scripts; optional `robots.txt`, `.git` and `.env` probes that account for fake 404 pages |
+| **Hidden data** | PNG text and low bits, JPEG comments, files inside ZIPs, ZIPs hidden in other files |
+
+`flagsift triage` and `flagsift web` save a detailed report with evidence for each finding.
 
 ## Install
 
@@ -51,16 +52,17 @@ python3 -m venv .venv
 .venv/bin/flagsift doctor
 ```
 
-Needs Python 3.11+. The main `flagsift FILE` command also works on Windows and macOS;
-`triage`, `web` and the report commands need Linux. `doctor` shows which optional tools were found; a
-missing one only skips its own check. Run `source .venv/bin/activate` to use the
+Needs Python 3.11+. The main command also works on Windows for files, folders
+and text, and should work on macOS (not tested yet). URLs, `triage`, `web` and the report
+commands need Linux. `doctor` shows which optional tools were found; a missing one only skips its own check. Run `source .venv/bin/activate` to use the
 shorter `flagsift` command below.
 
 ## Usage
 
 ```bash
-flagsift challenge.bin                                # any file, ZIP members included
-flagsift ./downloads                                  # every file in a folder
+flagsift challenge.bin                                # any file
+flagsift ./challenge                                  # a folder, described as one challenge
+flagsift http://127.0.0.1:8000/                       # one page (Linux)
 flagsift --text 'cGljb0NURntoZWxsb193MHJsZH0='        # pasted text
 flagsift cipher.txt --key lemon                       # a key from the task description
 flagsift challenge.bin --flag-format DH               # another flag format: DH{...}
@@ -84,7 +86,10 @@ and [CLI reference](docs/CLI.md).
 ## Good to know
 
 - `FLAG` means well supported and `maybe` means a guess. Neither is a verified answer.
-- It is for first-pass triage. It does not crack passwords, search packet
+- Stand-ins such as `flag{fake_flag}` in a download are marked as placeholders, not reported as found.
+- By default it reads the first 32 MiB of a file. Larger files get a first look and a search
+  for plain flags in that part; `--max-file-mib` raises the limit, up to 256.
+- It gives you a direction, not a solution to every task. It does not crack passwords, search packet
   payloads or write exploits.
 - Native tools such as `readelf` do read the file. Use a VM for hostile samples.
 - Reports can contain secrets or recovered RSA factors. Review them before sharing.

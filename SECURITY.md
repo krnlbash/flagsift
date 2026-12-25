@@ -52,7 +52,8 @@ check. Use trusted parents. I/O failures can leave partial output; writes are
 not atomic or guaranteed durable. No decompression, archive-member extraction
 or execution occurs. See [CARVE.md](docs/CARVE.md).
 
-The scan command reads files in process, prints to the terminal and writes nothing. It
+The scan command reads files in process, prints to the terminal and saves nothing. Given
+a URL, it makes one GET request plus redirects within the same scope. It
 shows recovered text without redaction. Brainfuck, the only code it interprets, has fixed
 memory, step and output limits.
 

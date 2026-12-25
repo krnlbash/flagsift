@@ -37,6 +37,11 @@ python examples/make_https_demo.py --out ./https-demo
 
 Timestamps, ports and random paths change on every run.
 
+## Demo GIF
+
+`make_demo_gif.py` records real output into [demo.json](../docs/demo.json) and draws
+[demo.gif](../docs/demo.gif) from it. Drawing needs Pillow and a monospace font.
+
 ## Other outputs
 
 | File | Made with |

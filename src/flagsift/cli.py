@@ -67,17 +67,17 @@ COMMANDS = ("scan", "doctor", "validate", "verify", "carve", "brief", "triage", 
 
 
 def parser() -> argparse.ArgumentParser:
-    root = argparse.ArgumentParser(description="Find flags in CTF challenge files. Start with: flagsift FILE",
-                                   epilog="flagsift FILE is short for flagsift scan FILE.")
+    root = argparse.ArgumentParser(description="First look at any CTF challenge: what it is, where to start, and the flag if it is within reach.",
+                                   epilog="Start with: flagsift FILE, flagsift FOLDER or flagsift URL (short for flagsift scan ...).")
     root.add_argument("--version", action="version", version=f"flagsift {__version__}")
     commands = root.add_subparsers(dest="command", required=True)
-    scan = commands.add_parser("scan", help="Search files, folders or text for flags and suggest next steps (default command)")
-    scan.add_argument("targets", nargs="*", metavar="FILE", help="Files or folders; - reads standard input")
+    scan = commands.add_parser("scan", help="Identify files, a folder, a URL or text, search for flags and suggest a start (default command)")
+    scan.add_argument("targets", nargs="*", metavar="FILE", help="Files, folders or one http(s) URL; - reads standard input")
     scan.add_argument("--text", help="Scan this text instead of a file")
     scan.add_argument("--key", action="append", default=[], help="Try this key for XOR, Vigenere and Beaufort; repeatable")
     scan.add_argument("--flag-format", type=flag_format, action="append", default=[], metavar="NAME", help="Also search for NAME{...}; repeatable")
     scan.add_argument("--json", action="store_true", help="Print all results as JSON")
-    scan.add_argument("--max-file-mib", type=bounded_int(1, 256), default=32, help="Largest file to read (default: 32)")
+    scan.add_argument("--max-file-mib", type=bounded_int(1, 256), default=32, help="Read at most this much of each file (default: 32)")
     doctor = commands.add_parser("doctor", help="Show the host and optional native tools")
     doctor.add_argument("--json", action="store_true", help="Emit machine-readable diagnostics")
     validate = commands.add_parser("validate", help="Validate an existing report.json offline; no collectors run")
@@ -146,6 +146,8 @@ def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] not in COMMANDS and argv[0] not in ("-h", "--help", "--version"):
         argv.insert(0, "scan")
+    elif len(argv) == 1 and argv[0] not in ("doctor", "-h", "--help", "--version") and os.path.isdir(argv[0]):
+        argv.insert(0, "scan")  # a challenge folder that happens to be called web or scan
     args = parser().parse_args(argv)
     if args.command == "scan":
         try:

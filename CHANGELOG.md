@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.7.0a1 — 2026-12-25
+
+**flagsift is now a first look at any challenge, not only a flag search.**
+
+- Say what an input is, which category it suggests, what stands out and where to start.
+  Covers programs, source code, web pages, captures, disk and memory images, documents,
+  media, archives, smart contracts, keys, tokens and hashes.
+- Describe a folder as one challenge, with its files and the source lines to read first.
+- Accept a URL (Linux): one page is fetched, plus redirects.
+- Read ELF protections, symbols and the libc version without `readelf`, also on Windows.
+- Describe files over the 32 MiB read limit from their start instead of refusing them.
+- Add `recon` to each result in `--json`, and `overview` for folders.
+- Mark placeholders such as `flag{fake_flag}` instead of reporting them as the flag.
+- Folder output now lists files without a flag too.
+- `flagsift web` scans a folder called `web` if there is one.
+- Add a demo GIF drawn from recorded output.
+
 ## 0.6.0a1 — 2026-12-25
 
 - **`flagsift FILE` just works.** It scans files, folders, `--text` or standard input, prints
@@ -8,7 +25,7 @@
   without a key. Try your own keys with `--key`.
 - Solve repeating-key XOR from the flag format or from English text.
 - Decode Morse, A1Z26, Bacon, Brainfuck, invisible characters and trailing whitespace.
-- The scan command also runs on Windows and macOS.
+- The scan command also runs on Windows. It should run on macOS, but that is untested.
 - Extend the practice set to 23 challenges and five decoys.
 
 `triage` and its report format are unchanged; the new solvers are in the scan command only.

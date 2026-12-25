@@ -184,7 +184,7 @@ class CommandTests(unittest.TestCase):
         code, out, _ = self.run_cli("--json", "--text", FLAG)
         self.assertEqual((code, json.loads(out)["results"][0]["flags"][0]["text"]), (0, FLAG))
 
-    def test_folder_lists_only_files_with_flags(self):
+    def test_folder_is_described_as_one_challenge(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "sub").mkdir()
@@ -192,15 +192,15 @@ class CommandTests(unittest.TestCase):
             (root / "b.txt").write_text("nothing here")
             code, out, _ = self.run_cli(directory)
             self.assertEqual(code, 0)
-            self.assertIn("a.txt", out)
-            self.assertNotIn("b.txt", out)
+            self.assertIn(f"in {os.path.join('sub', 'a.txt')}, found by: plain", out)
+            self.assertIn("b.txt", out)
             self.assertIn("2 files scanned, 1 with a likely flag", out)
 
     def test_exit_codes_and_next_steps(self):
         code, out, _ = self.run_cli("--text", "just some words")
         self.assertEqual(code, 1)
-        self.assertIn("No flag found.", out)
-        self.assertIn("Try next:", out)
+        self.assertIn("No flag found yet.", out)
+        self.assertIn("Start here:", out)
         code, _, err = self.run_cli("missing-file-example")
         self.assertEqual(code, 2)
         self.assertIn("--text", err)
