@@ -4,16 +4,31 @@ These checks target common beginner and intermediate CTF tasks.
 Possible flags are printed when `triage` finishes and appear first in `context.md`.
 
 ```bash
-flagsift triage challenge.bin
-flagsift triage challenge.bin --flag-format picoCTF
-flagsift triage archive.zip --deep
+flagsift challenge.bin                 # scan: every offline search, printed
+flagsift triage challenge.bin --deep   # triage: a saved report with evidence
 ```
+
+## Ciphers and codes (scan only)
+
+| Technique | What it needs |
+| --- | --- |
+| Vigenere | A flag name in the text with a key up to its length, or about 60 letters of English for longer keys |
+| Substitution | About 90 letters of English. Rare letters can be wrong, so flags that use them are only `maybe` |
+| Affine, Atbash | A flag name of at least four letters |
+| Rail fence, columns | One line with a complete flag |
+| Repeating-key XOR | A flag format with a key up to its length, or readable English at least eight times as long as the key (48 bytes at most) |
+| Morse, A1Z26, Bacon, Brainfuck | The whole input in that code |
+| Invisible characters, trailing whitespace | Two symbols, read as 8-bit or 7-bit text |
+
+These also run on decoded layers, for example base64 around repeating-key XOR. `--key`
+tries your key as XOR, Vigenere and Beaufort. For event names that end in something other
+than `CTF`, `flag`, `HTB` or `THM`, pass `--flag-format`.
 
 A candidate is a **pattern match, not a verified answer**. Decoys and quoted
 examples match too. `strong` means the name and body fit the pattern well; `weak`
 covers placeholders such as `flag{...}` and short coincidental names.
 
-## What runs
+## What triage runs
 
 | Check | When | What it tries |
 | --- | --- | --- |
@@ -73,7 +88,7 @@ suppressed. Redaction still applies, so a flag containing text such as
 
 ## Not covered
 
-Multi-byte XOR, Vigenere, substitution ciphers, AES/DES, hash cracking, password-
+AES/DES, hash cracking, password-
 protected archives, column-order or keyed steganography, audio, PDF streams,
 packet payloads and any remote service.
 
@@ -84,8 +99,8 @@ python examples/make_practice.py --out ./practice
 python examples/make_practice.py --evaluate
 ```
 
-The generator creates 16 files with known flags and four decoys. In
-[practice-results.json](../examples/practice-results.json), 0.5.0a1 found all 16 flags
-and reported no strong candidate for a decoy. These files were built to match the
+The generator creates 23 files with known flags and five decoys. In
+[practice-results.json](../examples/practice-results.json), 0.6.0a1 found all 23 flags
+and reported no likely flag for a decoy. These files were built to match the
 implemented techniques, so this checks that features work. **It does not predict
 success on real challenges.** See [VALIDATION.md](VALIDATION.md).

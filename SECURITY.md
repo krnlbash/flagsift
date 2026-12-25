@@ -52,6 +52,10 @@ check. Use trusted parents. I/O failures can leave partial output; writes are
 not atomic or guaranteed durable. No decompression, archive-member extraction
 or execution occurs. See [CARVE.md](docs/CARVE.md).
 
+The scan command reads files in process, prints to the terminal and writes nothing. It
+shows recovered text without redaction. Brainfuck, the only code it interprets, has fixed
+memory, step and output limits.
+
 Triage decodes untrusted text and compressed streams in process with fixed size,
 depth and count limits. PNG image data is decompressed only as far as the low-bit
 search needs. ZIP members are read only with `--deep`, in memory, without writing

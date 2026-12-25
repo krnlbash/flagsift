@@ -63,6 +63,43 @@ def _rsa(n: int, e: int, name: str) -> bytes:
     return f"N = {n}\ne = {e}\nct = {pow(int.from_bytes(_flag(name), 'big'), e, n)}\n".encode()
 
 
+PROSE = ("The harbour was quiet when the first boats came back with the morning tide. Nobody on the wall spoke, "
+         "because everyone could see that one of them was missing. An old man counted the masts twice and then sat "
+         "down on a coil of rope. He had taught half of those sailors how to read the wind.\n")
+
+
+def _letters(text: bytes, change) -> bytes:
+    """Apply change(value, index) to the letters only."""
+    out, index = [], 0
+    for char in text.decode():
+        if char.isalpha():
+            base = 65 if char.isupper() else 97
+            char = chr(base + change(ord(char) - base, index) % 26)
+            index += 1
+        out.append(char)
+    return "".join(out).encode()
+
+
+def _vigenere(text: bytes, key: str) -> bytes:
+    return _letters(text, lambda value, index: value + ord(key[index % len(key)]) - 97)
+
+
+def _substitute(text: bytes) -> bytes:
+    order = "qmzfwxtdrkhavosynbpjiuclge"
+    return _letters(text, lambda value, _: ord(order[value]) - 97)
+
+
+def _rails(text: str, rails: int) -> bytes:
+    cycle, rows = 2 * rails - 2, [""] * rails
+    for index, char in enumerate(text):
+        rows[min(index % cycle, cycle - index % cycle)] += char
+    return "".join(rows).encode()
+
+
+def _bits(message: bytes, zero: str, one: str) -> str:
+    return "".join(f"{byte:08b}" for byte in message).replace("0", zero).replace("1", one)
+
+
 def challenges() -> dict[str, tuple[bytes, bool, list[str]]]:
     """Map filename to content, whether a flag is expected, and extra CLI options."""
     noise = bytes((i * 73 + 41) & 255 for i in range(400))
@@ -89,6 +126,14 @@ def challenges() -> dict[str, tuple[bytes, bool, list[str]]]:
         "zip-member.zip": (archive([("readme.txt", b"look deeper\n"), ("flag.txt", _flag("zip-member"))]), True, ["--deep"]),
         "zip-nested.zip": (nested, True, ["--deep"]),
         "png-zip.png": (png() + archive([("flag.txt", _flag("png-zip"))]), True, ["--deep"]),
+        "vigenere.txt": (_vigenere(PROSE.encode() + _flag("vigenere"), "lantern"), True, []),
+        "substitution.txt": (_substitute(PROSE.encode() + _flag("substitution")), True, []),
+        "atbash.txt": (_letters(_flag("atbash"), lambda value, _: 25 - value), True, ["--flag-format", "practiceCTF"]),
+        "rail-fence.txt": (_rails(_flag("rail-fence").decode(), 3), True, []),
+        "xor-key.bin": (bytes(byte ^ b"tide"[i % 4] for i, byte in enumerate(PROSE.encode() + _flag("xor-key"))), True, []),
+        "brainfuck.txt": ("".join("+" * byte + ".>" for byte in _flag("brainfuck")).encode(), True, []),
+        "invisible.txt": (("Nothing here" + _bits(_flag("invisible"), "\u200b", "\u200c") + ".\n").encode(), True, []),
+        "control-prose.txt": (PROSE.encode(), False, []),
         "control-code.txt": (b"for{i} h1{color:red} try{run()} if(flag[index]) config{debug:true}\nmap = {flag: 1}\n", False, []),
         "control-noise.bin": (b"".join(zlib.crc32(struct.pack(">I", i)).to_bytes(4, "big") for i in range(50000)), False, []),
         "control-image.png": (png(), False, []),
@@ -100,8 +145,8 @@ def expected_flag(filename: str) -> str:
     return _flag(filename.rsplit(".", 1)[0]).decode()
 
 
-def evaluate() -> dict:
-    """Run the actual CLI on every challenge in a temporary directory."""
+def evaluate(triage: bool = True) -> dict:
+    """Run scan, and optionally triage, on every challenge in a temporary directory."""
     import contextlib
     import tempfile
     from flagsift import __version__
@@ -113,13 +158,17 @@ def evaluate() -> dict:
         for name, (_, has_flag, options) in challenges().items():
             output = Path(directory) / ("run-" + name)
             with contextlib.redirect_stdout(io.StringIO()):
-                status = main(["triage", str(inputs / name), "--out", str(output), *options])
-            checks = json.loads((output / "report.json").read_text(encoding="utf-8"))["checks"]
-            found = [(check["id"], row) for check in checks for row in check["data"].get("flags", []) if row["confidence"] == "strong"]
-            match = next(((identifier, row["method"]) for identifier, row in found if row["text"] == expected_flag(name)), None)
+                status = main(["triage", str(inputs / name), "--out", str(output), *options]) if triage else 0
+            printed = io.StringIO()
+            with contextlib.redirect_stdout(printed):
+                main(["--json", *(option for option in options if option != "--deep"), str(inputs / name)])
+            scanned = [row for row in json.loads(printed.getvalue())["results"][0]["flags"] if row["confidence"] == "strong"]
+            checks = json.loads((output / "report.json").read_text(encoding="utf-8"))["checks"] if triage else []
+            in_report = any(row["text"] == expected_flag(name) for check in checks for row in check["data"].get("flags", []))
+            match = next((row["method"] for row in scanned if row["text"] == expected_flag(name)), None)
             rows.append({"name": name, "options": options, "flag_expected": has_flag, "exit": status,
-                         "flag_found": match is not None, "check": match and match[0], "method": match and match[1],
-                         "other_strong_candidates": sum(row["text"] != expected_flag(name) for _, row in found)})
+                         "flag_found": match is not None, "method": match, "also_found_by_triage": in_report,
+                         "other_strong_candidates": sum(row["text"] != expected_flag(name) for row in scanned)})
     return {"flagsift": __version__, "scope": "Constructed practice files; not a measure of success on real challenges.",
             "found": sum(row["flag_found"] for row in rows), "expected": sum(row["flag_expected"] for row in rows),
             "controls_with_candidates": sum(row["other_strong_candidates"] > 0 for row in rows if not row["flag_expected"]), "cases": rows}

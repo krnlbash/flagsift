@@ -1,8 +1,8 @@
 {
-  "flagsift": "0.5.0a1",
+  "flagsift": "0.6.0a1",
   "scope": "Constructed practice files; not a measure of success on real challenges.",
-  "found": 16,
-  "expected": 16,
+  "found": 23,
+  "expected": 23,
   "controls_with_candidates": 0,
   "cases": [
     {
@@ -11,8 +11,8 @@
       "flag_expected": true,
       "exit": 0,
       "flag_found": true,
-      "check": "C005",
       "method": "plain",
+      "also_found_by_triage": true,
       "other_strong_candidates": 0
     },
     {
@@ -21,8 +21,8 @@
       "flag_expected": true,
       "exit": 0,
       "flag_found": true,
-      "check": "C005",
       "method": "utf-16",
+      "also_found_by_triage": true,
       "other_strong_candidates": 0
     },
     {
@@ -31,8 +31,8 @@
       "flag_expected": true,
       "exit": 0,
       "flag_found": true,
-      "check": "C005",
       "method": "reversed",
+      "also_found_by_triage": true,
       "other_strong_candidates": 0
     },
     {
@@ -41,8 +41,8 @@
       "flag_expected": true,
       "exit": 0,
       "flag_found": true,
-      "check": "C005",
       "method": "caesar",
+      "also_found_by_triage": true,
       "other_strong_candidates": 0
     },
     {
@@ -51,8 +51,8 @@
       "flag_expected": true,
       "exit": 0,
       "flag_found": true,
-      "check": "C005",
       "method": "caesar",
+      "also_found_by_triage": true,
       "other_strong_candidates": 0
     },
     {
@@ -61,8 +61,8 @@
       "flag_expected": true,
       "exit": 0,
       "flag_found": true,
-      "check": "C005",
       "method": "xor",
+      "also_found_by_triage": true,
       "other_strong_candidates": 0
     },
     {
@@ -71,8 +71,8 @@
       "flag_expected": true,
       "exit": 0,
       "flag_found": true,
-      "check": "C005",
       "method": "base64 > base32 > gzip > hex > base64",
+      "also_found_by_triage": true,
       "other_strong_candidates": 0
     },
     {
@@ -81,8 +81,8 @@
       "flag_expected": true,
       "exit": 0,
       "flag_found": true,
-      "check": "C005",
       "method": "binary",
+      "also_found_by_triage": true,
       "other_strong_candidates": 0
     },
     {
@@ -91,8 +91,8 @@
       "flag_expected": true,
       "exit": 0,
       "flag_found": true,
-      "check": "K006",
       "method": "rsa",
+      "also_found_by_triage": true,
       "other_strong_candidates": 0
     },
     {
@@ -101,8 +101,8 @@
       "flag_expected": true,
       "exit": 0,
       "flag_found": true,
-      "check": "K006",
       "method": "rsa",
+      "also_found_by_triage": true,
       "other_strong_candidates": 0
     },
     {
@@ -111,8 +111,8 @@
       "flag_expected": true,
       "exit": 0,
       "flag_found": true,
-      "check": "F005",
       "method": "png zTXt > plain",
+      "also_found_by_triage": true,
       "other_strong_candidates": 0
     },
     {
@@ -121,8 +121,8 @@
       "flag_expected": true,
       "exit": 0,
       "flag_found": true,
-      "check": "F005",
       "method": "png low bits: rgb bit 0 msb-first",
+      "also_found_by_triage": true,
       "other_strong_candidates": 0
     },
     {
@@ -131,8 +131,8 @@
       "flag_expected": true,
       "exit": 0,
       "flag_found": true,
-      "check": "C005",
       "method": "plain",
+      "also_found_by_triage": true,
       "other_strong_candidates": 0
     },
     {
@@ -143,8 +143,8 @@
       "flag_expected": true,
       "exit": 0,
       "flag_found": true,
-      "check": "F006",
       "method": "zip member > plain",
+      "also_found_by_triage": true,
       "other_strong_candidates": 0
     },
     {
@@ -155,8 +155,8 @@
       "flag_expected": true,
       "exit": 0,
       "flag_found": true,
-      "check": "F006",
       "method": "zip member > plain",
+      "also_found_by_triage": true,
       "other_strong_candidates": 0
     },
     {
@@ -167,8 +167,91 @@
       "flag_expected": true,
       "exit": 0,
       "flag_found": true,
-      "check": "F006",
       "method": "zip member > plain",
+      "also_found_by_triage": true,
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "vigenere.txt",
+      "options": [],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "method": "vigenere key=lantern",
+      "also_found_by_triage": false,
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "substitution.txt",
+      "options": [],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "method": "substitution cipher; check rare letters",
+      "also_found_by_triage": false,
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "atbash.txt",
+      "options": [
+        "--flag-format",
+        "practiceCTF"
+      ],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "method": "atbash",
+      "also_found_by_triage": false,
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "rail-fence.txt",
+      "options": [],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "method": "rail fence rails=3",
+      "also_found_by_triage": false,
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "xor-key.bin",
+      "options": [],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "method": "repeating xor key='tide'",
+      "also_found_by_triage": false,
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "brainfuck.txt",
+      "options": [],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "method": "brainfuck output > plain",
+      "also_found_by_triage": false,
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "invisible.txt",
+      "options": [],
+      "flag_expected": true,
+      "exit": 0,
+      "flag_found": true,
+      "method": "invisible characters as 8-bit bits > plain",
+      "also_found_by_triage": false,
+      "other_strong_candidates": 0
+    },
+    {
+      "name": "control-prose.txt",
+      "options": [],
+      "flag_expected": false,
+      "exit": 0,
+      "flag_found": false,
+      "method": null,
+      "also_found_by_triage": false,
       "other_strong_candidates": 0
     },
     {
@@ -177,8 +260,8 @@
       "flag_expected": false,
       "exit": 0,
       "flag_found": false,
-      "check": null,
       "method": null,
+      "also_found_by_triage": false,
       "other_strong_candidates": 0
     },
     {
@@ -187,8 +270,8 @@
       "flag_expected": false,
       "exit": 0,
       "flag_found": false,
-      "check": null,
       "method": null,
+      "also_found_by_triage": false,
       "other_strong_candidates": 0
     },
     {
@@ -197,8 +280,8 @@
       "flag_expected": false,
       "exit": 0,
       "flag_found": false,
-      "check": null,
       "method": null,
+      "also_found_by_triage": false,
       "other_strong_candidates": 0
     },
     {
@@ -209,8 +292,8 @@
       "flag_expected": false,
       "exit": 0,
       "flag_found": false,
-      "check": null,
       "method": null,
+      "also_found_by_triage": false,
       "other_strong_candidates": 0
     }
   ]

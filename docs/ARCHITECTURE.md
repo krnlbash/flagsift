@@ -32,6 +32,9 @@ writing the JSON, evidence files and size-bounded Markdown brief.
 | `compact.py` | Optional bounded PNG/JWK scalar projections, exact source locations, sanitization markers and omission counts |
 | `report.py` | Common check/evidence contract, redaction, private files and Markdown budget |
 | `verify.py` | Bounded offline comparison of explicit evidence copies with embedded records |
+| `scan.py` | The one-step command: runs the offline searches in memory and prints results |
+| `ciphers.py` | Classical cipher, repeating-key XOR and text-code solvers |
+| `english.py` | Letter statistics used to choose between keys |
 | `flags.py` | Flag patterns, simple transforms and bounded layered decoding |
 | `rsa.py` | Bounded weak-RSA attempts and textbook decryption |
 | `images.py` | JPEG markers, PNG text chunks and low-bit streams |

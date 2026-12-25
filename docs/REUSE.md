@@ -21,7 +21,7 @@ never rewritten. Reading it can update its access time.
 
 The reader accepts envelope schema `0.1` from flagsift producer versions
 `0.1.0a1`, `0.1.0a2`, `0.2.0a1`–`0.2.0a3`, `0.3.0a1`–`0.3.0a3` `0.4.0a1`–`0.4.0a7`
-and `0.5.0a1`. Versions before 0.5.0a1 were named wired2ai; both names are accepted.
+`0.5.0a1` and `0.6.0a1`. Versions before 0.5.0a1 were named wired2ai; both names are accepted.
 Unknown schema or producer versions are refused rather than interpreted under
 an assumed future contract. This is a deliberately restricted import profile,
 not a general JSON Schema validator or a complete collector-data validator.

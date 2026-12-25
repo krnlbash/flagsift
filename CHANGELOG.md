@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0a1 — 2026-12-25
+
+- **`flagsift FILE` just works.** It scans files, folders, `--text` or standard input, prints
+  likely flags with how each was found, and suggests next steps when there is none.
+- Solve Vigenere, monoalphabetic substitution, affine, Atbash, rail fence and column ciphers
+  without a key. Try your own keys with `--key`.
+- Solve repeating-key XOR from the flag format or from English text.
+- Decode Morse, A1Z26, Bacon, Brainfuck, invisible characters and trailing whitespace.
+- The scan command also runs on Windows and macOS.
+- Extend the practice set to 23 challenges and five decoys.
+
+`triage` and its report format are unchanged; the new solvers are in the scan command only.
+
 ## 0.5.0a1 — 2026-12-25
 
 **wired2ai is now flagsift.** The command, Python package and default output folder

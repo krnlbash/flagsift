@@ -251,7 +251,7 @@ def _tokens(data: bytes):
         yield match.start(), match.group()
 
 
-def decode_layers(data: bytes, extra=()) -> dict:
+def decode_layers(data: bytes, extra=(), on_output=None) -> dict:
     """Follow decodings from the whole input and long tokens, breadth first."""
     chains, flags, seen, nodes = [], [], set(), 0
     limited = len(data) > MAX_TEXT_SAMPLE
@@ -273,6 +273,8 @@ def decode_layers(data: bytes, extra=()) -> dict:
             seen.add(digest)
             nodes += 1
             path = (*steps, method)
+            if on_output is not None:
+                on_output(path, output)
             found = search_flags(output, extra)
             strong = [row for row in found if row["confidence"] == "strong"]
             container = _known_container(output)

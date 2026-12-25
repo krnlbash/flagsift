@@ -1,17 +1,18 @@
 # Examples
 
-Harmless synthetic inputs and the reports flagsift 0.5.0a1 produced for them on Kali.
+Harmless synthetic inputs and the reports flagsift produced for them on Kali.
 None contains a real secret, private key or captured traffic. The `file` program was
 not installed on that machine, so C002 is `unavailable` in some reports.
 
 ## Practice challenges
 
 ```bash
-python examples/make_practice.py --out ./practice     # 16 challenges and 4 decoys
+python examples/make_practice.py --out ./practice     # 23 challenges and 5 decoys
 python examples/make_practice.py --evaluate           # run flagsift on all of them
 ```
 
-Flags look like `practiceCTF{name_of_file}`. `practice-results.json` holds the results.
+Flags look like `practiceCTF{name_of_file}`. `practice-results.json` holds the results of
+`flagsift FILE`, and shows which flags `triage` finds too.
 The files were built to match what flagsift tries, so they do not measure success on
 real challenges. See [flag search](../docs/FLAGS.md).
 
