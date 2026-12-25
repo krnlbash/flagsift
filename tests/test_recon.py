@@ -62,9 +62,9 @@ class LookTests(unittest.TestCase):
             self.assertTrue(result["directions"], name)
 
     def test_function_names_are_matched_by_word(self):
-        names = ["win", "ret2win", "print_flag", "getFlag", "give_shell", "check_key", "validatePin",
+        names = ["win", "ret2win", "print_flag", "getFlag", "give_shell", "check_key", "validatePin", "check_flag",
                  "draw_window", "parse_flags", "rewind_tape", "feof_unlocked", "_win", "std::flag"]
-        self.assertEqual(_leads(names), (["win", "ret2win", "print_flag", "getFlag", "give_shell"], ["check_key", "validatePin"]))
+        self.assertEqual(_leads(names), (["win", "ret2win", "print_flag", "getFlag", "give_shell"], ["check_key", "validatePin", "check_flag"]))
 
     def test_common_formats(self):
         for data, kind, category in ((b"RIFF\x24\0\0\0WAVEfmt \x10\0\0\0\1\0\1\0\x44\xac\0\0\x88\x58\1\0\2\0\x10\0", "wav", "stego"),

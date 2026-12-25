@@ -11,7 +11,7 @@ ExifTool were not installed there.
 | Check | Result |
 | --- | --- |
 | Full test suite | 471 tests passed |
-| 55 typical challenge folders built for this check, ten with compiled programs | Right category and starting file for all; no placeholder reported as a flag |
+| 57 typical challenge folders built for this check, twelve with programs compiled both with and without protections | Right category and starting file for all; no placeholder reported as a flag |
 | Protections, symbols and libraries of 742 installed ELF files, compared with `readelf` | No differences |
 | 23 constructed practice challenges | All flags found |
 | Five decoys | No likely flag |
@@ -23,9 +23,10 @@ ExifTool were not installed there.
 An earlier build reported false flags in some of those Kali files. The causes were fixed
 before this result, so treat it as tuned on that system, not as an independent measurement.
 
-The same goes for the 55 folders. On their first run, the category was wrong for 25 and five
-placeholder flags were reported as real. The rules were then fixed until all passed, so they
-guard against regressions but do not predict results on real challenges.
+The same goes for the challenge folders. On the first run with 55 of them, the category was
+wrong for 25 and placeholder flags were reported as real in five. The rules were then fixed
+until all passed, so they guard against regressions but do not predict results on real
+challenges.
 
 ## Run it yourself
 

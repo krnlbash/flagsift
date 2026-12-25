@@ -33,6 +33,9 @@ CHECK = ('#include <stdio.h>\n#include <string.h>\nint check_flag(char*s){return
          'int main(void){char b[40];scanf("%39s",b);puts(check_flag(b)?"Nice":"Nope");return 0;}\n')
 WINDOW = ('#include <stdio.h>\nint draw_window(int a){return a+1;}int parse_flags(int a){return a*2;}'
           'int main(int c,char**v){printf("%d\\n",draw_window(parse_flags(c)));return 0;}\n')
+CUSTOM = ('#include <stdio.h>\nstatic const unsigned char want[]={3,9,27,81};\nint main(void){char b[40];int i,bad=0;fgets(b,40,stdin);'
+          'for(i=0;i<4;i++)bad|=(b[i]*3+i)^want[i];puts(bad?"Try again":"Congratulations!");return 0;}\n')
+SERVICE = '#include <stdio.h>\nint main(void){char b[64];setvbuf(stdout,0,2,0);for(;;){if(!fgets(b,64,stdin))return 0;printf(b);}}\n'
 GETS = '#include <stdio.h>\nchar*gets(char*);int main(void){char b[64];puts("go");gets(b);return 0;}\n'
 MODULE = ('__attribute__((section(".modinfo"),used)) static const char info[]="vermagic=6.1.0 SMP";\n'
           'long device_ioctl(void*f,unsigned c,unsigned long a){return c+a;}\n')
@@ -130,17 +133,22 @@ SECOND = {
     "chain2": ("blockchain", "Challenge.sol", {"contracts/Challenge.sol": "pragma solidity 0.8.20;\ncontract Challenge { address public owner; function solve() external { require(tx.origin != msg.sender); owner = msg.sender; } }\n",
                                                "README.md": "Become the owner of the contract to solve this challenge and get the flag.\n"}),
 }
+# Distributions differ in their compiler defaults, so every program is built both ways.
+BUILDS = {"unprotected": ("-fno-stack-protector", "-no-pie", "-Wl,-z,lazy"),
+          "hardened": ("-O2", "-D_FORTIFY_SOURCE=2", "-fstack-protector-strong", "-fPIE", "-pie", "-Wl,-z,relro,-z,now")}
 # name: (expected category, file to start with, (program name, source, compiler options), extra files)
 PROGRAMS = {
     "pwn_libc": ("pwn", "chall", ("chall", READ, ()), {"libc.so.6": "libc", "ld-linux-x86-64.so.2": "loader", "Dockerfile": DOCKER, "flag.txt": "flag{fake_flag_for_testing}\n"}),
     "pwn_heap": ("pwn", "menu", ("menu", HEAP, ("-s", "-fstack-protector-all", "-pie", "-fPIE", "-Wl,-z,relro,-z,now")), {}),
     "pwn_format": ("pwn", "echo", ("echo", ECHO, ()), {}),
-    "pwn_static": ("pwn", "srv", ("srv", READ, ("-static", "-s")), {}),
+    "pwn_static": ("pwn", "srv", ("srv", READ, ("-static", "-no-pie", "-s")), {}),
     "pwn_source": ("pwn", None, ("chall", READ, ()), {"chall.c": READ, "Makefile": "all:\n\tgcc chall.c -o chall\n"}),
     "rev_crackme": ("re", "crackme", ("crackme", CRACK, ("-s",)), {}),
-    "rev_tool": ("re", "tool", ("tool", WINDOW, ()), {}),
+    "rev_tool": ("re", "tool", ("tool", WINDOW, ("-fstack-protector-strong", "-fPIE", "-pie")), {}),
     "pwn2_rop": ("pwn", "rop", ("rop", GETS, ("-no-pie", "-fno-stack-protector")), {"libc.so.6": "libc", "README.md": "Connect with nc 127.0.0.1 1337 and read the flag.\n"}),
     "rev2_check": ("re", "checker", ("checker", CHECK, ()), {}),
+    "rev2_custom": ("re", "guess", ("guess", CUSTOM, ("-s",)), {}),
+    "pwn2_service": ("pwn", "service", ("service", SERVICE, ("-s",)), {"Dockerfile": DOCKER}),
     "pwn2_module": ("pwn", None, ("vuln.ko", MODULE, ("-c",)), {"bzImage": kernel_image(), "start.sh": "#!/bin/sh\nqemu-system-x86_64 -kernel bzImage -append 'nokaslr'\n"}),
 }
 
@@ -185,9 +193,10 @@ class LayoutTests(unittest.TestCase):
 
     @unittest.skipUnless(sys.platform == "linux" and shutil.which("gcc") and os.path.exists("/lib64/ld-linux-x86-64.so.2"), "needs x86-64 Linux and gcc")
     def test_compiled_programs(self):
-        for name, (category, start, program, files) in PROGRAMS.items():
-            with self.subTest(name):
-                self.expect(category, start, *self.describe(files, program))
+        for name, (category, start, (program, source, options), files) in PROGRAMS.items():
+            for build, defaults in BUILDS.items():
+                with self.subTest(name, build=build):
+                    self.expect(category, start, *self.describe(files, (program, source, (*defaults, *options))))
 
 
 LIBC = next((path for path in ("/lib/x86_64-linux-gnu/libc.so.6", "/usr/lib/libc.so.6", "/lib64/libc.so.6") if os.path.exists(path)), "")

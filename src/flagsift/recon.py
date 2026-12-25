@@ -142,7 +142,8 @@ SOURCE_RULES = (
 )
 GOAL_WORDS = re.compile(r"win|winner|\w*shell|backdoor|secret|hidden|flag(?!s$)\w*|\w*flag")
 LEAD_WORDS = re.compile(r"vuln\w*|admin|check\w*|verif\w*|valid\w*|(?:de|en)(?:crypt|code)\w*|passw\w*|licen[cs]e|unlock|serial")
-READS = {"read", "fgets", "gets", "getline", "getchar", "getc", "fgetc", "fread", "recv", "scanf", "__isoc99_scanf", "__isoc23_scanf"}
+READS = {"read", "fgets", "gets", "getline", "getchar", "getc", "fgetc", "fread", "recv", "scanf", "__isoc99_scanf", "__isoc23_scanf",
+         "__read_chk", "__fgets_chk", "__fread_chk", "__recv_chk"}
 PWN_START = ["Run it in a VM and send long and odd input to see how it fails.", "Decompile it in Ghidra and list every place it reads input."]
 # Used only when the content has no known signature.
 NAMED = (((".mem", ".vmem", ".lime"), "memory", "memory dump", "forensics"), ((".raw", ".dmp"), "raw", "memory dump or raw image", "forensics"),
@@ -199,10 +200,10 @@ def _leads(names) -> tuple[list[str], list[str]]:
         if name.startswith("_") or "::" in name or len(name) >= 40:
             continue
         words = re.findall(r"[a-z]+", re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", name).lower())
-        if any(GOAL_WORDS.fullmatch(word) for word in words):
+        if any(LEAD_WORDS.fullmatch(word) for word in words):
+            others.append(name)  # check_flag is a check, not the goal
+        elif any(GOAL_WORDS.fullmatch(word) for word in words):
             goals.append(name)
-        elif any(LEAD_WORDS.fullmatch(word) for word in words):
-            others.append(name)
     return goals, others
 
 
@@ -277,7 +278,9 @@ def program(data: bytes) -> dict:
     if "ptrace" in names:
         facts.append("uses ptrace, a common debugger check")
     # Texts from the C library, such as "Permission denied", are not a verdict on your input.
-    if re.search(rb"(?i)\b(?:wrong(?! medium| type for| elf class)|correct|incorrect|(?<!permission )denied|nope|invalid (?:key|password|flag|license))\b", data):
+    verdict = re.search(rb"(?i)\b(?:wrong(?! medium| type for| elf class)|correct|incorrect|(?<!permission )denied|nope|congrat\w*|try again|well done|good job"
+                        rb"|access granted|invalid (?:key|password|flag|license))\b", data)
+    if verdict:
         facts.append("prints a right/wrong style message")
         rev += 3
     if names & {"setvbuf", "setbuf", "alarm"}:
@@ -287,7 +290,8 @@ def program(data: bytes) -> dict:
         facts.append("can start other programs (system or execve)")
     if {"malloc", "free"} <= names:
         facts.append("uses the heap (malloc and free)")
-    pwn += rev == 0 and bool(names & READS)
+    # Input without any sign of an answer check: the input handling itself is the likely target.
+    pwn += 2 * bool(names & READS and not (compares or verdict or others or "ptrace" in names))
     category = "pwn" if pwn > rev + 1 else "re"
     if category == "pwn":
         if risky:
