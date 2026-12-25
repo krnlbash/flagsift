@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.9.0a2 (2026-12-25)
+
+**Fixes for `flagsift why`: same answer in any order, and it tells you what it didn't check.**
+
+- A file from a big ZIP was only recognised if it came early enough in the archive. Now anything left
+  out at first is compared when you ask about a file.
+- "Not in there" is only said after everything was really compared. Locked, damaged or too large
+  members give inconclusive.
+- If the same bytes are in the archive more than once, it says so and doesn't pick one.
+- Rules: lines that could not be checked are counted and named. They were silently skipped before.
+- `--json` always prints one JSON document now, also for errors and known texts. Errors look like
+  `{"status": "error", "error": {"code", "message"}}` and exit with 2.
+- New `coverage` field in the JSON of `why` and `scan`: what was read, skipped and why.
+- One unreadable file in a folder no longer stops the others from being explained.
+- `scan` names the limits it ran into, such as text too long for the cipher solvers.
+
 ## 0.9.0a1 (2026-12-25)
 
 **`flagsift why` now finds mistakes in your reasoning too, not only odd findings.**

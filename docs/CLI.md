@@ -11,6 +11,7 @@
 | `flagsift why LISTING --path OFFSETS [--set REG=VALUE]` | Find the first wrong step through an x86 listing |
 | `flagsift why --answer MINE --expected RIGHT` | Recognise why two results differ |
 | `flagsift why FOLDER` | Show versions in a Git repository that are not checked out |
+| `--json` for `scan` and `why` | Always one JSON document on standard output. Errors have `status` set to `error` and exit with 2 |
 | `flagsift --version` | Show the package version |
 | `flagsift validate REPORT.json [--json]` | Validate an existing supported report offline |
 | `flagsift verify REPORT.json --evidence-dir PATH [--json]` | Compare expected evidence copies with embedded records, offline |

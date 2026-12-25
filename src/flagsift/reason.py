@@ -28,6 +28,8 @@ class Hint:
     nudge: str
     explain: list = field(default_factory=list)
     prove: list = field(default_factory=list)
+    coverage: dict = field(default_factory=dict)
+    notes: list = field(default_factory=list)   # what was not checked; shown at every level
 
 
 # --- rules -----------------------------------------------------------------------------------
@@ -124,7 +126,8 @@ def _candidates(rules: list[ast.expr], lines: list[str]):
 
 def check_rule(rule: str, mine: str, data: str | None) -> Hint:
     trees = [parse_rule(rule), parse_rule(mine)]
-    lines = data.splitlines()[:MAX_LINES] if data is not None else []
+    everything = data.splitlines() if data is not None else []
+    lines = everything[:MAX_LINES]
 
     def verdicts(line):
         try:
@@ -139,7 +142,20 @@ def check_rule(rule: str, mine: str, data: str | None) -> Hint:
     if lines and not usable:
         raise ValueError("the rules do not fit any line of this data")
     different = [row for row in usable if row[2][0] != row[2][1]]
-    tried = 0
+    tried, skipped, over = 0, [row[0] for row in results if not row[2]], len(everything) - len(lines)
+    notes = []
+    if skipped:
+        listed = ", ".join(map(str, skipped[:10])) + (" and more" if len(skipped) > 10 else "")
+        notes.append(f"{len(skipped)} of {len(everything)} lines could not be checked, because the rules do not work on them: line {listed}. "
+                     "If the challenge counts such lines, that alone could explain your result.")
+    if over:
+        notes.append(f"{over} more lines are over the limit of {MAX_LINES} and were not checked.")
+
+    def result(hint: Hint) -> Hint:
+        hint.notes = notes
+        hint.coverage = {"lines_total": len(everything), "lines_checked": len(usable), "lines_not_checkable": len(skipped), "first_not_checkable": skipped[:10],
+                         "lines_over_limit": over, "generated_examples": tried}
+        return hint
     if different:
         number, example, (theirs, _) = min(different, key=lambda row: (len(row[1]), row[0]))
         missed, extra = sum(row[2][0] for row in different), sum(row[2][1] for row in different)
@@ -158,17 +174,18 @@ def check_rule(rule: str, mine: str, data: str | None) -> Hint:
         if not found:
             if not tried:
                 raise ValueError("the rules do not fit any input flagsift tried")
-            scope = f"all {len(usable)} lines and " if lines else ""
-            return Hint("inconclusive", f"Both rules agree on {scope}{tried} small inputs. That is not a proof, but the mistake is probably somewhere else: check how you read the file or count.")
+            scope = f"on {'all' if len(usable) == len(everything) else 'the'} {len(usable)} lines that could be checked, and " if lines else ""
+            advice = "Look at the lines that could not be checked first." if notes else "The mistake is probably somewhere else: check how you read the file or count."
+            return result(Hint("inconclusive", f"Both rules agree {scope}on {tried} small inputs that flagsift made up. That is not a proof. {advice}"))
         example, theirs = found
-        counts = [f"Both rules agree on all {len(usable)} lines of this data, so this is not why your count is off."] if lines else []
+        counts = [f"Both rules agree on the {len(usable)} lines that could be checked, so this difference is not why your count is off."] if lines else []
         where = ("Your rule is not the same as the challenge's rule, although this data does not show it. " if lines else "Your rule is not the same as the challenge's rule. ") + (
             "It leaves out something that counts." if theirs else "It counts something that should not.")
-        place = f"Smallest example found: {example!r}"
-    return Hint("contradicted" if different or not lines else "consistent", where,
+        place = f"Smallest example flagsift made up: {example!r}"
+    return result(Hint("contradicted" if different or not lines else "consistent", where,
                 [place, f"The challenge's rule says {'yes' if theirs else 'no'}, yours says {'no' if theirs else 'yes'}.", *counts],
                 ["The challenge's rule:", *("  " + text for text in _parts(trees[0], example)), "Your rule:", *("  " + text for text in _parts(trees[1], example)),
-                 "This only holds if you wrote down the challenge's rule correctly."])
+                 "This only holds if you wrote down the challenge's rule correctly."]))
 
 
 # --- answers ---------------------------------------------------------------------------------

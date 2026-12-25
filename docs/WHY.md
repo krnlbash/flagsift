@@ -32,6 +32,18 @@ Compressed data is close to random, and random data is full of short readable ru
 out how many to expect and shows it next to how many there are. Text that is too long to be luck is
 reported as unexplained.
 
+## What was not checked
+
+A finding that isn't checked is not a finding that's wrong, so `why` tells you what it left out: archive
+members it couldn't unpack, lines your rules don't work on, files over the limit. With `--json` it's all
+in `coverage`:
+
+- `contents`: how many archive members or PDF streams there are, how many were read at first, how many
+  were skipped and why, and how many were read later to compare them with your files.
+- `all_contents_compared`: only when this is true does "no match" mean it's really not in there.
+- For rules: `lines_total`, `lines_checked`, `lines_not_checkable` and `generated_examples`. Examples that
+  flagsift made up never count as lines of your data.
+
 ## Limits
 
 - It covers PNG, JPEG, GIF, WebP, BMP, WAV, ZIP, Office, APK, JAR, gzip, PDF, ELF, PE, PCAP and

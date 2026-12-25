@@ -76,18 +76,21 @@ def scan_bytes(data: bytes, extra=(), keys=(), name="", size=None) -> dict:
     kind, partial = identify(data), size is not None and size > len(data)
     result = {"type": kind, "bytes": size if partial else len(data), "flags": [], "decoded": [], "notes": [], "next_steps": [],
               "recon": look(name, data, _text(data), partial=partial)}
+    result["coverage"] = {"bytes_read": len(data), "bytes_total": size if size is not None else len(data), "complete": True, "limits": []}
     if partial:
+        result["coverage"].update(complete=False, limits=["only the beginning was read, and only plain flags were searched"])
         result["notes"].append(f"Large input: only the first {len(data) // 1048576} MiB were read, and only plain flags were searched.")
         result["flags"] = _mark_placeholders([row for row in search_flags(data, extra) if row["method"] == "plain"][:50])
         strong = any(row["confidence"] == "strong" for row in result["flags"])
         result["next_steps"] = [] if strong else result["recon"]["directions"]
         return result
-    flags, decoded = [], []
+    flags, decoded, limits = [], [], []
     if kind == "empty":
         result["notes"].append("The input is empty.")
         return result
     if kind in CAPTURES:
         result["notes"].append("Packet contents are not searched by this version.")
+        result["coverage"].update(complete=False, limits=["packet contents are not searched"])
         result["next_steps"] = result["recon"]["directions"]
         return result
 
@@ -110,7 +113,11 @@ def scan_bytes(data: bytes, extra=(), keys=(), name="", size=None) -> dict:
             opaque.append((path, output))
 
     take(search_flags(data, extra))
-    take(decode_layers(data, extra, on_output=collect)["flags"])
+    layers = decode_layers(data, extra, on_output=collect)
+    take(layers["flags"])
+    limits += layers["limits_reached"]
+    if kind in ("text", "json") and len(data) > ciphers.MAX_TEXT:
+        limits.append(f"Ciphers were not tried: the text is longer than {ciphers.MAX_TEXT} bytes.")
     position = 0
     while position < len(texts):
         path, text = texts[position]
@@ -156,6 +163,7 @@ def scan_bytes(data: bytes, extra=(), keys=(), name="", size=None) -> dict:
     if b"PK\x05\x06" in data:
         _, members, notes = search_members(data, extra)
         take(members["flags"])
+        limits += [note for note in notes if "encrypted" not in note and "No supported" not in note]
         names = [row["member"] for row in members["members"]]
         if names:
             result["notes"].append(f"ZIP contents: {', '.join(names[:8])}{' ...' if len(names) > 8 else ''}")
@@ -185,7 +193,11 @@ def scan_bytes(data: bytes, extra=(), keys=(), name="", size=None) -> dict:
         if row["text"].strip() and row["text"] not in shown:
             shown.add(row["text"])
             result["decoded"].append({"text": row["text"], "method": row["method"]})
+    if len(best) > 50 or len(result["decoded"]) > 20:
+        limits.append(f"Listed 50 of {len(best)} flag candidates and 20 of {len(result['decoded'])} decoded texts at most.")
     result["decoded"] = result["decoded"][:20]
+    result["coverage"].update(complete=not limits, limits=limits)
+    result["notes"] += [f"Not fully checked: {text}" for text in limits]
     if not any(row["confidence"] == "strong" for row in result["flags"]):
         result["next_steps"] += result["recon"]["directions"]
     else:
@@ -357,19 +369,25 @@ def scan_url(url: str, extra=()) -> dict:
     flags = search_flags(page.body, extra)
     for name, value in page.headers:
         flags += [{**row, "method": f"header {name}"} for row in search_flags(value.encode(), extra)]
-    return {"type": "url", "bytes": len(page.body), "flags": _mark_placeholders(flags), "decoded": [], "notes": [page.note] if page.note else [],
+    return {"type": "url", "bytes": len(page.body), "coverage": {"bytes_read": len(page.body), "bytes_total": len(page.body), "complete": page.status == "complete", "limits": ["one page only"]}, "flags": _mark_placeholders(flags), "decoded": [], "notes": [page.note] if page.note else [],
             "next_steps": steps, "recon": {"type": "url", "what": "web page", "category": "web", "facts": facts, "directions": steps}}
+
+
+def _fail(message: str, as_json: bool) -> int:
+    if as_json:
+        print(json.dumps({"flagsift": __version__, "status": "error", "error": {"code": "usage", "message": message}}, indent=2))
+    else:
+        print("flagsift: " + message, file=sys.stderr)
+    return 2
 
 
 def scan_command(args) -> int:
     limit, extra = args.max_file_mib * 1024 * 1024, tuple(args.flag_format)
     if not args.targets and args.text is None:
-        print("flagsift: give a file, a folder, a URL, - for standard input, or --text", file=sys.stderr)
-        return 2
+        return _fail("give a file, a folder, a URL, - for standard input, or --text", args.json)
     urls = [target for target in args.targets if target.lower().startswith(("http://", "https://"))]
     if urls and (sys.platform != "linux" or len(args.targets) > 1):
-        print("flagsift: " + ("give one URL at a time" if len(args.targets) > 1 else "URLs need Linux"), file=sys.stderr)
-        return 2
+        return _fail("give one URL at a time" if len(args.targets) > 1 else "URLs need Linux", args.json)
     many = len(args.targets) > 1 or any(target != "-" and Path(target).is_dir() for target in args.targets)
     entries, found, failed, scanned = [], 0, 0, 0
     sources = [("text", (args.text.encode("utf-8", "surrogateescape"), None), None)] if args.text is not None else (
@@ -392,6 +410,8 @@ def scan_command(args) -> int:
         if urls:
             result["next_steps"] = [step.replace("URL", name) for step in result["next_steps"]]
         found += any(row["confidence"] == "strong" for row in result["flags"])
+        if name == "standard input" and not result["coverage"]["complete"] and data[1] is not None and data[1] > len(data[0]):
+            result["coverage"]["bytes_total"] = None  # the input went on, nobody knows for how long
         entries.append({"input": name, **result})
         if not args.json and not many:
             show(name, result)
@@ -402,7 +422,8 @@ def scan_command(args) -> int:
     elif many:
         if scanned:
             show_many(entries, view)
-        print(f"{scanned} files scanned, {found} with a likely flag.")
+        partly = sum(not entry.get("coverage", {"complete": True})["complete"] for entry in entries)
+        print(f"{scanned} files scanned, {found} with a likely flag." + (f" {failed} could not be read." if failed else "") + (f" {partly} only checked in part." if partly else ""))
     if found:
         return 0
     return 2 if failed and not scanned else 1

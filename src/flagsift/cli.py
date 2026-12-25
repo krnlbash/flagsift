@@ -26,7 +26,7 @@ from .reuse import ReuseError, load_report, validation_summary, write_brief
 from .runner import Runner, TOOLS
 from .scan import scan_command
 from .verify import verify_evidence
-from .why import menu, why_command
+from .why import MENU, fail, menu, why_command
 from .web import collect_web, display_url, validate_url
 
 
@@ -67,8 +67,22 @@ def byte_count(low: int, high: int):
 COMMANDS = ("scan", "why", "doctor", "validate", "verify", "carve", "brief", "triage", "web")
 
 
+class UsageError(Exception):
+    pass
+
+
+class Parser(argparse.ArgumentParser):
+    """Raises usage errors in JSON mode, so that they can be reported as JSON."""
+    json_errors = False
+
+    def error(self, message):
+        if Parser.json_errors:
+            raise UsageError(message)
+        super().error(message)
+
+
 def parser() -> argparse.ArgumentParser:
-    root = argparse.ArgumentParser(description="First look at any CTF challenge: what it is, where to start, and the flag if it is within reach.",
+    root = Parser(description="First look at any CTF challenge: what it is, where to start, and the flag if it is within reach.",
                                    epilog="Start with: flagsift FILE, flagsift FOLDER or flagsift URL (short for flagsift scan ...).")
     root.add_argument("--version", action="version", version=f"flagsift {__version__}")
     commands = root.add_subparsers(dest="command", required=True)
@@ -163,8 +177,16 @@ def main(argv: list[str] | None = None) -> int:
         argv.insert(0, "scan")
     elif len(argv) == 1 and argv[0] not in ("doctor", "-h", "--help", "--version") and os.path.isdir(argv[0]):
         argv.insert(0, "scan")  # a challenge folder that happens to be called web or scan
-    args = parser().parse_args(argv)
+    Parser.json_errors = argv[:1] in (["scan"], ["why"]) and "--json" in argv
+    try:
+        args = parser().parse_args(argv)
+    except UsageError as exc:
+        return fail(str(exc), True, "usage")
+    finally:
+        Parser.json_errors = False
     if args.command == "why" and not (args.file or args.rule or args.mine or args.answer or args.expected or args.path):
+        if args.json:
+            return fail("nothing to check. Use one of: " + "; ".join(usage for _, usage, _ in MENU), True, "usage")
         try:
             chosen = menu()
         except KeyboardInterrupt:

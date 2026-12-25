@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 import struct
 import zlib
+from collections import Counter
 from dataclasses import dataclass, field
 
 from .images import _unfilter
@@ -21,7 +22,8 @@ from .ziplayout import locate_archives
 MAX_VIEW_BYTES = 64 * 1024 * 1024
 MAX_PIXEL_BYTES = 4 * 1024 * 1024
 MAX_REGIONS = 200_000
-MAX_VIEWS = 400
+MAX_VIEWS = 5000
+MAX_EXTRA_BYTES = 256 * 1024 * 1024   # read on demand for one command
 
 
 @dataclass
@@ -49,6 +51,36 @@ class Layout:
     views: list = field(default_factory=list)
     problems: list = field(default_factory=list)   # findings that are not a byte range
     complete: bool = True                          # False when the map or the views stopped at a limit
+    contents: dict = field(default_factory=dict)   # how much packed content is available to compare
+    unread: list = field(default_factory=list)     # readers for content that was left out only because of a limit
+    extra: int = 0                                 # contents read on demand
+    budget: int = MAX_EXTRA_BYTES
+    unchecked: int = 0                             # still not read after the last comparison
+
+    def skip(self, reason: str) -> None:
+        self.contents["skipped"][reason] = self.contents["skipped"].get(reason, 0) + 1
+        self.complete = False
+
+    def more_views(self, size: int):
+        """Read what was left out, likely matches first. Declared sizes only decide the order.
+
+        Nothing is kept, so memory stays bounded. unchecked says how much could not be read.
+        """
+        self.unchecked = len(self.unread)
+        for _, read in sorted(self.unread, key=lambda item: size not in item[0]):
+            if self.budget <= 0:
+                return
+            views, used = read(self.budget)
+            self.budget -= max(used, 1)
+            if views is not None:
+                self.unchecked -= 1
+                self.extra += 1
+                yield from views
+
+    @property
+    def all_compared(self) -> bool:
+        """True when nothing that the format can unpack was left out of the last comparison."""
+        return self.complete or self.extra > 0 and not self.unchecked and set(self.contents.get("skipped", ())) == {"size limit"}
 
     def at(self, offset: int) -> Region | None:
         low, high = 0, len(self.regions)
@@ -312,13 +344,36 @@ def _riff(data: bytes) -> Layout:
     return layout
 
 
+def _on_demand(reader, limit: int):
+    views, size = reader(limit)
+    return (None if isinstance(views, str) else views), size
+
+
+def _member_reader(data: bytes, archive, info, body: int, label: str, group: str):
+    """Return a function that unpacks one archive member completely, or not at all."""
+    def read(limit: int):
+        try:
+            content, cut = read_member(data, archive, info, limit)
+        except (ValueError, struct.error, zlib.error):
+            return "damaged or packed in an unsupported way", 0
+        if cut:
+            return ("size limit" if len(content) >= limit else "damaged or packed in an unsupported way"), len(content)
+        views = [View(f"the file {label}, unpacked", content, group)]
+        if info.compress_type and info.compress_size:
+            views.append(View(f"the file {label}, still compressed", data[body:body + info.compress_size], group))
+        return views, len(content)
+    return read
+
+
 def _zip(data: bytes) -> Layout:
     layout, located = Layout("ZIP archive"), locate_archives(data)
     if not located["archives"] or located["scan_limited"]:
         return _unmapped(data, "ZIP archive")
+    layout.contents = {"kind": "archive members", "total": 0, "read": 0, "skipped": {}}
+    counted = Counter(info.filename for archive in located["archives"] for info in archive.infos)
+    used = 0
     for archive in located["archives"]:
-        used = 0
-        for info in sorted(archive.infos, key=lambda item: item.header_offset):
+        for number, info in sorted(enumerate(archive.infos, 1), key=lambda item: item[1].header_offset):
             start = archive.offset_base + info.header_offset
             name_bytes, extra_bytes = struct.unpack_from("<HH", data, start + 26)
             body = start + 30 + name_bytes + extra_bytes
@@ -329,20 +384,24 @@ def _zip(data: bytes) -> Layout:
                     if len(record) == size and struct.pack("<I", info.CRC) in (record[:4], record[4:8]) and (size in (16, 24)) == (record[:4] == b"PK\x07\x08"):
                         end += size
                         break
-            label = info.filename[:80]
+            label = info.filename[:80] + (f" (entry {number})" if counted[info.filename] > 1 else "")
             layout.regions.append(Region(start, end, "member", f"the file {label}", "a packed file and its header. Extra fields hold times and owners"))
-            if not info.flag_bits & 1 and len(layout.views) < MAX_VIEWS and used < MAX_VIEW_BYTES and not info.is_dir():
-                try:
-                    content, cut = read_member(data, archive, info, MAX_VIEW_BYTES - used)
-                    used += len(content)
-                    layout.views.append(View(f"the file {label}, unpacked", content, f"member@{start}"))
-                    if info.compress_type and info.compress_size:
-                        layout.views.append(View(f"the file {label}, still compressed", data[body:body + info.compress_size], f"member@{start}"))
-                    layout.complete &= not cut
-                except (ValueError, struct.error, zlib.error):
-                    layout.complete = False
-            else:
-                layout.complete &= info.is_dir()
+            if info.is_dir():
+                continue
+            layout.contents["total"] += 1
+            if info.flag_bits & 1:
+                layout.skip("password")
+                continue
+            reader = _member_reader(data, archive, info, body, label, f"member@{start}")
+            views, size = ("size limit", 0) if used >= MAX_VIEW_BYTES or len(layout.views) >= MAX_VIEWS else reader(MAX_VIEW_BYTES - used)
+            if isinstance(views, str):
+                layout.skip(views)
+                if views == "size limit":
+                    layout.unread.append(((info.file_size, info.compress_size), lambda limit, reader=reader: _on_demand(reader, limit)))
+                continue
+            used += size
+            layout.contents["read"] += 1
+            layout.views += views
         end = archive.eocd_offset + 22
         layout.regions += [Region(archive.directory_offset, archive.eocd_offset, "directory", "list of files", "every ZIP repeats its file names at the end"),
                            Region(archive.eocd_offset, end, "end record", "end record", "tools report it as the end of a ZIP archive")]
@@ -379,15 +438,18 @@ def _gzip(data: bytes) -> Layout:
 
 def _pdf(data: bytes) -> Layout:
     layout, at, total = Layout("PDF document"), 0, 0
+    layout.contents = {"kind": "PDF streams", "total": 0, "read": 0, "skipped": {}}
     for match in re.finditer(rb"stream\r?\n(.*?)\r?\n?endstream", data, re.S):
         if match.start() > at:
             layout.regions.append(Region(at, match.start(), "objects", "PDF objects", "the document's structure as text"))
         layout.regions.append(Region(match.start(), match.end(), "stream", "PDF stream", "text, fonts and pictures are stored compressed, so tools report zlib or JPEG here"))
         at = match.end()
         body = match.group(1)
+        layout.contents["total"] += 1
         if len(layout.views) < MAX_VIEWS and total < MAX_VIEW_BYTES:
             group = f"stream@{match.start()}"
             layout.views.append(View("a PDF stream, still compressed", body, group))
+            layout.contents["read"] += 1
             try:
                 output = _unpack(body)[0]
                 total += len(output)
@@ -395,7 +457,7 @@ def _pdf(data: bytes) -> Layout:
             except zlib.error:
                 pass
         else:
-            layout.complete = False
+            layout.skip("size limit")
     final = data.rfind(b"%%EOF")
     end = final + 5 if final >= at else len(data)
     if final < 0:

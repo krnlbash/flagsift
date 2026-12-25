@@ -10,6 +10,7 @@ from __future__ import annotations
 import bz2
 import gzip
 import io
+import itertools
 import json
 import lzma
 import re
@@ -31,6 +32,8 @@ EXPLAINED, DUPLICATE, CONTRADICTED, UNEXPLAINED, INCONCLUSIVE = "explained", "du
 ORDER = (UNEXPLAINED, INCONCLUSIVE, CONTRADICTED, EXPLAINED, DUPLICATE)
 MAX_FILES = 300
 MAX_LINES = 50_000
+MAX_OUTPUT = 8 * 1024 * 1024
+MAX_JSON_REGIONS = 2000
 MAX_CARVE = 16 * 1024 * 1024
 # Compressed or executable bytes, where short text and weak signatures turn up by chance.
 NOISY = {"picture", "scan", "data", "member", "stream", "content", "code", "fdAT", "VP8", "VP8L", "ALPH", "ANMF", "packet", "signature data"}
@@ -176,14 +179,16 @@ def explain_file(data: bytes, layout: Layout, name: str, label: str, finding: by
         return Verdict(label, EXPLAINED, f"It is a complete copy of {name}.", "whole")
     if len(finding) < 8:
         return Verdict(label, INCONCLUSIVE, f"Only {_bytes(len(finding))}: too short to tell a match from chance.")
-    for view in layout.views:
-        if finding == view.data:
-            return Verdict(label, EXPLAINED, f"It is exactly {view.name}: normal content of {name}, not a second file.", view.group)
+    same = [view for view in layout.views if finding == view.data]
+    if same:
+        return _exact(label, name, same)
     start = data.find(finding)
     if start >= 0:
         return _copy_verdict(label, data, layout, start, start + len(finding), name)
     best, shared = None, 0
-    for view in layout.views:
+    for view in itertools.chain(layout.views, layout.more_views(len(finding))):
+        if finding == view.data:  # content that was read only now
+            return _exact(label, name, [view], layout.unchecked > 0)
         if len(view.data) >= 16:
             position = view.data.find(finding) if len(finding) >= 16 else -1
             if position >= 0:
@@ -196,10 +201,20 @@ def explain_file(data: bytes, layout: Layout, name: str, label: str, finding: by
         return Verdict(label, INCONCLUSIVE, f"Its first {_bytes(shared)} are {best.name}, but the other {len(finding) - shared} differ. "
                                              "The tool may have run past the end of the data, or the file was changed.", best.group)
     what = look(label, finding, None)
-    if not layout.complete or any(region.key == "unmapped" for region in layout.regions):
-        return Verdict(label, INCONCLUSIVE, f"It does not appear in {name}, but flagsift could not unpack everything in there. It is: {what['what']}.")
+    if not layout.all_compared or any(region.key == "unmapped" for region in layout.regions):
+        return Verdict(label, INCONCLUSIVE, f"No match in what flagsift could compare, but it could not unpack everything in {name}. It is: {what['what']}.")
     return Verdict(label, UNEXPLAINED, f"It appears neither in {name} nor in anything its format unpacks to. It is: {what['what']}. "
                                        "Check which file and which tool option produced it.")
+
+
+def _exact(label: str, name: str, views: list, partial: bool = False) -> Verdict:
+    others = list(dict.fromkeys(view.name for view in views[1:]))
+    text = f"It is exactly {views[0].name}: normal content of {name}, not a second file."
+    if others:
+        text += f" The same bytes are also {', '.join(others[:3])}{' and more' if len(others) > 3 else ''}, so it could come from any of them."
+    elif partial:
+        text += " Other parts were not compared, so there may be more copies."
+    return Verdict(label, EXPLAINED, text, views[0].group)
 
 
 def _known_text(text: str) -> str | None:
@@ -236,7 +251,8 @@ def explain_text(data: bytes, layout: Layout, text: str, at: int | None = None) 
             return Verdict(label, EXPLAINED if known else UNEXPLAINED, f"It is {known}." if known else f"It is inside {view.name}. That is content, not structure: read what is around it.", view.group)
         if known:
             return Verdict(label, EXPLAINED, f"It is {known}.", known)
-        return Verdict(label, INCONCLUSIVE, "It does not appear in the file as plain text. Another tool may have decoded or changed it.")
+        rest = "" if layout.complete else " flagsift also could not unpack everything in this file."
+        return Verdict(label, INCONCLUSIVE, "It does not appear in the file as plain text. Another tool may have decoded or changed it." + rest)
     region = layout.at(at)
     if region is None:
         return Verdict(label, INCONCLUSIVE, "This offset is outside the file.")
@@ -250,10 +266,11 @@ def explain_text(data: bytes, layout: Layout, text: str, at: int | None = None) 
     return verdict
 
 
-def _parse_output(text: str, data: bytes) -> tuple[list[tuple], int]:
+def _parse_output(text: str, data: bytes) -> tuple[list[tuple], int, int]:
     """Read findings from tool output; return (kind, offset, text) rows and lines that say nothing."""
     rows, ignored, base = [], 0, None
-    lines = text.splitlines()[:MAX_LINES]
+    lines = text.splitlines()
+    cut, lines = max(0, len(lines) - MAX_LINES), lines[:MAX_LINES]
     numbered = [match for match in (re.match(r"\s*([0-9a-f]+) (.{4,})$", line) for line in lines[:400]) if match]
     if numbered:  # strings -t x or -t d: find the base whose offsets really hold the text
         def hits(radix):
@@ -285,7 +302,7 @@ def _parse_output(text: str, data: bytes) -> tuple[list[tuple], int]:
             rows.append(("text", None, line))
         else:
             ignored += bool(line.strip()) and not re.match(r"\s*(?:DECIMAL|-{5,}|Analyzed|/|\[)", line)
-    return rows, ignored
+    return rows, ignored, cut
 
 
 def _explain_zsteg(place: str, found: str, layout: Layout) -> Verdict:
@@ -335,7 +352,8 @@ def _ordinary(what: str, key: str) -> str | None:
     if region is None:
         return None
     holds = " and it unpacks as zlib data" if key == "picture" and _claim_holds("zlib", sample, region.start + 8) else ""
-    return f"A {name} that flagsift made just now has its {region.name} at {_hex(region.start)}{holds}."
+    part = region.name if region.name.startswith("the ") else "its " + region.name
+    return f"A {name} that flagsift made just now has {part} at {_hex(region.start)}{holds}."
 
 
 def _open_regions(data: bytes, layout: Layout) -> list[Verdict]:
@@ -352,7 +370,7 @@ def _open_regions(data: bytes, layout: Layout) -> list[Verdict]:
 
 def explain(data: bytes, name: str, findings: list[tuple]) -> dict:
     """findings holds (kind, label or offset, content) rows; see why_command."""
-    layout, rows, ignored = map_file(data, look(name, data, None)["what"]), [], 0
+    layout, rows, ignored, cut, unread = map_file(data, look(name, data, None)["what"]), [], 0, 0, 0
     for kind, label, content in findings:
         if kind == "file":
             rows.append(explain_file(data, layout, name, label, content))
@@ -360,9 +378,13 @@ def explain(data: bytes, name: str, findings: list[tuple]) -> dict:
             rows.append(explain_offset(data, layout, label))
         elif kind == "text":
             rows.append(explain_text(data, layout, content))
+        elif kind == "unread":
+            unread += 1
+            rows.append(Verdict(label, INCONCLUSIVE, f"It was not checked: {content}."))
         else:
-            parsed, skipped = _parse_output(content, data)
+            parsed, skipped, over = _parse_output(content, data)
             ignored += skipped
+            cut += over
             for sort, place, text in parsed:
                 rows.append(explain_offset(data, layout, place, text) if sort == "offset" else
                             _explain_zsteg(place, text, layout) if sort == "zsteg" else explain_text(data, layout, text, place))
@@ -380,7 +402,10 @@ def explain(data: bytes, name: str, findings: list[tuple]) -> dict:
     normal = next((text for key in ("picture", "directory", "end record", "member", "content", "stream", "data") if key in groups and (text := _ordinary(layout.what, key))), None)
     return {"file": name, "what": layout.what, "bytes": len(data), "mapped": all(region.key != "unmapped" for region in layout.regions),
             "accounted": sum(region.end - region.start for region in layout.regions if region.normal), "layout": layout,
-            "findings": rows, "open": still, "ordinary": normal, "lines_ignored": ignored}
+            "findings": rows, "open": still, "ordinary": normal, "lines_ignored": ignored,
+            "coverage": {"structure": "complete" if all(region.key != "unmapped" for region in layout.regions) else "none",
+                         "contents": {**layout.contents, "read_on_demand": layout.extra} if layout.contents else None, "all_contents_compared": layout.all_compared,
+                         "findings_not_read": unread, "tool_lines_ignored": ignored, "tool_lines_over_limit": cut, "tool_output_cut": False, "files_over_limit": 0}}
 
 
 def _line(text: str, size: int = 400) -> str:
@@ -397,6 +422,34 @@ def _wrap(text: str, indent: int, width: int = 88) -> str:
         else:
             current = f"{current} {word}".strip()
     return ("\n" + " " * indent).join([*lines, current])
+
+
+def _coverage_notes(coverage: dict) -> list[str]:
+    """Say in plain words what was not looked at."""
+    notes, contents = [], coverage["contents"]
+    if contents and contents["skipped"]:
+        reasons = ", ".join(f"{count} because of {'a ' if reason == 'password' else 'the ' if reason == 'size limit' else ''}{reason}" if reason in ("password", "size limit") else f"{count} {reason}"
+                            for reason, count in contents["skipped"].items())
+        text = f"Not everything was unpacked: {contents['read']} of {contents['total']} {contents['kind']} were read at first ({reasons})."
+        if contents["read_on_demand"]:
+            text += " The ones left out by the limit were compared with your files afterwards." if coverage["all_contents_compared"] else " Some of the rest were compared with your files afterwards."
+        notes.append(text)
+    if coverage["tool_lines_over_limit"]:
+        notes.append(f"{coverage['tool_lines_over_limit']} more lines of tool output were over the limit and not read.")
+    if coverage["tool_output_cut"]:
+        notes.append("The tool output was longer than 8 MiB. The rest was not read.")
+    if coverage["files_over_limit"]:
+        notes.append(f"{coverage['files_over_limit']} more files in the folder were over the limit and not read.")
+    return notes
+
+
+def fail(message: str, as_json: bool, code: str = "input") -> int:
+    """Report an error once: as JSON on standard output when asked for, else on standard error."""
+    if as_json:
+        print(json.dumps({"flagsift": __version__, "status": "error", "error": {"code": code, "message": _line(message)}}, indent=2, ensure_ascii=True))
+    else:
+        print(f"flagsift: {_line(message)}", file=sys.stderr)
+    return 2
 
 
 def show(result: dict) -> None:
@@ -425,6 +478,8 @@ def show(result: dict) -> None:
             print(f"  {'UNEXPLAINED':13} {_line(row.label)}\n{' ' * 16}{_wrap(_line(row.why), 16)}")
             if row.end and row.end - row.start <= MAX_CARVE and row.group.startswith("open"):
                 print(f"{' ' * 16}Look at it: flagsift carve {_line(result['file'])} --offset {row.start} --length {row.end - row.start} --out extra")
+        if len(result["open"]) > 8:
+            print(f"  ... and {len(result['open']) - 8} more. Use --json to see all.")
     if result["ordinary"]:
         print(f"  Compare: {_wrap(result['ordinary'], 11)}")
     counts = {status: sum(row.status == status for row in result["findings"]) for status in ORDER}
@@ -436,6 +491,8 @@ def show(result: dict) -> None:
     print("  " + (", ".join(f"{count} {status}" for status, count in counts.items() if count) or "Nothing unusual in the structure") + ".")
     if result["mapped"] and not counts[UNEXPLAINED]:
         print("  Normal structure can still carry a hidden message in its content, such as pixels or text.")
+    for text in _coverage_notes(result["coverage"]):
+        print(f"  {_wrap(text, 2)}")
     if result["lines_ignored"]:
         print(f"  {result['lines_ignored']} lines of the tool output were not understood.")
 
@@ -444,7 +501,7 @@ def show_hint(hint: Hint, level: int, as_json: bool) -> int:
     """Print the smallest useful hint; more only when asked for."""
     explain, prove = hint.explain if level > 0 else [], hint.prove if level > 1 else []
     if as_json:
-        print(json.dumps({"flagsift": __version__, "status": hint.status, "nudge": hint.nudge, "explain": explain, "prove": prove}, indent=2, ensure_ascii=True))
+        print(json.dumps({"flagsift": __version__, "status": hint.status, "nudge": hint.nudge, "explain": explain, "prove": prove, "coverage": hint.coverage}, indent=2, ensure_ascii=True))
         return int(hint.status in ("contradicted", "incomplete"))
     print(f"  {hint.status.upper():13} {_wrap(_line(hint.nudge), 16)}")
     for title, rows in (("Why:", explain), ("Proof:", prove)):
@@ -452,6 +509,8 @@ def show_hint(hint: Hint, level: int, as_json: bool) -> int:
             print(f"  {title}")
             for row in rows:  # keep the columns of listings and calculations
                 print(f"    {_wrap(clean_text(row)[:300], 6)}")
+    for note in hint.notes:
+        print(f"  {_wrap(_line(note), 2)}")
     more = [name for name, rows, shown in (("--explain", hint.explain, explain), ("--prove", hint.prove, prove)) if rows and not shown]
     if more:
         print(f"  Want more? Add {' or '.join(more)}.")
@@ -538,20 +597,31 @@ def why_command(args) -> int:
             known, start = _known_text(args.file), next((what for prefix, what in PREFIXES if args.file.startswith(prefix)), None)
             if args.findings or args.text or not (known or start):
                 raise ValueError(f"no such file: {args.file}. Usage: flagsift why FILE [FINDING ...]")
+            if args.json:
+                row = Verdict(args.file[:500], EXPLAINED, f"It is {known}." if known else f"Base64 that starts like this is {start}. Decode it first.")
+                print(json.dumps({"flagsift": __version__, "file": None, "findings": [vars(row)], "open": []}, indent=2, ensure_ascii=True))
+                return 0
             print(f'  EXPLAINED     "{_line(args.file, 80)}"\n{" " * 16}' + _wrap(f"It is {known}." if known else f"Base64 that starts like this is {start}. Decode it first.", 16))
             return 0
-        data, findings = read(source), []
+        data, findings, piped, over = read(source), [], False, 0
+
+        def read_finding(path: Path, label: str) -> tuple:
+            try:
+                return "file", label, read(path)
+            except (OSError, ValueError) as exc:  # one bad file must not hide the others
+                return "unread", label, getattr(exc, "strerror", None) or str(exc)
         for item in args.findings:
             path = Path(item)
             if item == "-":
-                findings.append(("output", "", sys.stdin.buffer.read(8 * 1024 * 1024).decode("utf-8", "replace")))
+                output = sys.stdin.buffer.read(MAX_OUTPUT + 1)
+                piped |= len(output) > MAX_OUTPUT
+                findings.append(("output", "", output[:MAX_OUTPUT].decode("utf-8", "replace")))
             elif path.is_dir():
                 files = sorted(entry for entry in path.rglob("*") if entry.is_file() and not entry.is_symlink())
-                findings += [("file", entry.relative_to(path).as_posix(), read(entry)) for entry in files[:MAX_FILES]]
-                if len(files) > MAX_FILES:
-                    print(f"flagsift: only the first {MAX_FILES} of {len(files)} files in {_line(item)} were read", file=sys.stderr)
+                findings += [read_finding(entry, entry.relative_to(path).as_posix()) for entry in files[:MAX_FILES]]
+                over += max(0, len(files) - MAX_FILES)
             elif path.is_file():
-                findings.append(("file", item, read(path)))
+                findings.append(read_finding(path, item))
             elif re.fullmatch(r"0[xX][0-9a-fA-F]{1,12}|[0-9]{1,14}", item):
                 findings.append(("offset", int(item, 0) if item.lower().startswith("0x") else int(item), ""))
             elif re.fullmatch(r"\S+[\\/]\S+|\S+\.(?:bin|zlib|png|jpg|zip|dat|raw|txt|out)", item):
@@ -560,12 +630,13 @@ def why_command(args) -> int:
                 findings.append(("text", item, item))
         findings += [("text", text, text) for text in args.text]
     except (OSError, ValueError) as exc:
-        print(f"flagsift: {_line(getattr(exc, 'strerror', None) or str(exc))}", file=sys.stderr)
-        return 2
+        return fail(getattr(exc, "strerror", None) or str(exc), args.json)
     result = explain(data, source.name, findings)
+    result["coverage"].update(tool_output_cut=piped, files_over_limit=over)
     if args.json:
         layout = result.pop("layout")
-        result["regions"] = [vars(region) for region in layout.regions[:2000]]
+        result["regions"] = [vars(region) for region in layout.regions[:MAX_JSON_REGIONS]]
+        result["coverage"].update(regions_total=len(layout.regions), regions_listed=len(result["regions"]))
         result["findings"], result["open"] = [vars(row) for row in result["findings"]], [vars(row) for row in result["open"]]
         print(json.dumps({"flagsift": __version__, **result}, indent=2, ensure_ascii=True))
         return int(any(row["status"] == UNEXPLAINED for row in result["findings"] + result["open"]))
