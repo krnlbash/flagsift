@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.0a1 (2026-12-25)
+
+**`flagsift why` now finds mistakes in your reasoning too, not only odd findings.**
+
+- `--rule` and `--mine` find an input where your rule and the challenge's rule disagree, in your data
+  or the smallest one it can build.
+- `--path` finds the first wrong step in the order you followed through x86 assembly.
+- `--answer` and `--expected` recognise common causes: off by one, number type, byte order, one
+  encoding step too many or too few, line order, a constant XOR or shift.
+- `flagsift why FOLDER` shows Git branches, tags and stashes you may have missed. It never runs Git.
+- Hints come in three levels: a nudge, `--explain` and `--prove`.
+- `flagsift why` without anything asks what you are stuck on.
+
 ## 0.8.0a1 (2026-12-25)
 
 **New: `flagsift why`. Ask if a weird finding is normal before you waste an hour on it.**

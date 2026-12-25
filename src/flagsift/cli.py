@@ -26,7 +26,7 @@ from .reuse import ReuseError, load_report, validation_summary, write_brief
 from .runner import Runner, TOOLS
 from .scan import scan_command
 from .verify import verify_evidence
-from .why import why_command
+from .why import menu, why_command
 from .web import collect_web, display_url, validate_url
 
 
@@ -79,10 +79,18 @@ def parser() -> argparse.ArgumentParser:
     scan.add_argument("--flag-format", type=flag_format, action="append", default=[], metavar="NAME", help="Also search for NAME{...}; repeatable")
     scan.add_argument("--json", action="store_true", help="Print all results as JSON")
     scan.add_argument("--max-file-mib", type=bounded_int(1, 256), default=32, help="Read at most this much of each file (default: 32)")
-    why = commands.add_parser("why", help="Ask whether a confusing finding is normal for the file it came from")
-    why.add_argument("file", metavar="FILE", help="The original file")
+    why = commands.add_parser("why", help="Stuck? Ask if a finding is normal, or where your reasoning goes wrong")
+    why.add_argument("file", nargs="?", metavar="FILE", help="The original file, a listing, a data file or a folder with a Git repository")
     why.add_argument("findings", nargs="*", metavar="FINDING", help="A file or folder a tool made, an offset, a piece of text, or - for tool output on standard input")
     why.add_argument("--text", action="append", default=[], help="Ask about this text, even if it looks like a file name or number; repeatable")
+    why.add_argument("--rule", help="The challenge's rule for a line, such as 'zeros %% 3 == 0 or ones %% 2 == 0'")
+    why.add_argument("--mine", help="Your version of that rule")
+    why.add_argument("--answer", help="Your result, or a file with it")
+    why.add_argument("--expected", help="The right result for the same input, or a file with it")
+    why.add_argument("--path", help="Offsets of a listing in the order you followed them, such as 15,22,29")
+    why.add_argument("--set", action="append", default=[], metavar="REG=VALUE", help="A register value at the start of the listing; repeatable")
+    why.add_argument("--explain", action="store_true", help="Show why, not only a nudge")
+    why.add_argument("--prove", action="store_true", help="Also show the calculation behind it")
     why.add_argument("--json", action="store_true", help="Print the findings and the byte map as JSON")
     why.add_argument("--max-file-mib", type=bounded_int(1, 256), default=32, help="Largest file to read (default: 32)")
     doctor = commands.add_parser("doctor", help="Show the host and optional native tools")
@@ -156,6 +164,12 @@ def main(argv: list[str] | None = None) -> int:
     elif len(argv) == 1 and argv[0] not in ("doctor", "-h", "--help", "--version") and os.path.isdir(argv[0]):
         argv.insert(0, "scan")  # a challenge folder that happens to be called web or scan
     args = parser().parse_args(argv)
+    if args.command == "why" and not (args.file or args.rule or args.mine or args.answer or args.expected or args.path):
+        try:
+            chosen = menu()
+        except KeyboardInterrupt:
+            return 130
+        return main(chosen) if chosen else 0
     if args.command in ("scan", "why"):
         try:
             return scan_command(args) if args.command == "scan" else why_command(args)

@@ -53,6 +53,32 @@ flagsift why cat.png "W5M0MpCehiHzreSzNTczkc9d"       # some text you found
 Explained only covers the structure. A message can still sit in the pixels or the text itself.
 More in [docs/WHY.md](docs/WHY.md).
 
+## Where did I go wrong?
+
+Sometimes the tools are fine and your idea is off. Run `flagsift why` on its own and it asks what
+you're stuck on. Or go straight to it:
+
+```bash
+# my count is off: compare the challenge's rule with mine
+flagsift why data.txt --rule "zeros % 3 == 0 or ones % 2 == 0" --mine "zeros % 3 == 0 or (ones % 2 == 0 and ones > 0)"
+# my assembly result is wrong: check the order I followed
+flagsift why listing.txt --path 15,22,29,31,35,37,41
+# my output doesn't match the sample
+flagsift why --answer mine.txt --expected sample.txt
+# this challenge looks broken: did I miss a Git branch?
+flagsift why ./challenge
+```
+
+```console
+$ flagsift why listing.txt --path 15,22,29,31,35,37,41
+  CONTRADICTED  Your path is right up to +35. Look again at what happens after that
+                instruction.
+  Want more? Add --explain or --prove.
+```
+
+You get a nudge first, so it doesn't spoil the fun. `--explain` shows why and `--prove` shows the
+calculation. Every hint is calculated, there's no guessing. If it can't tell, it says so.
+
 ## What it can solve
 
 | Area | Techniques |

@@ -1,5 +1,7 @@
 # flagsift why
 
+Two kinds of help: is this finding normal, and [where did my reasoning go wrong](#where-did-i-go-wrong).
+
 You found something odd. Before you chase it, check if the file format puts it there anyway.
 
 ## How it decides
@@ -38,3 +40,40 @@ reported as unexplained.
 - zsteg lines are judged by their description. flagsift does not extract that channel again.
 - The binwalk and zsteg formats are tested with sample lines, not with those programs installed.
 - Files must fit in the limit: 32 MiB by default, up to 256 with `--max-file-mib`.
+
+## Where did I go wrong?
+
+Hints come in three levels. The default is a nudge, `--explain` adds the reason and `--prove` adds the
+calculation. It never prints the final answer on purpose, but `--explain` and `--prove` can get close.
+
+### Rules
+
+Write the challenge's rule and yours as an expression about one line of the data.
+
+- Values: `line`, `zeros`, `ones`, `length`, and `n` for the line as a whole number.
+- Functions: `count('x')`, `startswith('x')`, `endswith('x')`, `len()`, `abs()`, `int()`, `digitsum()`.
+- Operators: `and or not`, `== != < <= > >= in`, `+ - * // % & | ^`.
+
+If the rules agree on everything it tried, that's not a proof, and it says so. It also trusts that you
+wrote down the challenge's rule correctly.
+
+### Assembly paths
+
+Give it gdb or objdump output in Intel syntax and the offsets in the order you followed them. It uses
+only values the listing shows. If a jump depends on something else, add it with `--set edi=5`, or it
+tells you it can't decide. It knows common integer instructions, and stops at ones it doesn't.
+
+### Answers
+
+Use a sample where you know the right result, not the flag. It tests common causes and only names one
+that fits exactly. If nothing fits, you get no made-up reason.
+
+### Repositories
+
+It lists branches, tags and stashes with other content than what's checked out. It can't know which ones
+you already looked at.
+
+### What it can't do
+
+It can't read a challenge text or your thoughts, so it won't notice that you misread the question. That
+takes language understanding, and a confident wrong hint costs more time than no hint.

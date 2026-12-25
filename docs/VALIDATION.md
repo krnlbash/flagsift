@@ -3,18 +3,20 @@
 What was actually run for the current version, and what was not. Results for older
 versions are in this file at [earlier tags](https://github.com/krnlbash/flagsift/tags).
 
-## 0.8.0a1
+## 0.9.0a1
 
 Run on 2026-12-25 on Kali rolling 2026.3 under WSL 2, with Python 3.14.11. `file` and
 ExifTool were not installed there.
 
 | Check | Result |
 | --- | --- |
-| Full test suite | 488 tests passed |
+| Full test suite | 504 tests passed |
 | 57 typical challenge folders built for this check, twelve with programs compiled both with and without protections | Right category and starting file for all; no placeholder reported as a flag |
 | Protections, symbols and libraries of 742 installed ELF files, compared with `readelf` | No differences |
 | `why` on 3,232 ordinary Kali and Windows files | Nothing left open in 3,225. The other seven are four Windows programs with extra data and three sounds with rare chunks |
 | Planted data added to the end of each of those files | Reported in all 3,232 |
+| Following 300 randomly generated C functions, compiled and really run | 188 followed to the end, all with the right result. 112 refused, all of them optimised code |
+| 4,000 pairs of unrelated results | At most two got a cause that was not there |
 | 23 constructed practice challenges | All flags found |
 | Five decoys | No likely flag |
 | 1,823 ordinary Kali files (programs, documents, configuration, images) | No likely flag; four files with a `maybe` |

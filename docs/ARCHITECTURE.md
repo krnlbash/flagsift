@@ -36,6 +36,8 @@ writing the JSON, evidence files and size-bounded Markdown brief.
 | `recon.py` | Identifies an input, estimates its category and suggests where to start |
 | `layout.py` | Accounts for every byte of a file: which structure owns it, and what tools can unpack from it |
 | `why.py` | Explains findings by tracing them back to that byte map |
+| `reason.py` | Checks a player's rule, answer, path or view of a repository against the evidence |
+| `trace.py` | Follows x86 listings with known values only; never runs them |
 | `elf.py` | Reads ELF protections and symbol names |
 | `ciphers.py` | Classical cipher, repeating-key XOR and text-code solvers |
 | `english.py` | Letter statistics used to choose between keys |

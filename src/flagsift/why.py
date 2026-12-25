@@ -23,6 +23,7 @@ from pathlib import Path
 
 from . import __version__
 from .layout import Layout, map_file
+from .reason import Hint, check_answer, check_repository, check_rule, check_trace, find_repository
 from .recon import look
 from .report import clean_text
 
@@ -439,6 +440,85 @@ def show(result: dict) -> None:
         print(f"  {result['lines_ignored']} lines of the tool output were not understood.")
 
 
+def show_hint(hint: Hint, level: int, as_json: bool) -> int:
+    """Print the smallest useful hint; more only when asked for."""
+    explain, prove = hint.explain if level > 0 else [], hint.prove if level > 1 else []
+    if as_json:
+        print(json.dumps({"flagsift": __version__, "status": hint.status, "nudge": hint.nudge, "explain": explain, "prove": prove}, indent=2, ensure_ascii=True))
+        return int(hint.status in ("contradicted", "incomplete"))
+    print(f"  {hint.status.upper():13} {_wrap(_line(hint.nudge), 16)}")
+    for title, rows in (("Why:", explain), ("Proof:", prove)):
+        if rows:
+            print(f"  {title}")
+            for row in rows:  # keep the columns of listings and calculations
+                print(f"    {_wrap(clean_text(row)[:300], 6)}")
+    more = [name for name, rows, shown in (("--explain", hint.explain, explain), ("--prove", hint.prove, prove)) if rows and not shown]
+    if more:
+        print(f"  Want more? Add {' or '.join(more)}.")
+    return int(hint.status in ("contradicted", "incomplete"))
+
+
+MENU = (("A tool shows something I don't understand", "flagsift why FILE FINDING", (("The original file", ""), ("What you found: a file, folder, offset or text", ""))),
+        ("My answer is wrong, and I have a correct sample", "flagsift why --answer MINE --expected RIGHT", (("Your result, or a file with it", "--answer"), ("The expected result, or a file with it", "--expected"))),
+        ("My count or filter is off", "flagsift why --rule THEIRS --mine YOURS DATA", (("The challenge's rule, such as: zeros % 3 == 0 or ones % 2 == 0", "--rule"), ("Your rule", "--mine"), ("The data file (Enter to skip)", ""))),
+        ("My assembly result is wrong", "flagsift why LISTING --path 15,22,29", (("The file with the listing", ""), ("The offsets in the order you followed them", "--path"))),
+        ("I think the challenge is broken or incomplete", "flagsift why FOLDER", (("The challenge folder", ""),)))
+
+
+def menu(ask=input) -> list[str] | None:
+    """Ask what the player is stuck on and return the matching arguments."""
+    print("What are you stuck on?\n")
+    for number, (text, usage, _) in enumerate(MENU, 1):
+        print(f"  {number}. {text}\n     {usage}")
+    if not sys.stdin.isatty():
+        return None
+    try:
+        choice = ask("\nNumber: ").strip()
+        if not choice.isdigit() or not 1 <= int(choice) <= len(MENU):
+            return None
+        arguments = ["why"]
+        for question, option in MENU[int(choice) - 1][2]:
+            answer = ask(f"{question}: ").strip()
+            if answer:
+                arguments += [f"{option}={answer}"] if option else [answer]
+    except EOFError:
+        return None
+    print()
+    return arguments
+
+
+def _reasoning(args, read) -> Hint | None:
+    """Run the reasoning check that the arguments ask for, if any."""
+    source = Path(args.file) if args.file else None
+    if args.rule is not None or args.mine is not None:
+        if args.rule is None or args.mine is None:
+            raise ValueError("give both rules: --rule for the challenge's rule and --mine for yours")
+        return check_rule(args.rule, args.mine, read(source).decode("utf-8", "replace") if source else None)
+    if args.answer is not None or args.expected is not None:
+        if args.answer is None or args.expected is None:
+            raise ValueError("give both results: --answer for yours and --expected for the right one")
+        return check_answer(*(read(Path(value)) if len(value) < 500 and Path(value).is_file() else value.encode("utf-8", "surrogateescape") for value in (args.answer, args.expected)))
+    if args.path is not None:
+        if not source:
+            raise ValueError("give the file with the listing")
+        text = read(source).decode("utf-8", "replace")
+        relative = bool(re.search(r"\+\d+>:", text))
+        offsets = [int(item.lstrip("+"), 10 if relative else 16) for item in re.split(r"[\s,>-]+", args.path.strip()) if item]
+        values = {}
+        for item in args.set:
+            name, _, value = item.partition("=")
+            values[name.strip()] = int(value, 0)
+        if len(offsets) < 2:
+            raise ValueError("a path needs at least two offsets")
+        return check_trace(text, offsets, values)
+    if source and source.is_dir():
+        git = find_repository(source)
+        if git is None:
+            raise ValueError("no Git repository in this folder. For a first look at it, run flagsift FOLDER")
+        return check_repository(git)
+    return None
+
+
 def why_command(args) -> int:
     limit = args.max_file_mib * 1024 * 1024
 
@@ -449,8 +529,11 @@ def why_command(args) -> int:
             raise ValueError(f"{path.name} is larger than {args.max_file_mib} MiB; raise --max-file-mib")
         return data
 
-    source = Path(args.file)
     try:
+        hint = _reasoning(args, read)
+        if hint:
+            return show_hint(hint, 2 if args.prove else int(args.explain), args.json)
+        source = Path(args.file)
         if not source.is_file():
             known, start = _known_text(args.file), next((what for prefix, what in PREFIXES if args.file.startswith(prefix)), None)
             if args.findings or args.text or not (known or start):
