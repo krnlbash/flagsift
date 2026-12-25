@@ -34,6 +34,8 @@ writing the JSON, evidence files and size-bounded Markdown brief.
 | `verify.py` | Bounded offline comparison of explicit evidence copies with embedded records |
 | `scan.py` | The one-step command: first look plus the offline searches, in memory |
 | `recon.py` | Identifies an input, estimates its category and suggests where to start |
+| `layout.py` | Accounts for every byte of a file: which structure owns it, and what tools can unpack from it |
+| `why.py` | Explains findings by tracing them back to that byte map |
 | `elf.py` | Reads ELF protections and symbol names |
 | `ciphers.py` | Classical cipher, repeating-key XOR and text-code solvers |
 | `english.py` | Letter statistics used to choose between keys |

@@ -1,0 +1,40 @@
+# flagsift why
+
+You found something odd. Before you chase it, check if the file format puts it there anyway.
+
+## How it decides
+
+1. It maps the original file, so every byte belongs to a structure or is left open.
+2. It unpacks what tools usually unpack: picture rows, raw pixels, thumbnails, archive members, PDF
+   streams and gzip content.
+3. It traces each finding back to those bytes. A file is only explained when its bytes match.
+4. Claims such as "LZMA data" are tested on the spot. If the bytes fail the test, the claim is
+   contradicted.
+
+## Things that fool people
+
+| You see | What it usually is |
+| --- | --- |
+| Zlib data at 0x29 or 0x5B in a PNG | The picture. Every PNG stores it as zlib |
+| `29` and `29.zlib` after extraction | The same picture twice: once unpacked, once cut out up to the end of the file |
+| TIFF or a second JPEG inside a photo | EXIF data and its thumbnail |
+| `456789:CDEFGHIJSTUVWXYZ` in a JPEG | The standard decoding tables |
+| `W5M0MpCehiHzreSzNTczkc9d` | The fixed ID of XMP metadata. Not base64 |
+| `PADDINGXXPADDING` in an EXE | Filler from a Windows tool |
+| `d41d8cd9...` or `e3b0c442...` | The hash of nothing |
+| `OpenPGP Public Key` from zsteg | A guess from very few bytes. Random bits match it often |
+
+## Short strings
+
+Compressed data is close to random, and random data is full of short readable runs. So flagsift works
+out how many to expect and shows it next to how many there are. Text that is too long to be luck is
+reported as unexplained.
+
+## Limits
+
+- It covers PNG, JPEG, GIF, WebP, BMP, WAV, ZIP, Office, APK, JAR, gzip, PDF, ELF, PE, PCAP and
+  PCAPNG. For other types it only finds exact copies, and says so.
+- Normal structure can still carry a message in its content. It does not judge pixels, sound or text.
+- zsteg lines are judged by their description. flagsift does not extract that channel again.
+- The binwalk and zsteg formats are tested with sample lines, not with those programs installed.
+- Files must fit in the limit: 32 MiB by default, up to 256 with `--max-file-mib`.

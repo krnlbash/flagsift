@@ -26,6 +26,7 @@ from .reuse import ReuseError, load_report, validation_summary, write_brief
 from .runner import Runner, TOOLS
 from .scan import scan_command
 from .verify import verify_evidence
+from .why import why_command
 from .web import collect_web, display_url, validate_url
 
 
@@ -63,7 +64,7 @@ def byte_count(low: int, high: int):
     return parse
 
 
-COMMANDS = ("scan", "doctor", "validate", "verify", "carve", "brief", "triage", "web")
+COMMANDS = ("scan", "why", "doctor", "validate", "verify", "carve", "brief", "triage", "web")
 
 
 def parser() -> argparse.ArgumentParser:
@@ -78,6 +79,12 @@ def parser() -> argparse.ArgumentParser:
     scan.add_argument("--flag-format", type=flag_format, action="append", default=[], metavar="NAME", help="Also search for NAME{...}; repeatable")
     scan.add_argument("--json", action="store_true", help="Print all results as JSON")
     scan.add_argument("--max-file-mib", type=bounded_int(1, 256), default=32, help="Read at most this much of each file (default: 32)")
+    why = commands.add_parser("why", help="Ask whether a confusing finding is normal for the file it came from")
+    why.add_argument("file", metavar="FILE", help="The original file")
+    why.add_argument("findings", nargs="*", metavar="FINDING", help="A file or folder a tool made, an offset, a piece of text, or - for tool output on standard input")
+    why.add_argument("--text", action="append", default=[], help="Ask about this text, even if it looks like a file name or number; repeatable")
+    why.add_argument("--json", action="store_true", help="Print the findings and the byte map as JSON")
+    why.add_argument("--max-file-mib", type=bounded_int(1, 256), default=32, help="Largest file to read (default: 32)")
     doctor = commands.add_parser("doctor", help="Show the host and optional native tools")
     doctor.add_argument("--json", action="store_true", help="Emit machine-readable diagnostics")
     validate = commands.add_parser("validate", help="Validate an existing report.json offline; no collectors run")
@@ -149,14 +156,14 @@ def main(argv: list[str] | None = None) -> int:
     elif len(argv) == 1 and argv[0] not in ("doctor", "-h", "--help", "--version") and os.path.isdir(argv[0]):
         argv.insert(0, "scan")  # a challenge folder that happens to be called web or scan
     args = parser().parse_args(argv)
-    if args.command == "scan":
+    if args.command in ("scan", "why"):
         try:
-            return scan_command(args)
+            return scan_command(args) if args.command == "scan" else why_command(args)
         except KeyboardInterrupt:
             print("flagsift: interrupted", file=sys.stderr)
             return 130
     if platform.system() != "Linux":
-        print("flagsift: only the scan command works on this system; the others need Linux.", file=sys.stderr)
+        print("flagsift: only scan and why work on this system; the other commands need Linux.", file=sys.stderr)
         return 2
     old_umask = os.umask(0o077)
     try:

@@ -1,4 +1,4 @@
-# flagsift 0.5.0a1 — web triage
+# flagsift 0.5.0a1: web triage
 
 Text taken from the target is **untrusted**. Check IDs link each result to its evidence. An empty result does not mean the file is clean.
 
@@ -44,13 +44,13 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 
 ## Check inventory
 
-- W001: complete — HTTP response and bounded redirect chain
-- W002: complete — Response header observations
-- W003: complete — HTML structure
-- W004: complete — Directory-relative robots.txt
-- W005: complete — Git/environment exposure indicators
+- W001: complete: HTTP response and bounded redirect chain
+- W002: complete: Response header observations
+- W003: complete: HTML structure
+- W004: complete: Directory-relative robots.txt
+- W005: complete: Git/environment exposure indicators
 
-## W001 — HTTP response and bounded redirect chain
+## W001: HTTP response and bounded redirect chain
 
 ```json
 {
@@ -70,7 +70,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## W002 — Response header observations
+## W002: Response header observations
 
 ```json
 {
@@ -97,7 +97,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## W003 — HTML structure
+## W003: HTML structure
 
 ```json
 {
@@ -128,7 +128,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## W004 — Directory-relative robots.txt
+## W004: Directory-relative robots.txt
 
 ```json
 {
@@ -153,7 +153,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## W005 — Git/environment exposure indicators
+## W005: Git/environment exposure indicators
 
 ```json
 {

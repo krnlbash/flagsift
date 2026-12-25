@@ -45,7 +45,7 @@ covers placeholders such as `flag{...}` and short coincidental names.
 
 Names ending in `flag`, `ctf`, `htb` or `thm` are built in, ignoring case, so
 `picoCTF{...}` works without options. Add others with `--flag-format NAME`, which
-is repeatable. `DH`, `DH{` and `DH{...}` are equivalent. Bodies must be 2–200
+is repeatable. `DH`, `DH{` and `DH{...}` are equivalent. Bodies must be 2 to 200
 printable characters without inner braces.
 
 Give the real name when you know it. For XOR, bytes in front of a flag can decode

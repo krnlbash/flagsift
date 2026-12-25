@@ -6,7 +6,8 @@
 
 **The first command to run on any CTF challenge.** Give it a file, a folder or a URL. It tells
 you what you are looking at, which category it looks like, what stands out and where to
-start. If the flag is within reach, it hands you the flag.
+start. If the flag is within reach, it hands you the flag. And when a tool spits out something
+weird, ask it `why`.
 
 ![flagsift describing a program, a web challenge and a network capture, then solving a cipher](docs/demo.gif)
 
@@ -26,6 +27,31 @@ One command, no Python dependencies, and it never runs the challenge file.
 
 The category is an estimate from structure and names. The steps point at places to check;
 they do not prove a weakness.
+
+## Is this a rabbit hole?
+
+binwalk found zlib data in your PNG. strings printed 200 lines. Is any of it real? Just ask:
+
+```bash
+flagsift why cat.png                                  # what is normal here and what is not
+flagsift why cat.png extracted/                       # files a tool pulled out of it
+binwalk cat.png | flagsift why cat.png -              # every line of a tool's output
+flagsift why cat.png 0x29                             # one offset
+flagsift why cat.png "W5M0MpCehiHzreSzNTczkc9d"       # some text you found
+```
+
+![flagsift explaining two extracted files as normal picture data and pointing at 23 bytes that are not](docs/why.gif)
+
+| Verdict | Meaning |
+| --- | --- |
+| **EXPLAINED** | The file format puts it there. Move on |
+| **DUPLICATE** | Same data as another finding, so it is one clue and not two |
+| **CONTRADICTED** | The tool's guess does not hold up when you check the bytes |
+| **UNEXPLAINED** | The format does not account for it. Look here, but it is not proof of anything |
+| **INCONCLUSIVE** | Not enough to tell |
+
+Explained only covers the structure. A message can still sit in the pixels or the text itself.
+More in [docs/WHY.md](docs/WHY.md).
 
 ## What it can solve
 

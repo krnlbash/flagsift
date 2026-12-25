@@ -57,6 +57,9 @@ a URL, it makes one GET request plus redirects within the same scope. It
 shows recovered text without redaction. Brainfuck, the only code it interprets, has fixed
 memory, step and output limits.
 
+`why` also works in process and saves nothing. It unpacks at most 64 MiB per stream in memory
+and never runs or writes the files you give it.
+
 Triage decodes untrusted text and compressed streams in process with fixed size,
 depth and count limits. PNG image data is decompressed only as far as the low-bit
 search needs. ZIP members are read only with `--deep`, in memory, without writing

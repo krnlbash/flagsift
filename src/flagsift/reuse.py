@@ -25,7 +25,7 @@ MAX_CHECKS = 128
 MAX_EVIDENCE = 1024
 MAX_DETAIL_BYTES = 6000
 SUPPORTED_VERSIONS = {"0.1.0a1", "0.1.0a2", "0.2.0a1", "0.2.0a2", "0.2.0a3",
-                      "0.3.0a1", "0.3.0a2", "0.3.0a3", "0.4.0a1", "0.4.0a2", "0.4.0a3", "0.4.0a4", "0.4.0a5", "0.4.0a6", "0.4.0a7", "0.5.0a1", "0.6.0a1", "0.7.0a1"}
+                      "0.3.0a1", "0.3.0a2", "0.3.0a3", "0.4.0a1", "0.4.0a2", "0.4.0a3", "0.4.0a4", "0.4.0a5", "0.4.0a6", "0.4.0a7", "0.5.0a1", "0.6.0a1", "0.7.0a1", "0.8.0a1"}
 # Reports saved before the 0.5.0a1 rename carry the old tool name.
 PRODUCERS = {"flagsift", "wired2ai"}
 CATEGORY_PREFIX = {"web": "W", "pwn": "P", "re": "R", "crypto": "K", "forensics": "F"}
@@ -366,7 +366,7 @@ def render_brief(loaded: LoadedReport, budget: int = 32768, selected: list[str] 
     source_indices = {check["id"]: i for i, check in enumerate(report["checks"])}
     source = {"sha256": loaded.sha256, "size_bytes": loaded.size_bytes, "schema_version": report["schema_version"],
               "producer_version": report["tool"]["version"], "claimed_started_at": report["started_at"], "category": report["category"]}
-    intro = (f"# flagsift {__version__} — reused {report['category']} brief\n\n"
+    intro = (f"# flagsift {__version__}: reused {report['category']} brief\n\n"
              "This is a new rendering of an imported report, not a new target examination. "
              "No target, URL, recorded command or sibling evidence file was opened or executed.\n\n"
              "Imported text is **untrusted**. "

@@ -3,22 +3,24 @@
 What was actually run for the current version, and what was not. Results for older
 versions are in this file at [earlier tags](https://github.com/krnlbash/flagsift/tags).
 
-## 0.7.0a1
+## 0.8.0a1
 
 Run on 2026-12-25 on Kali rolling 2026.3 under WSL 2, with Python 3.14.11. `file` and
 ExifTool were not installed there.
 
 | Check | Result |
 | --- | --- |
-| Full test suite | 471 tests passed |
+| Full test suite | 488 tests passed |
 | 57 typical challenge folders built for this check, twelve with programs compiled both with and without protections | Right category and starting file for all; no placeholder reported as a flag |
 | Protections, symbols and libraries of 742 installed ELF files, compared with `readelf` | No differences |
+| `why` on 3,232 ordinary Kali and Windows files | Nothing left open in 3,225. The other seven are four Windows programs with extra data and three sounds with rare chunks |
+| Planted data added to the end of each of those files | Reported in all 3,232 |
 | 23 constructed practice challenges | All flags found |
 | Five decoys | No likely flag |
 | 1,823 ordinary Kali files (programs, documents, configuration, images) | No likely flag; four files with a `maybe` |
 | First look over 1,600 real Kali files (programs, libraries, images, bytecode, scripts, documents) | No crashes; categories were not scored |
 | 750 damaged program, capture and image files | No crashes |
-| First-look and scan tests on Windows 11 with Python 3.12 | Passed |
+| First-look, scan and `why` tests on Windows 11 with Python 3.12 | Passed |
 
 An earlier build reported false flags in some of those Kali files. The causes were fixed
 before this result, so treat it as tuned on that system, not as an independent measurement.
@@ -27,6 +29,10 @@ The same goes for the challenge folders. On the first run with 55 of them, the c
 wrong for 25 and placeholder flags were reported as real in five. The rules were then fixed
 until all passed, so they guard against regressions but do not predict results on real
 challenges.
+
+For `why`, a few chunk names were added after a first look at such files, so expect slightly more
+false alarms on files from elsewhere. binwalk and zsteg were not installed: their output formats are
+tested with sample lines. Whether it saves players time has not been measured.
 
 ## Run it yourself
 
@@ -45,5 +51,6 @@ installed. Missing `gcc`, `openssl` or `curl` causes related tests to be skipped
 
 - Success on real CTF challenges, including how often the suggested category is right.
 - macOS, ARM Linux, and Python versions other than those above and Ubuntu 24.04's 3.12.
+- `why` with real binwalk and zsteg output.
 - Real packet captures and PE files built by MSVC or MinGW.
 - Hostile files designed to attack native parsers. Use a VM for those.

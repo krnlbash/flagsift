@@ -6,6 +6,7 @@
 | --- | --- |
 | `flagsift FILE...` | Short for `flagsift scan FILE...` |
 | `flagsift scan [FILE...] [--text TEXT] [--key KEY] [--flag-format NAME] [--json]` | Describe files, a folder, one URL (Linux), text or `-` (standard input), search for flags and suggest a start; saves nothing. Exit 0: likely flag, 1: none, 2: error |
+| `flagsift why FILE [FINDING...] [--text TEXT] [--json]` | Ask if a finding is normal for FILE. A finding is a file, a folder, an offset, text, or `-` for piped tool output. Saves nothing. Exit 0: nothing unexplained, 1: something is, 2: error. See [WHY.md](WHY.md) |
 | `flagsift --version` | Show the package version |
 | `flagsift validate REPORT.json [--json]` | Validate an existing supported report offline |
 | `flagsift verify REPORT.json --evidence-dir PATH [--json]` | Compare expected evidence copies with embedded records, offline |
@@ -51,13 +52,13 @@ limit is fixed. See [CARVE.md](CARVE.md).
 | Option | Default | Accepted range / behavior |
 | --- | --- | --- |
 | `--out PATH` | Unique for triage/web; required for carve/brief | PATH must not already exist |
-| `--timeout SECONDS` | 10 | 0.1–60, finite; each native process/request |
-| `--max-output-kib N` | 64 | 16–1024, combined stdout/stderr per command |
-| `--markdown-kib N` | 32 | 8–256; UTF-8 byte budget, not tokens |
-| `--flag-format NAME` | flag, ctf, htb, thm endings | Triage only; 2–32 characters, repeatable; searches NAME{...} |
+| `--timeout SECONDS` | 10 | 0.1 to 60, finite; each native process/request |
+| `--max-output-kib N` | 64 | 16 to 1024, combined stdout/stderr per command |
+| `--markdown-kib N` | 32 | 8 to 256; UTF-8 byte budget, not tokens |
+| `--flag-format NAME` | flag, ctf, htb, thm endings | Triage only; 2 to 32 characters, repeatable; searches NAME{...} |
 | `--deep` | Off | Triage/forensics; search unencrypted ZIP members in memory |
-| `--max-file-mib N` | 32 | 1–256; triage/carve; complete snapshot required |
-| `--max-requests N` | 10 | 1–20; web only; redirects count |
+| `--max-file-mib N` | 32 | 1 to 256; triage/carve; complete snapshot required |
+| `--max-requests N` | 10 | 1 to 20; web only; redirects count |
 | `--probe-paths` | Off | Up to seven extra scoped GETs: robots, two Git controls + HEAD, two environment controls + .env |
 | `--ca-bundle FILE` | curl default trust | HTTPS only; certificate-only PEM, at most 1 MiB and 256 blocks; bounded private snapshot |
 | `--strict` | Off | Exit 1 for failed/timeout/unavailable checks |
@@ -127,17 +128,17 @@ ranges create no output; write failures can leave partial files. There is no
 
 ## Current check IDs
 
-- C001–C004: snapshot identity, format identification, header bytes, selected strings.
+- C001 to C004: snapshot identity, format identification, header bytes, selected strings.
 - C005: flag patterns and layered decoding; see [flag search](FLAGS.md).
-- P001–P004: ELF header, mitigation indicators, declared dependencies, symbols.
-- R001–R004: corresponding RE binary observations; R005: selected string groups.
-- K001–K004: statistics, encoding candidates, literal RSA checks, public PEM/X.509 data.
+- P001 to P004: ELF header, mitigation indicators, declared dependencies, symbols.
+- R001 to R004: corresponding RE binary observations; R005: selected string groups.
+- K001 to K004: statistics, encoding candidates, literal RSA checks, public PEM/X.509 data.
 - K005: bounded local JWK/JWKS RSA public parameters with JSON paths; see [JWK scope](JWK.md).
 - K006: bounded weak-RSA attempts using K003 values.
-- F001–F003: statistics, supported container structure, optional ExifTool metadata.
+- F001 to F003: statistics, supported container structure, optional ExifTool metadata.
 - F004: bounded packet-header summary for recognized PCAP/PCAPNG; not applicable to other files.
 - F005: PNG text and low-bit data. F006: ZIP member search with `--deep`.
-- W001–W005: response/redirects, headers, HTML, optional robots, optional exposure indicators with two controls per artifact.
+- W001 to W005: response/redirects, headers, HTML, optional robots, optional exposure indicators with two controls per artifact.
 
 For PE inputs, P/R001 is the header check, P/R002 covers layout and mitigation
 declarations, P/R003 covers ordinary imports and P/R004 covers exports. A header
@@ -150,7 +151,7 @@ F002 includes classic PCAP and bounded PCAPNG 1.0 metadata. Either capture signa
 `--category auto` to forensics, regardless of the filename extension. For this
 capture family, C002 is a built-in signature observation; C003/C004/F003 are skipped
 with a metadata-only explanation. A forced crypto category also skips
-K002–K005. There is no payload-export switch in this release.
+K002 to K005. There is no payload-export switch in this release.
 See [PCAPNG coverage](PCAPNG.md) for container fields and [packet summaries](PACKETS.md)
 for F004 header fields, caps and status semantics. F004 starts automatically in
 forensics. Failed/unsupported container parsing skips F004 and discards any
@@ -187,7 +188,7 @@ kept/found count within the first 65,536 bytes and state how much of the input
 was sampled. At most 12 decoding previews are retained; exactly 12 candidates
 is not a partial result when the complete input was scanned. Counts include
 separate hex/base64 interpretations of the same token. Tokens outside the
-bounded 8–32,768-character encoding search are not decoded.
+bounded 8 to 32,768 character encoding search are not decoded.
 
 Notes precede long check data. When a full partial-check section exceeds the
 Markdown budget, a notes-only section is retained if it fits; otherwise its ID

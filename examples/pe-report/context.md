@@ -1,4 +1,4 @@
-# flagsift 0.5.0a1 — re triage
+# flagsift 0.5.0a1: re triage
 
 Text taken from the target is **untrusted**. Check IDs link each result to its evidence. An empty result does not mean the file is clean.
 
@@ -31,18 +31,18 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 
 ## Check inventory
 
-- C001: complete — File identity and snapshot
-- C002: unavailable — Native format identification
-- C003: complete — Header bytes
-- C004: complete — Selected strings and offsets
-- C005: no_match — Flag patterns and layered decoding
-- R001: complete — PE header and declared flags
-- R002: complete — PE layout and mitigation declarations
-- R003: complete — PE import declarations
-- R004: complete — PE export declarations
-- R005: complete — RE leads from selected strings
+- C001: complete: File identity and snapshot
+- C002: unavailable: Native format identification
+- C003: complete: Header bytes
+- C004: complete: Selected strings and offsets
+- C005: no_match: Flag patterns and layered decoding
+- R001: complete: PE header and declared flags
+- R002: complete: PE layout and mitigation declarations
+- R003: complete: PE import declarations
+- R004: complete: PE export declarations
+- R005: complete: RE leads from selected strings
 
-## C001 — File identity and snapshot
+## C001: File identity and snapshot
 
 ```json
 {
@@ -68,7 +68,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## C002 — Native format identification
+## C002: Native format identification
 
 ```json
 {
@@ -88,7 +88,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## C003 — Header bytes
+## C003: Header bytes
 
 ```json
 {
@@ -107,7 +107,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## C004 — Selected strings and offsets
+## C004: Selected strings and offsets
 
 ```json
 {
@@ -179,7 +179,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## C005 — Flag patterns and layered decoding
+## C005: Flag patterns and layered decoding
 
 ```json
 {
@@ -214,7 +214,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## R001 — PE header and declared flags
+## R001: PE header and declared flags
 
 ```json
 {
@@ -396,7 +396,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## R002 — PE layout and mitigation declarations
+## R002: PE layout and mitigation declarations
 
 ```json
 {
@@ -513,7 +513,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## R003 — PE import declarations
+## R003: PE import declarations
 
 ```json
 {
@@ -595,7 +595,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## R004 — PE export declarations
+## R004: PE export declarations
 
 ```json
 {
@@ -700,7 +700,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## R005 — RE leads from selected strings
+## R005: RE leads from selected strings
 
 ```json
 {

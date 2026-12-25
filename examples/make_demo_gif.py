@@ -2,6 +2,7 @@
 """Record real flagsift output and draw it as the README's demo GIF.
 
   python examples/make_demo_gif.py record docs/demo.json     # needs Linux and gcc
+  python examples/make_demo_gif.py record-why docs/why.json
   python examples/make_demo_gif.py draw docs/demo.json docs/demo.gif --font MONO.ttf   # needs Pillow
 
 The challenges are made up here. The recorded text is what flagsift printed; nothing is edited.
@@ -62,6 +63,33 @@ def record(output: Path) -> None:
     output.write_text(json.dumps(scenes, indent=1) + "\n", encoding="utf-8")
 
 
+def record_why(output: Path) -> None:
+    """The picture and the two extracted files are made here, in the way extraction tools cut them."""
+    import random
+    import struct
+    import zlib
+
+    def chunk(kind, body):
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+    rows = b"".join(b"\0" + random.Random(row).randbytes(3 * 96) for row in range(64))
+    picture = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 96, 64, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(rows))
+               + chunk(b"IEND", b"") + b"look behind the picture")
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        (root / "cat.png").write_bytes(picture)
+        (root / "extracted").mkdir()
+        (root / "extracted" / "29").write_bytes(rows)
+        (root / "extracted" / "29.zlib").write_bytes(picture[0x29:])
+        (root / "flagsift").write_text(f'#!/bin/sh\nPYTHONPATH="{ROOT / "src"}" exec "{sys.executable}" -m flagsift "$@"\n')
+        (root / "flagsift").chmod(0o755)
+        environment = {**os.environ, "PATH": f"{root}:{os.environ['PATH']}"}
+        scenes = []
+        for command in ("flagsift why cat.png extracted/", "strings -t x cat.png | flagsift why cat.png -", "flagsift why W5M0MpCehiHzreSzNTczkc9d"):
+            run = subprocess.run(["sh", "-c", command], cwd=root, env=environment, capture_output=True, text=True)
+            scenes.append({"command": command, "output": run.stdout.splitlines()})
+    output.write_text(json.dumps(scenes, indent=1) + "\n", encoding="utf-8")
+
+
 def draw(source: Path, output: Path, font_path: str) -> None:
     from PIL import Image, ImageDraw, ImageFont
     scenes = json.loads(source.read_text(encoding="utf-8"))
@@ -82,7 +110,8 @@ def draw(source: Path, output: Path, font_path: str) -> None:
         wrapped.append(rows)
     width = int(columns * step) + 2 * margin
     height = 44 + (max(map(len, wrapped)) + 2) * line + margin
-    colours = {"FLAG": "#7ee787", "likely": "#ffb454", "what": "#79c0ff", "seen": "#8b949e", "note": "#8b949e", "maybe": "#ffb454"}
+    colours = {"FLAG": "#7ee787", "likely": "#ffb454", "what": "#79c0ff", "seen": "#8b949e", "note": "#8b949e", "maybe": "#ffb454",
+               "EXPLAINED": "#7ee787", "DUPLICATE": "#8b949e", "CONTRADICTED": "#79c0ff", "UNEXPLAINED": "#ffb454", "INCONCLUSIVE": "#ffb454"}
     frames, times = [], []
 
     def frame(command, rows, milliseconds, cursor=False):
@@ -97,9 +126,10 @@ def draw(source: Path, output: Path, font_path: str) -> None:
             word = text.split()[0] if text.split() else ""
             y = 44 + (index + 1.3) * line
             if word in colours and text.startswith("  " + word):
-                pen.text((margin, y), text[:9], font=font, fill=colours[word])
+                split = 16 if word.isupper() and word != "FLAG" else 9
+                pen.text((margin, y), text[:split], font=font, fill=colours[word])
                 bright = word in ("FLAG", "likely")
-                pen.text((margin + 9 * step, y), text[9:], font=font, fill=colours[word] if bright else "#c9d1d9")
+                pen.text((margin + split * step, y), text[split:], font=font, fill=colours[word] if bright else "#c9d1d9")
             else:
                 pen.text((margin, y), text, font=font, fill="#f0f6fc" if text.endswith(":") else "#c9d1d9")
         frames.append(image)
@@ -120,11 +150,13 @@ def draw(source: Path, output: Path, font_path: str) -> None:
 
 if __name__ == "__main__":
     options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    options.add_argument("action", choices=("record", "draw"))
+    options.add_argument("action", choices=("record", "record-why", "draw"))
     options.add_argument("paths", nargs="+", type=Path)
     options.add_argument("--font", default="DejaVuSansMono.ttf")
     chosen = options.parse_args()
     if chosen.action == "record":
         record(chosen.paths[0])
+    elif chosen.action == "record-why":
+        record_why(chosen.paths[0])
     else:
         draw(chosen.paths[0], chosen.paths[1], chosen.font)

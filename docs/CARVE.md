@@ -28,7 +28,7 @@ are rejected. There is no implicit "to end of file" mode.
 
 | Bound | Behavior |
 | --- | --- |
-| Source snapshot | Complete file, default 32 MiB; `--max-file-mib` accepts 1–256 |
+| Source snapshot | Complete file, default 32 MiB; `--max-file-mib` accepts 1 to 256 |
 | Artifact | 1 byte through 16 MiB; fixed ceiling |
 | Offset | Nonnegative and below the 256 MiB source ceiling |
 | End | Must be within the acquired source; no clamping or prefix success |

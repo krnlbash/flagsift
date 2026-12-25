@@ -41,6 +41,8 @@ Timestamps, ports and random paths change on every run.
 
 `make_demo_gif.py` records real output into [demo.json](../docs/demo.json) and draws
 [demo.gif](../docs/demo.gif) from it. Drawing needs Pillow and a monospace font.
+`record-why` does the same for [why.gif](../docs/why.gif). `measure_why.py` counts false alarms
+and missed data on your own files.
 
 ## Other outputs
 

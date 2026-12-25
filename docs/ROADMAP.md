@@ -8,7 +8,9 @@ flagsift is alpha software. Real challenges it misses decide what comes next, so
 1. **Measure it on real challenges.** Run it on solved, redistributable CTF tasks and
    publish wrong categories, hits, misses and misleading results.
 2. **Common misses:** an opt-in packet payload search and more file formats.
-3. **Easier install:** publish a package once the command line settles.
+3. **Try `why` with players:** does it get people off a wrong lead faster? Nobody has measured that.
+4. **Pick up where you left off:** remember what was checked, and what an updated handout changes.
+5. **Easier install:** publish a package once the command line settles.
 
 ## Before 1.0
 

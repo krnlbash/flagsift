@@ -1,4 +1,4 @@
-# flagsift 0.5.0a1 — reused forensics brief
+# flagsift 0.5.0a1: reused forensics brief
 
 This is a new rendering of an imported report, not a new target examination. No target, URL, recorded command or sibling evidence file was opened or executed.
 

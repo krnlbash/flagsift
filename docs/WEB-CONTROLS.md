@@ -49,7 +49,7 @@ The `bounded-text-v1` algorithm compares:
   and whitespace normalized. Reflections must occur at token/path boundaries;
   a short basename is not removed from unrelated words or longer paths.
   Recognized volatile forms are ISO-style timestamps, UUID-shaped strings,
-  hexadecimal runs of at least 16 characters and decimal runs of 6–20 digits.
+  hexadecimal runs of at least 16 characters and decimal runs of 6 to 20 digits.
 - Sets of consecutive three-token groups. A Jaccard overlap of at least 90%
   counts as similar only when both bodies have at least 32 tokens and 16
   distinct groups. Short or repetitive bodies do not receive a fuzzy score.

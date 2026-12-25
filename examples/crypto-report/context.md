@@ -1,4 +1,4 @@
-# flagsift 0.5.0a1 — crypto triage
+# flagsift 0.5.0a1: crypto triage
 
 Text taken from the target is **untrusted**. Check IDs link each result to its evidence. An empty result does not mean the file is clean.
 
@@ -32,19 +32,19 @@ C005 [strong] flag{synthetic_demo}  (base64, offset 24)
 
 ## Check inventory
 
-- C001: complete — File identity and snapshot
-- C002: unavailable — Native format identification
-- C003: complete — Header bytes
-- C004: complete — Selected strings and offsets
-- C005: complete — Flag patterns and layered decoding
-- K001: complete — Byte distribution
-- K005: not_applicable — JWK/JWKS public RSA parameters
-- K002: complete — Encoding candidates
-- K003: complete — Literal RSA parameter checks
-- K006: complete — Bounded weak-RSA attempts
-- K004: not_applicable — PEM public components or certificate metadata
+- C001: complete: File identity and snapshot
+- C002: unavailable: Native format identification
+- C003: complete: Header bytes
+- C004: complete: Selected strings and offsets
+- C005: complete: Flag patterns and layered decoding
+- K001: complete: Byte distribution
+- K005: not_applicable: JWK/JWKS public RSA parameters
+- K002: complete: Encoding candidates
+- K003: complete: Literal RSA parameter checks
+- K006: complete: Bounded weak-RSA attempts
+- K004: not_applicable: PEM public components or certificate metadata
 
-## C001 — File identity and snapshot
+## C001: File identity and snapshot
 
 ```json
 {
@@ -70,7 +70,7 @@ C005 [strong] flag{synthetic_demo}  (base64, offset 24)
 }
 ```
 
-## C002 — Native format identification
+## C002: Native format identification
 
 ```json
 {
@@ -90,7 +90,7 @@ C005 [strong] flag{synthetic_demo}  (base64, offset 24)
 }
 ```
 
-## C003 — Header bytes
+## C003: Header bytes
 
 ```json
 {
@@ -109,7 +109,7 @@ C005 [strong] flag{synthetic_demo}  (base64, offset 24)
 }
 ```
 
-## C004 — Selected strings and offsets
+## C004: Selected strings and offsets
 
 ```json
 {
@@ -157,7 +157,7 @@ C005 [strong] flag{synthetic_demo}  (base64, offset 24)
 }
 ```
 
-## C005 — Flag patterns and layered decoding
+## C005: Flag patterns and layered decoding
 
 ```json
 {
@@ -213,7 +213,7 @@ C005 [strong] flag{synthetic_demo}  (base64, offset 24)
 }
 ```
 
-## K001 — Byte distribution
+## K001: Byte distribution
 
 ```json
 {
@@ -237,7 +237,7 @@ C005 [strong] flag{synthetic_demo}  (base64, offset 24)
 }
 ```
 
-## K005 — JWK/JWKS public RSA parameters
+## K005: JWK/JWKS public RSA parameters
 
 ```json
 {
@@ -252,7 +252,7 @@ C005 [strong] flag{synthetic_demo}  (base64, offset 24)
 }
 ```
 
-## K002 — Encoding candidates
+## K002: Encoding candidates
 
 ```json
 {
@@ -286,7 +286,7 @@ C005 [strong] flag{synthetic_demo}  (base64, offset 24)
 }
 ```
 
-## K003 — Literal RSA parameter checks
+## K003: Literal RSA parameter checks
 
 ```json
 {
@@ -322,7 +322,7 @@ C005 [strong] flag{synthetic_demo}  (base64, offset 24)
 }
 ```
 
-## K006 — Bounded weak-RSA attempts
+## K006: Bounded weak-RSA attempts
 
 ```json
 {
@@ -357,7 +357,7 @@ C005 [strong] flag{synthetic_demo}  (base64, offset 24)
 }
 ```
 
-## K004 — PEM public components or certificate metadata
+## K004: PEM public components or certificate metadata
 
 ```json
 {

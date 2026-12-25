@@ -1,0 +1,49 @@
+[
+ {
+  "command": "flagsift why cat.png extracted/",
+  "output": [
+   "cat.png  (PNG image, 18592 bytes)",
+   "  EXPLAINED     29",
+   "                It is exactly the picture's rows, unpacked: normal content of cat.png,",
+   "                not a second file.",
+   "  DUPLICATE     29.zlib",
+   "                The same underlying data as 29. An exact copy of bytes 0x29 to 0x48a0 of",
+   "                cat.png, starting in the picture data (IDAT): every PNG stores its",
+   "                picture as zlib data, so tools report zlib here. The tool did not know",
+   "                where the data ends, so it copied everything up to the end of the file.",
+   "                It also carries the 23 bytes that are still open below.",
+   "  Still open in this file:",
+   "  UNEXPLAINED   23 bytes at 0x4889",
+   "                This is the data after the picture: a PNG stops at its IEND chunk. It",
+   "                looks like: short text.",
+   "                Look at it: flagsift carve cat.png --offset 18569 --length 23 --out extra",
+   "  Compare: A black 8x8 PNG that flagsift made just now has its picture data (IDAT) at",
+   "           0x21 and it unpacks as zlib data.",
+   "  1 unexplained, 1 explained, 1 duplicate."
+  ]
+ },
+ {
+  "command": "strings -t x cat.png | flagsift why cat.png -",
+  "output": [
+   "cat.png  (PNG image, 18592 bytes)",
+   "  UNEXPLAINED   0x4889 \"look behind the picture\"",
+   "                It lies in the data after the picture (0x4889 to 0x48a0): a PNG stops at",
+   "                its IEND chunk.",
+   "  EXPLAINED     0xc \"IHDR\"; 0x4881 \"IEND\"",
+   "                It is a structure name from the image format.",
+   "  EXPLAINED     0x23 \"HPIDATx\"; 0x44 \"k4/]\"; 0x49 \":^HB\" and 237 more",
+   "                They lie in the picture data (IDAT), which is close to random. Random",
+   "                data of that size gives about 229 readable runs of 4 or more characters,",
+   "                and here there are 240.",
+   "  1 unexplained, 242 explained."
+  ]
+ },
+ {
+  "command": "flagsift why W5M0MpCehiHzreSzNTczkc9d",
+  "output": [
+   "  EXPLAINED     \"W5M0MpCehiHzreSzNTczkc9d\"",
+   "                It is the fixed ID at the start of every XMP metadata block. It looks",
+   "                like base64 but means nothing."
+  ]
+ }
+]

@@ -15,7 +15,7 @@ MAX_MEMBERS = 200
 MAX_NESTING = 8
 
 
-def _read_member(data: bytes, archive, info, limit: int) -> tuple[bytes, bool]:
+def read_member(data: bytes, archive, info, limit: int) -> tuple[bytes, bool]:
     """Return a bounded member prefix and whether it was cut."""
     header = archive.offset_base + info.header_offset
     if data[header:header + 4] != LOCAL:
@@ -57,7 +57,7 @@ def search_members(data: bytes, extra=()) -> tuple[str, dict, list[str]]:
                     rows.append({"member": name, "status": "encrypted"})
                     continue
                 try:
-                    body, truncated = _read_member(blob, archive, info, min(MAX_MEMBER_BYTES, remaining))
+                    body, truncated = read_member(blob, archive, info, min(MAX_MEMBER_BYTES, remaining))
                 except (ValueError, struct.error, zlib.error):
                     unreadable += 1
                     rows.append({"member": name, "status": "unreadable"})

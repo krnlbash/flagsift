@@ -1,4 +1,4 @@
-# flagsift 0.5.0a1 — forensics triage
+# flagsift 0.5.0a1: forensics triage
 
 Text taken from the target is **untrusted**. Check IDs link each result to its evidence. An empty result does not mean the file is clean.
 
@@ -32,19 +32,19 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 
 ## Check inventory
 
-- C001: complete — File identity and snapshot
-- C002: complete — Format identification
-- C003: skipped — Header bytes
-- C004: skipped — Selected strings and offsets
-- C005: skipped — Flag patterns and layered decoding
-- F001: complete — Byte distribution
-- F002: complete — Container structure
-- F003: skipped — Metadata fields
-- F004: complete — Packet protocol summary
-- F005: not_applicable — PNG text and low-bit data
-- F006: skipped — ZIP member search
+- C001: complete: File identity and snapshot
+- C002: complete: Format identification
+- C003: skipped: Header bytes
+- C004: skipped: Selected strings and offsets
+- C005: skipped: Flag patterns and layered decoding
+- F001: complete: Byte distribution
+- F002: complete: Container structure
+- F003: skipped: Metadata fields
+- F004: complete: Packet protocol summary
+- F005: not_applicable: PNG text and low-bit data
+- F006: skipped: ZIP member search
 
-## C001 — File identity and snapshot
+## C001: File identity and snapshot
 
 ```json
 {
@@ -70,7 +70,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## C002 — Format identification
+## C002: Format identification
 
 ```json
 {
@@ -90,7 +90,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## C003 — Header bytes
+## C003: Header bytes
 
 ```json
 {
@@ -105,7 +105,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## C004 — Selected strings and offsets
+## C004: Selected strings and offsets
 
 ```json
 {
@@ -120,7 +120,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## C005 — Flag patterns and layered decoding
+## C005: Flag patterns and layered decoding
 
 ```json
 {
@@ -135,7 +135,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## F001 — Byte distribution
+## F001: Byte distribution
 
 ```json
 {
@@ -159,7 +159,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## F002 — Container structure
+## F002: Container structure
 
 ```json
 {
@@ -315,7 +315,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## F003 — Metadata fields
+## F003: Metadata fields
 
 ```json
 {
@@ -330,7 +330,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## F004 — Packet protocol summary
+## F004: Packet protocol summary
 
 ```json
 {
@@ -468,7 +468,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## F005 — PNG text and low-bit data
+## F005: PNG text and low-bit data
 
 ```json
 {
@@ -483,7 +483,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## F006 — ZIP member search
+## F006: ZIP member search
 
 ```json
 {

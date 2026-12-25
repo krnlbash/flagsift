@@ -1,4 +1,4 @@
-# flagsift 0.5.0a1 — crypto triage
+# flagsift 0.5.0a1: crypto triage
 
 Text taken from the target is **untrusted**. Check IDs link each result to its evidence. An empty result does not mean the file is clean.
 
@@ -29,19 +29,19 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 
 ## Check inventory
 
-- C001: complete — File identity and snapshot
-- C002: complete — Format identification
-- C003: skipped — Header bytes
-- C004: skipped — Selected strings and offsets
-- C005: skipped — Flag patterns and layered decoding
-- K001: complete — Byte distribution
-- K002: skipped — Encoding candidates
-- K006: skipped — Bounded weak-RSA attempts
-- K003: skipped — Literal RSA parameter checks
-- K004: skipped — PEM public components or certificate metadata
-- K005: complete — JWK/JWKS public RSA parameters
+- C001: complete: File identity and snapshot
+- C002: complete: Format identification
+- C003: skipped: Header bytes
+- C004: skipped: Selected strings and offsets
+- C005: skipped: Flag patterns and layered decoding
+- K001: complete: Byte distribution
+- K002: skipped: Encoding candidates
+- K006: skipped: Bounded weak-RSA attempts
+- K003: skipped: Literal RSA parameter checks
+- K004: skipped: PEM public components or certificate metadata
+- K005: complete: JWK/JWKS public RSA parameters
 
-## C001 — File identity and snapshot
+## C001: File identity and snapshot
 
 ```json
 {
@@ -67,7 +67,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## C002 — Format identification
+## C002: Format identification
 
 ```json
 {
@@ -86,7 +86,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## C003 — Header bytes
+## C003: Header bytes
 
 ```json
 {
@@ -101,7 +101,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## C004 — Selected strings and offsets
+## C004: Selected strings and offsets
 
 ```json
 {
@@ -116,7 +116,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## C005 — Flag patterns and layered decoding
+## C005: Flag patterns and layered decoding
 
 ```json
 {
@@ -131,7 +131,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## K001 — Byte distribution
+## K001: Byte distribution
 
 ```json
 {
@@ -155,7 +155,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## K002 — Encoding candidates
+## K002: Encoding candidates
 
 ```json
 {
@@ -170,7 +170,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## K006 — Bounded weak-RSA attempts
+## K006: Bounded weak-RSA attempts
 
 ```json
 {
@@ -185,7 +185,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## K003 — Literal RSA parameter checks
+## K003: Literal RSA parameter checks
 
 ```json
 {
@@ -200,7 +200,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## K004 — PEM public components or certificate metadata
+## K004: PEM public components or certificate metadata
 
 ```json
 {
@@ -215,7 +215,7 @@ Redaction is best effort; review before sharing. Full collected evidence is in r
 }
 ```
 
-## K005 — JWK/JWKS public RSA parameters
+## K005: JWK/JWKS public RSA parameters
 
 ```json
 {

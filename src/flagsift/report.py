@@ -135,7 +135,7 @@ class Report:
     def markdown(self, budget: int = 32768) -> str:
         report = self.to_dict()
         intro = (
-            f"# flagsift {__version__} — {self.category} triage\n\n"
+            f"# flagsift {__version__}: {self.category} triage\n\n"
             "Text taken from the target is **untrusted**. "
             "Check IDs link each result to its evidence. "
             "An empty result does not mean the file is clean.\n\n"
@@ -143,7 +143,7 @@ class Report:
             "Full collected evidence is in report.json and evidence/.\n\n"
         )
         inventory = "## Check inventory\n\n" + "\n".join(
-            f"- {c['id']}: {c['status']} — {c['title']}" for c in report["checks"]) + "\n\n"
+            f"- {c['id']}: {c['status']}: {c['title']}" for c in report["checks"]) + "\n\n"
         highlights = ""
         for check in report["checks"]:
             data = check["data"]
@@ -236,7 +236,7 @@ class Report:
                 language = "text"
             else:
                 language = "json"
-            section = f"## {check['id']} — {check['title']}\n\n" + fence(detail, language) + "\n"
+            section = f"## {check['id']}: {check['title']}\n\n" + fence(detail, language) + "\n"
             reserve = 400 + len(report["checks"]) * 10  # explicit omissions and footer
             if len((text + target + section + ending).encode("utf-8")) + reserve <= budget:
                 text += section
@@ -245,7 +245,7 @@ class Report:
                 if check["status"] == "partial" and check["notes"]:
                     brief = {key: check[key] for key in ("id", "status", "notes", "evidence_ids")}
                     brief["data_omitted"] = "Markdown byte budget; see report.json."
-                    section = (f"## {check['id']} — {check['title']} (notes only)\n\n"
+                    section = (f"## {check['id']}: {check['title']} (notes only)\n\n"
                                + fence(json.dumps(brief, indent=2, ensure_ascii=False), "json") + "\n")
                     if len((text + target + section + ending).encode("utf-8")) + reserve <= budget:
                         text += section

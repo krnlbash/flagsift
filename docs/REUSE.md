@@ -20,8 +20,8 @@ never rewritten. Reading it can update its access time.
 ## What validation means
 
 The reader accepts envelope schema `0.1` from flagsift producer versions
-`0.1.0a1`, `0.1.0a2`, `0.2.0a1`–`0.2.0a3`, `0.3.0a1`–`0.3.0a3` `0.4.0a1`–`0.4.0a7`
-`0.5.0a1`, `0.6.0a1` and `0.7.0a1`. Versions before 0.5.0a1 were named wired2ai; both names are accepted.
+`0.1.0a1`, `0.1.0a2`, `0.2.0a1` to `0.2.0a3`, `0.3.0a1` to `0.3.0a3` `0.4.0a1` to `0.4.0a7`
+`0.5.0a1`, `0.6.0a1`, `0.7.0a1` and `0.8.0a1`. Versions before 0.5.0a1 were named wired2ai; both names are accepted.
 Unknown schema or producer versions are refused rather than interpreted under
 an assumed future contract. This is a deliberately restricted import profile,
 not a general JSON Schema validator or a complete collector-data validator.
@@ -74,7 +74,7 @@ See [evidence-copy verification](VERIFY.md).
 | Checks / evidence records | 128 / 1,024 |
 | Check title / notes per check | 4,096 characters / 128 notes |
 | Evidence ID length | 32 characters, matching `E` plus at least three digits |
-| Reused Markdown | 8–256 KiB; default 32 KiB |
+| Reused Markdown | 8 to 256 KiB; default 32 KiB |
 
 The file must be regular; final symlinks, directories and named pipes are
 rejected without reading their contents. A private snapshot is acquired with

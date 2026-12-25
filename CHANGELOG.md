@@ -1,6 +1,20 @@
 # Changelog
 
-## 0.7.0a1 — 2026-12-25
+## 0.8.0a1 (2026-12-25)
+
+**New: `flagsift why`. Ask if a weird finding is normal before you waste an hour on it.**
+
+- Give it the original file plus whatever confused you: files a tool extracted, an offset, some
+  text, or the piped output of binwalk, strings or zsteg.
+- Each finding gets a verdict: explained, duplicate, contradicted, unexplained or inconclusive,
+  with the exact bytes it is based on.
+- Without a finding, it accounts for every byte of the file and shows what is left over.
+- Knows PNG, JPEG, GIF, WebP, BMP, WAV, ZIP, Office, APK, JAR, gzip, PDF, ELF, PE, PCAP and PCAPNG.
+- Checks short strings against the number you would expect in random data of that size.
+- Makes a plain PNG, ZIP, gzip, WAV or PDF on the spot to show that the same thing is normal there.
+- Works on Windows too. It only reads files and never saves anything.
+
+## 0.7.0a1 (2026-12-25)
 
 **flagsift is now a first look at any challenge, not only a flag search.**
 
@@ -17,7 +31,7 @@
 - `flagsift web` scans a folder called `web` if there is one.
 - Add a demo GIF drawn from recorded output.
 
-## 0.6.0a1 — 2026-12-25
+## 0.6.0a1 (2026-12-25)
 
 - **`flagsift FILE` just works.** It scans files, folders, `--text` or standard input, prints
   likely flags with how each was found, and suggests next steps when there is none.
@@ -30,7 +44,7 @@
 
 `triage` and its report format are unchanged; the new solvers are in the scan command only.
 
-## 0.5.0a1 — 2026-12-25
+## 0.5.0a1 (2026-12-25)
 
 **wired2ai is now flagsift.** The command, Python package and default output folder
 (`flagsift-runs/`) have the new name. Reports saved by wired2ai still open.
@@ -41,7 +55,7 @@
 - Add package keywords and project links. Remove the old publishing guide.
 - Regenerate the samples and shorten the roadmap and test record.
 
-## 0.4.0a7 — 2026-12-24
+## 0.4.0a7 (2026-12-24)
 
 Flag-finding and solving increment; release label `v0.4.0-alpha.7`.
 
@@ -59,7 +73,7 @@ Candidates are pattern matches, not verified answers. Practice files are
 constructed; real-CTF usefulness is unmeasured. The complete suite passed on Kali
 under WSL 2; the maintainer's manual Kali acceptance remains **pending**.
 
-## 0.4.0a6 — 2026-12-23
+## 0.4.0a6 (2026-12-23)
 
 ZIP location increment for forensics; release label `v0.4.0-alpha.6`.
 
@@ -73,7 +87,7 @@ ZIP location increment for forensics; release label `v0.4.0-alpha.6`.
 Manual Kali acceptance remains **pending**. Development checks ran on Windows,
 which cannot run the complete suite; see `docs/VALIDATION.md`.
 
-## 0.4.0a5 — 2026-10-25
+## 0.4.0a5 (2026-10-25)
 
 First bounded artifact-derivation increment; release label `v0.4.0-alpha.5`.
 
@@ -86,7 +100,7 @@ First bounded artifact-derivation increment; release label `v0.4.0-alpha.5`.
 Manual Kali acceptance remains **pending**. This is explicit byte copying, not
 automatic object recovery, archive extraction or authenticated forensic acquisition.
 
-## 0.4.0a4 — 2026-10-25
+## 0.4.0a4 (2026-10-25)
 
 Fourth report-reuse increment; release label `v0.4.0-alpha.4`.
 
@@ -99,7 +113,7 @@ Fourth report-reuse increment; release label `v0.4.0-alpha.4`.
 Manual Kali acceptance stays **pending**. Consistent copies do not establish
 authenticity, collection correctness or real-CTF usefulness.
 
-## 0.4.0a3 — 2026-10-25
+## 0.4.0a3 (2026-10-25)
 
 Third report-reuse increment; release label `v0.4.0-alpha.3`.
 
@@ -113,7 +127,7 @@ Third report-reuse increment; release label `v0.4.0-alpha.3`.
 Manual Kali acceptance remains **pending**. Synthetic-artifact regressions do not
 establish real-CTF usefulness or time savings.
 
-## 0.4.0a2 — 2026-10-24
+## 0.4.0a2 (2026-10-24)
 
 Second report-reuse increment; release label `v0.4.0-alpha.2`.
 
@@ -126,7 +140,7 @@ Second report-reuse increment; release label `v0.4.0-alpha.2`.
 Manual Kali testing remains **pending**. Real-CTF usefulness and
 time savings have not been measured.
 
-## 0.4.0a1 — 2026-10-24
+## 0.4.0a1 (2026-10-24)
 
 First report-reuse increment; release label `v0.4.0-alpha.1`.
 
@@ -140,7 +154,7 @@ First report-reuse increment; release label `v0.4.0-alpha.1`.
 Validation is structural/reference checking, not authenticity, observation-truth
 or complete collector-data verification. Manual Kali testing remains **pending**.
 
-## 0.3.0a3 — 2026-10-23
+## 0.3.0a3 (2026-10-23)
 
 Third web/crypto increment; release label `v0.3.0-alpha.3`.
 
@@ -154,7 +168,7 @@ Third web/crypto increment; release label `v0.3.0-alpha.3`.
 Manual Kali testing remains **pending** at the maintainer's request. Local
 installed-package verification is recorded separately in `docs/VALIDATION.md`.
 
-## 0.3.0a2 — 2026-10-23
+## 0.3.0a2 (2026-10-23)
 
 Second web/crypto increment; release label `v0.3.0-alpha.2`.
 
@@ -169,7 +183,7 @@ Second web/crypto increment; release label `v0.3.0-alpha.2`.
 Manual Kali testing remains pending at the maintainer's request. Local package
 verification and the heuristic's limits are recorded separately in the docs.
 
-## 0.3.0a1 — 2026-10-22
+## 0.3.0a1 (2026-10-22)
 
 First increment of the web/crypto milestone; release label `v0.3.0-alpha.1`.
 
@@ -183,7 +197,7 @@ First increment of the web/crypto milestone; release label `v0.3.0-alpha.1`.
 Local package validation is separate from the deferred combined Kali session.
 Stronger soft-404 controls and richer crypto formats remain future increments.
 
-## 0.2.0a3 — 2026-10-22
+## 0.2.0a3 (2026-10-22)
 
 - Add F004 packet-header summaries for classic PCAP and PCAPNG: bounded Ethernet/VLAN, Linux SLL/SLL2, raw IPv4/IPv6, TCP/UDP/ICMP and ARP observations.
 - Report protocol/flag counts, directional numeric port pairs and snapshot offsets. Explicitly account for fragments, missing captured bytes, malformed and unsupported headers, and scan/detail/table caps.
@@ -195,7 +209,7 @@ Stronger soft-404 controls and richer crypto formats remain future increments.
 Manual combined Kali acceptance and independent packet-reader comparison remain
 deferred; local development verification is recorded in `docs/VALIDATION.md`.
 
-## 0.2.0a2 — 2026-10-21
+## 0.2.0a2 (2026-10-21)
 
 Second incremental 0.2.0 expansion; release label `v0.2.0-alpha.2`.
 
@@ -211,7 +225,7 @@ Second incremental 0.2.0 expansion; release label `v0.2.0-alpha.2`.
 No application runtime dependency was added. Local regression results and the
 deferred combined Kali test session are recorded separately in `docs/VALIDATION.md`.
 
-## 0.2.0a1 — 2026-10-20
+## 0.2.0a1 (2026-10-20)
 
 First incremental forensics expansion; release label `v0.2.0-alpha.1`.
 
@@ -227,7 +241,7 @@ Packet dissection, replay, address/name extraction and richer PE analysis remain
 deferred. This release adds no runtime dependency. Kali acceptance is pending;
 the maintainer's earlier Kali report remains specific to 0.1.0a1.
 
-## 0.1.0a2 — 2026-10-15
+## 0.1.0a2 (2026-10-15)
 
 Reporting fixes following the maintainer's Kali validation of 0.1.0a1;
 release label `v0.1.0-alpha.2`. Date is in the maintainer's Asia/Karachi timezone.
@@ -246,7 +260,7 @@ The Kali report covers 0.1.0a1 and its locally patched 60-test state, not a Kali
 run of this release. The updated package still requires a Kali rerun. No new
 CTF category or extraction/exploitation feature was added.
 
-## 0.1.0a1 — 2026-10-11
+## 0.1.0a1 (2026-10-11)
 
 First working alpha; Git tag `v0.1.0-alpha.1`.
 

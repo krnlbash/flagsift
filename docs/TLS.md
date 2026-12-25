@@ -84,7 +84,7 @@ is an identifier and can correlate runs using the same trust material.
 | Untrusted, expired, or wrong-host server certificate | Failed response, normally curl 60; `--strict` exits 1 after writing the report |
 | curl cannot read the prepared CA material | Failed response with curl 77 and an explicit trust-material error |
 | curl rejects a required option | Failed response, normally curl 2; no fallback |
-| Successful HTTPS response | Normal W001–W005 observations under the configured trust and scope |
+| Successful HTTPS response | Normal W001 to W005 observations under the configured trust and scope |
 
 `complete` remains a collector status, not a vulnerability or overall security
 verdict. Best-effort report redaction and hostile native-parser limitations still
@@ -100,7 +100,7 @@ The demo creates a disposable CA and matching loopback server certificate,
 starts a server on an OS-selected loopback port, then invokes the installed CLI
 with the CA and all optional probes. It cleans up the server and keys on normal
 exit. No public service is contacted or persistent trust store modified.
-It requires the OpenSSL CLI for fixture generation. Inspect `target.tls`, W001–W005
+It requires the OpenSSL CLI for fixture generation. Inspect `target.tls`, W001 to W005
 and the evidence links in the resulting report.
 
 The committed [HTTPS report](../examples/https-report/context.md) is actual output
