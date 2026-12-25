@@ -7,10 +7,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from wired2ai.cli import main
-from wired2ai.pcapng import UnsupportedPcapng, inspect_pcapng
-from wired2ai.report import Report
-from wired2ai.runner import Runner
+from flagsift.cli import main
+from flagsift.pcapng import UnsupportedPcapng, inspect_pcapng
+from flagsift.report import Report
+from flagsift.runner import Runner
 
 
 def pad(value):
@@ -217,7 +217,7 @@ class PcapngTests(unittest.TestCase):
         self.assertEqual(result["interface_count"], 0)
         self.assertEqual(result["inspected_bytes"], 28)
         self.assertTrue(result["scan_limited"])
-        with patch("wired2ai.pcapng.MAX_OPTIONS_TOTAL", 3):
+        with patch("flagsift.pcapng.MAX_OPTIONS_TOTAL", 3):
             result = inspect_pcapng(section() + interface(options=option(1, b"") * 2) * 2)
             self.assertEqual(result["interface_count"], 1)
             self.assertTrue(result["scan_limited"])

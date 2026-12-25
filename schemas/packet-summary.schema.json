@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "wired2ai F004 packet summary version 1",
+  "title": "flagsift F004 packet summary version 1",
   "type": "object",
   "additionalProperties": false,
   "properties": {

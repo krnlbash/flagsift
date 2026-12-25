@@ -10,11 +10,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
-from wired2ai.cli import main
-from wired2ai.report import Report
-from wired2ai.runner import Runner
-from wired2ai.soft404 import MAX_BODY_BYTES, MAX_TOKENS, compare_missing_responses
-from wired2ai.web import Response, collect_web, exposure_assessment
+from flagsift.cli import main
+from flagsift.report import Report
+from flagsift.runner import Runner
+from flagsift.soft404 import MAX_BODY_BYTES, MAX_TOKENS, compare_missing_responses
+from flagsift.web import Response, collect_web, exposure_assessment
 
 
 def sample(body=b"not found", *, path="missing-one", code=404, status="complete", content_type="text/plain", ref="E001"):
@@ -198,7 +198,7 @@ class FallbackHandler(BaseHTTPRequestHandler):
         self.server.seen.append(self.path)
         mode = self.path.split("/")[1]
         probe = self.path.endswith(("/.git/HEAD", "/.env"))
-        control = ".wired2ai-missing-" in self.path
+        control = ".flagsift-missing-" in self.path
         code, media, body = 404, "text/plain", b"not found"
         if self.path.endswith("/app/"):
             code, media, body = 200, "text/html", b"<title>Fallback fixture</title>"
@@ -280,7 +280,7 @@ class MissingPathIntegrationTests(unittest.TestCase):
             self.assertEqual(check["status"], "complete")
             self.assertEqual(check["data"]["git_head"]["classification"], "content_consistent_with_git_head")
             self.assertEqual(check["data"]["environment"]["classification"], "content_consistent_with_env")
-            missing = [path for path in self.server.seen if ".wired2ai-missing-" in path]
+            missing = [path for path in self.server.seen if ".flagsift-missing-" in path]
             self.assertEqual(len(set(missing)), 4)
             self.assertEqual(sum("/.git/" in path for path in missing), 2)
             self.assertEqual(sum(path.endswith(".env") for path in missing), 2)

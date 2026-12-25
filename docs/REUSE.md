@@ -6,11 +6,11 @@ execute its recorded commands or read its sibling `evidence/` directory.
 They do not require the native tools installed for fresh triage.
 
 ```bash
-wired2ai validate ./runs/crypto-01/report.json
-wired2ai validate ./runs/crypto-01/report.json --json
-wired2ai brief ./runs/crypto-01/report.json --out ./runs/crypto-brief
-wired2ai brief examples/jwks-report/report.json --checks K005 --markdown-kib 8 --out ./runs/jwks-brief
-wired2ai brief examples/jwks-report/report.json --order priority --markdown-kib 8 --out ./runs/jwks-priority
+flagsift validate ./runs/crypto-01/report.json
+flagsift validate ./runs/crypto-01/report.json --json
+flagsift brief ./runs/crypto-01/report.json --out ./runs/crypto-brief
+flagsift brief examples/jwks-report/report.json --checks K005 --markdown-kib 8 --out ./runs/jwks-brief
+flagsift brief examples/jwks-report/report.json --order priority --markdown-kib 8 --out ./runs/jwks-priority
 ```
 
 The output directory must be new. Input/output filesystem protections and the
@@ -19,8 +19,9 @@ never rewritten. Reading it can update its access time.
 
 ## What validation means
 
-The reader accepts envelope schema `0.1` from wired2ai producer versions
-`0.1.0a1`, `0.1.0a2`, `0.2.0a1`–`0.2.0a3`, `0.3.0a1`–`0.3.0a3` and `0.4.0a1`–`0.4.0a7`.
+The reader accepts envelope schema `0.1` from flagsift producer versions
+`0.1.0a1`, `0.1.0a2`, `0.2.0a1`–`0.2.0a3`, `0.3.0a1`–`0.3.0a3` `0.4.0a1`–`0.4.0a7`
+and `0.5.0a1`. Versions before 0.5.0a1 were named wired2ai; both names are accepted.
 Unknown schema or producer versions are refused rather than interpreted under
 an assumed future contract. This is a deliberately restricted import profile,
 not a general JSON Schema validator or a complete collector-data validator.
@@ -191,7 +192,7 @@ report cases at 8 KiB, including six negative controls. The committed
 [evaluation result](../examples/priority-evaluation.json) records both modes,
 marker retention, bands, bytes and inventory checks. These constructed cases
 exercise the policy under verbose preceding context; they are not a sample of
-real CTF workloads or evidence of analyst-time/LLM-accuracy improvement.
+real CTF workloads or evidence of analyst-time improvement.
 
 ```bash
 python examples/evaluate_briefs.py --out ./runs/brief-evaluation
@@ -204,9 +205,7 @@ paths are refused. Use the installed package or `PYTHONPATH=src`.
 
 ## Rendering limits
 
-The byte budget includes fences, headings and omission notices. It is not a
-model token budget. The new renderer makes no claim to improve an LLM's accuracy
-or protect it against prompt injection. No model call occurs.
+The byte budget includes fences, headings and omission notices.
 
 Output files use mode 0600 and the new directory uses 0700. Existing paths,
 including symlinks, are not overwritten. An operational write failure may leave

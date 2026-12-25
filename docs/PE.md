@@ -1,4 +1,4 @@
-# Static PE triage in 0.2.0a2
+# Static PE triage
 
 This phase expands Windows PE evidence within the existing Kali CLI. It reports
 declared image structure and useful leads without loading the image, resolving
@@ -8,8 +8,8 @@ the bounded parser, with their respective field and thunk widths.
 ## Try the synthetic example later
 
 ```bash
-.venv/bin/wired2ai triage examples/pe-demo.bin --category re --out ./runs/pe-demo
-.venv/bin/wired2ai triage examples/pe-demo.bin --category pwn --out ./runs/pe-pwn
+.venv/bin/flagsift triage examples/pe-demo.bin --category re --out ./runs/pe-demo
+.venv/bin/flagsift triage examples/pe-demo.bin --category pwn --out ./runs/pe-pwn
 ```
 
 Automatic selection also chooses RE for this MZ candidate. Keep the `.bin`
@@ -37,9 +37,9 @@ missing optional `file` identification changes C002 on other hosts.
 Regenerate either form at a new path without a compiler or network access:
 
 ```bash
-python3 examples/make_pe_demo.py /tmp/wired2ai-pe64.bin
-python3 examples/make_pe_demo.py /tmp/wired2ai-pe32.bin --bits 32
-sha256sum examples/pe-demo.bin /tmp/wired2ai-pe64.bin
+python3 examples/make_pe_demo.py /tmp/flagsift-pe64.bin
+python3 examples/make_pe_demo.py /tmp/flagsift-pe32.bin --bits 32
+sha256sum examples/pe-demo.bin /tmp/flagsift-pe64.bin
 ```
 
 The generator refuses existing destinations. The default 64-bit output is

@@ -10,10 +10,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from wired2ai.cli import main
-from wired2ai.pe import PEImage, UnsupportedPE
-from wired2ai.report import Report
-from wired2ai.runner import Runner
+from flagsift.cli import main
+from flagsift.pe import PEImage, UnsupportedPE
+from flagsift.report import Report
+from flagsift.runner import Runner
 
 # The file program is optional; strict mode reports its absence with exit 1.
 STRICT_OK = 0 if Runner.locate("file") else 1

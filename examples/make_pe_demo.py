@@ -1,7 +1,7 @@
 """Generate a deterministic PE metadata fixture; do not execute the result.
 
 Usage: python3 examples/make_pe_demo.py NEW_OUTPUT.bin [--bits 32|64]
-No compiler, network access, wired2ai import or third-party package is needed.
+No compiler, network access, flagsift import or third-party package is needed.
 The certificate entry is deliberately synthetic, not a valid signature.
 """
 
@@ -60,7 +60,7 @@ def image_bytes(bits=64):
     struct.pack_into("<III", data, 0x640, 0x1000, 0x2280, 0x1001)
     struct.pack_into("<II", data, 0x650, 0x22A0, 0x22B0)
     struct.pack_into("<HH", data, 0x658, 0, 1)
-    for offset, value in ((0x660, b"wired2ai-demo.dll\0"), (0x680, b"KERNEL32.Sleep\0"),
+    for offset, value in ((0x660, b"flagsift-demo.dll\0"), (0x680, b"KERNEL32.Sleep\0"),
                           (0x6A0, b"DemoEntry\0"), (0x6B0, b"ForwardedSleep\0")):
         data[offset:offset + len(value)] = value
     data.extend(struct.pack("<IHH", 12, 0x200, 2) + b"DEMO" + b"\0" * 4)

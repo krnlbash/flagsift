@@ -1,7 +1,7 @@
-"""Deterministic synthetic budget-pressure cases, not a human or LLM benchmark.
+"""Deterministic synthetic budget-pressure cases, not a real-world benchmark.
 
 Run with the installed package: python examples/evaluate_briefs.py [--out NEW_DIR]
-No native tools, target artifacts, external services or model calls are used.
+No native tools, target artifacts, or external services are used.
 """
 
 from __future__ import annotations
@@ -12,9 +12,9 @@ import json
 import os
 from pathlib import Path
 
-from wired2ai import __version__
-from wired2ai.report import Report, private_write
-from wired2ai.reuse import LoadedReport, parse_report, render_brief
+from flagsift import __version__
+from flagsift.report import Report, private_write
+from flagsift.reuse import LoadedReport, parse_report, render_brief
 
 
 def corpus() -> list[dict]:
@@ -78,14 +78,14 @@ def evaluate(output: Path | None = None) -> dict:
         rows.append(row)
     positives = [row for row in rows if row["expected_band"] != "context"]
     controls = [row for row in rows if row["expected_band"] == "context"]
-    result = {"wired2ai": __version__, "budget_bytes": 8192, "case_count": len(rows),
+    result = {"flagsift": __version__, "budget_bytes": 8192, "case_count": len(rows),
               "positive_cases": len(positives), "negative_controls": len(controls),
               "marker_retention": {mode: sum(row["modes"][mode]["marker_retained"] for row in positives) for mode in ("source", "priority")},
               "negative_controls_promoted": sum(row["actual_band"] != "context" for row in controls),
               "unexpected_bands": sum(row["actual_band"] != row["expected_band"] for row in rows),
               "all_inventories_visible": all(result["inventory_complete"] for row in rows for result in row["modes"].values()),
               "all_within_budget": all(result["bytes"] <= 8192 for row in rows for result in row["modes"].values()),
-              "scope": "Synthetic adversarial ordering cases with hand-labeled expectations; not independent real-CTF, analyst-time or LLM-accuracy evidence.",
+              "scope": "Synthetic adversarial ordering cases with hand-labeled expectations; not independent real-CTF or analyst-time evidence.",
               "cases": rows}
     if output is not None:
         private_write(output / "evaluation.json", json.dumps(result, indent=2) + "\n")

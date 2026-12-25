@@ -3,9 +3,9 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "wired2ai"
-version = "0.4.0a7"
-description = "Local CTF triage with traceable evidence for analysts and LLMs"
+name = "flagsift"
+version = "0.5.0a1"
+description = "CTF first-pass triage: finds flags, weak RSA, hidden data and layered encodings"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{name = "krnlbash"}]
@@ -19,9 +19,15 @@ classifiers = [
   "Topic :: Security",
 ]
 dependencies = []
+keywords = ["ctf", "ctf-tools", "forensics", "cryptography", "steganography", "reverse-engineering", "kali-linux"]
+
+[project.urls]
+Homepage = "https://github.com/krnlbash/flagsift"
+Issues = "https://github.com/krnlbash/flagsift/issues"
+Changelog = "https://github.com/krnlbash/flagsift/blob/main/CHANGELOG.md"
 
 [project.scripts]
-wired2ai = "wired2ai.cli:main"
+flagsift = "flagsift.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

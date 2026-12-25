@@ -10,10 +10,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from wired2ai.cli import main
-from wired2ai.priority import POLICY, order_checks, rank_check
-from wired2ai.reuse import ReuseError, load_report, render_brief, write_brief
-from wired2ai.runner import Runner
+from flagsift.cli import main
+from flagsift.priority import POLICY, order_checks, rank_check
+from flagsift.reuse import ReuseError, load_report, render_brief, write_brief
+from flagsift.runner import Runner
 from test_reuse import fixture, loaded
 
 ROOT = Path(__file__).resolve().parents[1]

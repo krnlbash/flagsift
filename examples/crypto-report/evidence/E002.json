@@ -5,13 +5,13 @@
     "--",
     "<private-workdir>/target.txt"
   ],
-  "status": "complete",
-  "returncode": 0,
-  "stdout": "ASCII text\n",
-  "stderr": "",
-  "duration_ms": 5,
+  "status": "unavailable",
+  "returncode": null,
+  "stdout": "",
+  "stderr": "Required tool is not installed: file",
+  "duration_ms": 0,
   "output_truncated": false,
   "id": "E002",
   "kind": "command",
-  "tool_version": "file-5.45"
+  "tool_version": "Required tool is not installed: file"
 }

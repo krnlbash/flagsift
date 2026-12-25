@@ -1,7 +1,7 @@
 """Write a deterministic, synthetic capture; never capture or send traffic.
 
 Usage: python3 examples/make_pcapng_demo.py NEW_OUTPUT.pcapng
-Existing files are refused. No wired2ai imports or third-party packages are used.
+Existing files are refused. No flagsift imports or third-party packages are used.
 """
 
 import argparse
@@ -43,7 +43,7 @@ def capture_bytes():
     second_idb = block(1, struct.pack("<HHI", 1, 0, 65535) + option(9, b"\x09") + option(0, b""))
     packets = []
     for identifier, ticks in ((0, 1700000000123456), (1, 1700000001123456789)):
-        packet = ethernet_packet(f"wired2ai synthetic packet {identifier + 1}".encode("ascii"))
+        packet = ethernet_packet(f"flagsift synthetic packet {identifier + 1}".encode("ascii"))
         fields = struct.pack("<IIIII", identifier, ticks >> 32, ticks & 0xFFFFFFFF, len(packet), len(packet))
         packets.append(block(6, fields + padded(packet)))
     return shb + first_idb + second_idb + b"".join(packets)

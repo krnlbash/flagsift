@@ -4,16 +4,16 @@
 
 | Command | Meaning |
 | --- | --- |
-| `wired2ai --version` | Show the package version |
-| `wired2ai validate REPORT.json [--json]` | Validate an existing supported report offline |
-| `wired2ai verify REPORT.json --evidence-dir PATH [--json]` | Compare expected evidence copies with embedded records, offline |
-| `wired2ai carve FILE --offset BYTES --length BYTES --out PATH [--max-file-mib N]` | Copy one explicit raw byte range with a provenance receipt |
-| `wired2ai brief REPORT.json --out PATH [--checks ID ...] [--markdown-kib N] [--order source\|priority] [--detail standard\|compact]` | Render selected observations into a new brief and receipt |
-| `wired2ai doctor [--json]` | Inspect Linux/Python and installed native tools |
-| `wired2ai triage FILE [--category auto\|pwn\|re\|crypto\|forensics]` | Snapshot a file and collect one category |
-| `wired2ai web URL [--probe-paths] [--ca-bundle FILE]` | Collect one explicitly supplied HTTP(S) endpoint |
+| `flagsift --version` | Show the package version |
+| `flagsift validate REPORT.json [--json]` | Validate an existing supported report offline |
+| `flagsift verify REPORT.json --evidence-dir PATH [--json]` | Compare expected evidence copies with embedded records, offline |
+| `flagsift carve FILE --offset BYTES --length BYTES --out PATH [--max-file-mib N]` | Copy one explicit raw byte range with a provenance receipt |
+| `flagsift brief REPORT.json --out PATH [--checks ID ...] [--markdown-kib N] [--order source\|priority] [--detail standard\|compact]` | Render selected observations into a new brief and receipt |
+| `flagsift doctor [--json]` | Inspect Linux/Python and installed native tools |
+| `flagsift triage FILE [--category auto\|pwn\|re\|crypto\|forensics]` | Snapshot a file and collect one category |
+| `flagsift web URL [--probe-paths] [--ca-bundle FILE]` | Collect one explicitly supplied HTTP(S) endpoint |
 
-No "deep" profile, plugin loader, daemon, remote model connection or automatic
+No "deep" profile, plugin loader, daemon, remote service or automatic
 exploit mode exists in this alpha. Web is a separate command because it performs
 network I/O; file triage does not intentionally request a network resource.
 

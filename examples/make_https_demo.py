@@ -1,7 +1,7 @@
 """Generate disposable certificates, serve loopback HTTPS and save a real report.
 
 Usage: python examples/make_https_demo.py --out runs/https-demo
-Requires an installed wired2ai package and the OpenSSL/curl command-line tools.
+Requires an installed flagsift package and the OpenSSL/curl command-line tools.
 Certificates and private keys stay in a private temporary directory and are
 removed on normal exit. The HTTPS server accepts only loopback connections.
 """
@@ -16,8 +16,8 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from wired2ai.cli import main
-from wired2ai.runner import Runner
+from flagsift.cli import main
+from flagsift.runner import Runner
 
 
 class DemoHandler(BaseHTTPRequestHandler):
@@ -53,7 +53,7 @@ class DemoServer(ThreadingHTTPServer):
 def run_demo(output: Path) -> int:
     if output.exists() or output.is_symlink():
         raise ValueError("Choose a new output directory")
-    with tempfile.TemporaryDirectory(prefix="wired2ai-https-demo-") as directory:
+    with tempfile.TemporaryDirectory(prefix="flagsift-https-demo-") as directory:
         root, runner = Path(directory), Runner(timeout=15, max_output=8192)
 
         def generate(*args):
@@ -62,7 +62,7 @@ def run_demo(output: Path) -> int:
                 raise ValueError("Demo certificate generation failed; check the OpenSSL installation")
 
         generate("req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes",
-                 "-days", "1", "-subj", "/CN=wired2ai disposable demo CA",
+                 "-days", "1", "-subj", "/CN=flagsift disposable demo CA",
                  "-addext", "basicConstraints=critical,CA:TRUE", "-addext", "keyUsage=critical,keyCertSign,cRLSign",
                  "-keyout", root / "ca.key", "-out", root / "ca.pem")
         generate("req", "-new", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes",

@@ -1,11 +1,11 @@
 {
   "schema_version": "0.1",
   "tool": {
-    "name": "wired2ai",
-    "version": "0.4.0a1"
+    "name": "flagsift",
+    "version": "0.5.0a1"
   },
   "category": "crypto",
-  "started_at": "2026-10-24T07:18:09.335036+00:00",
+  "started_at": "2026-12-25T05:27:28.099845+00:00",
   "target": {
     "kind": "file",
     "name": "jwks-demo.json",
@@ -13,11 +13,11 @@
     "sha256": "ae32ab379e80fb90b5a4ee1f3b794dd9e149d5109bb4f74eef8f56c5f425dc59",
     "hash_scope": "complete snapshot",
     "format_hint": "json",
-    "source_mtime_ns": 1792771009222974488,
-    "source_ctime_ns": 1792825298954652431,
+    "source_mtime_ns": 1798176439000000000,
+    "source_ctime_ns": 1798176441659183851,
     "ctime_meaning": "inode change time, not creation time",
     "private_key_marker": false,
-    "category_selection": "explicit"
+    "category_selection": "heuristic; override with --category"
   },
   "limits": {
     "timeout_seconds_per_process": 10,
@@ -25,7 +25,9 @@
     "markdown_bytes": 32768,
     "target_execution": false,
     "isolation": "private snapshot and bounded subprocesses; not a sandbox",
-    "max_file_bytes": 33554432
+    "max_file_bytes": 33554432,
+    "flag_formats": [],
+    "zip_member_search": false
   },
   "checks": [
     {
@@ -43,8 +45,8 @@
         "sha256": "ae32ab379e80fb90b5a4ee1f3b794dd9e149d5109bb4f74eef8f56c5f425dc59",
         "hash_scope": "complete snapshot",
         "format_hint": "json",
-        "source_mtime_ns": 1792771009222974488,
-        "source_ctime_ns": 1792825298954652431,
+        "source_mtime_ns": 1798176439000000000,
+        "source_ctime_ns": 1798176441659183851,
         "ctime_meaning": "inode change time, not creation time",
         "private_key_marker": false
       }
@@ -84,6 +86,16 @@
       "data": {}
     },
     {
+      "id": "C005",
+      "title": "Flag patterns and layered decoding",
+      "status": "skipped",
+      "notes": [
+        "JSON export guard: encoded values may contain private or symmetric key material."
+      ],
+      "evidence_ids": [],
+      "data": {}
+    },
+    {
       "id": "K001",
       "title": "Byte distribution",
       "status": "complete",
@@ -108,6 +120,16 @@
       "status": "skipped",
       "notes": [
         "JSON export guard: arbitrary encoded values and decoded previews are suppressed."
+      ],
+      "evidence_ids": [],
+      "data": {}
+    },
+    {
+      "id": "K006",
+      "title": "Bounded weak-RSA attempts",
+      "status": "skipped",
+      "notes": [
+        "JWK or unadmitted JSON: no key recovery is attempted."
       ],
       "evidence_ids": [],
       "data": {}

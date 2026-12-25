@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "wired2ai report envelope 0.1",
+  "title": "flagsift report envelope 0.1",
   "type": "object",
   "required": ["schema_version", "tool", "category", "started_at", "target", "limits", "checks", "evidence", "handling"],
   "additionalProperties": false,
@@ -8,7 +8,7 @@
     "schema_version": {"const": "0.1"},
     "tool": {
       "type": "object", "required": ["name", "version"], "additionalProperties": false,
-      "properties": {"name": {"const": "wired2ai"}, "version": {"type": "string"}}
+      "properties": {"name": {"enum": ["flagsift", "wired2ai"]}, "version": {"type": "string"}}
     },
     "category": {"enum": ["web", "pwn", "re", "crypto", "forensics"]},
     "started_at": {"type": "string", "format": "date-time"},

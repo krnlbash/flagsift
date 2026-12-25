@@ -1,7 +1,7 @@
 {
   "id": "E001",
   "kind": "file_snapshot",
-  "sha256": "75fd4e7286fcd72661349added0bb6530dd6f20a754a114680c1c84a5a4ab1eb",
+  "sha256": "704b7f9bd3352b537550a08bd0e3ae5f2754859a340dbec618a112417563b6f2",
   "size_bytes": 3105,
   "method": "complete private snapshot; hashlib.sha256"
 }

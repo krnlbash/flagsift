@@ -11,10 +11,10 @@ import struct
 import zipfile
 import zlib
 
-TAIL = b"WIRED2AI_ZIP_DEMO_TAIL\n"
+TAIL = b"FLAGSIFT_ZIP_DEMO_TAIL\n"
 
 
-def zip_bytes(members=(("notes/readme.txt", b"Harmless wired2ai ZIP demo.\n"), ("marker.txt", b"SYNTHETIC_MARKER\n"))) -> bytes:
+def zip_bytes(members=(("notes/readme.txt", b"Harmless flagsift ZIP demo.\n"), ("marker.txt", b"SYNTHETIC_MARKER\n"))) -> bytes:
     stream = io.BytesIO()
     with zipfile.ZipFile(stream, "w", zipfile.ZIP_STORED) as archive:
         for name, body in members:
@@ -45,9 +45,9 @@ def cases() -> dict[str, bytes]:
 
 def evaluate() -> dict:
     """Run only the built-in parsers in memory; no collectors or extraction."""
-    from wired2ai import __version__
-    from wired2ai.files import identify
-    from wired2ai.forensics import find_embedded_zip, inspect_whole_zip
+    from flagsift import __version__
+    from flagsift.files import identify
+    from flagsift.forensics import find_embedded_zip, inspect_whole_zip
     rows = []
     for name, data in cases().items():
         try:
@@ -58,7 +58,7 @@ def evaluate() -> dict:
         rows.append({"name": name, "size_bytes": len(data), "format_hint": identify(data), "whole_file_parser": whole,
                      "located": {"entry_names": [row["name"] for row in located["entries"]], "layout": located["layout"],
                                  "anomalies": located["anomalies"], "notes": notes}})
-    return {"wired2ai": __version__, "scope": "Constructed inputs; built-in parsers only, not a collection report.", "cases": rows}
+    return {"flagsift": __version__, "scope": "Constructed inputs; built-in parsers only, not a collection report.", "cases": rows}
 
 
 def write_inputs(output: Path) -> None:

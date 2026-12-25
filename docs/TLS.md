@@ -5,7 +5,7 @@ bundle. This is useful for permitted CTF/lab servers whose certificates are
 signed by a private CA. The option does not disable peer or hostname verification.
 
 ```bash
-.venv/bin/wired2ai web 'https://ctf.lab/app/' \
+.venv/bin/flagsift web 'https://ctf.lab/app/' \
   --ca-bundle ./lab-ca.pem --probe-paths --out ./runs/https-01
 ```
 

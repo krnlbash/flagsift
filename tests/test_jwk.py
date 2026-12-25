@@ -9,11 +9,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from wired2ai.cli import main
-from wired2ai.crypto import encoding_candidates, rsa_parameters
-from wired2ai.jwk import (MAX_DELIMITERS, MAX_DEPTH, MAX_JSON_BYTES, MAX_KEYS,
+from flagsift.cli import main
+from flagsift.crypto import encoding_candidates, rsa_parameters
+from flagsift.jwk import (MAX_DELIMITERS, MAX_DEPTH, MAX_JSON_BYTES, MAX_KEYS,
                           MAX_STRING_CHARS, inspect_jwk, public_uint)
-from wired2ai.runner import Runner
+from flagsift.runner import Runner
 
 
 def uint(value):

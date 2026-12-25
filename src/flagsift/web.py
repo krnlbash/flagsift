@@ -164,7 +164,7 @@ class WebClient:
             args = ["curl", "--disable", "--silent", "--show-error", "--include", "--globoff",
                     "--proto", "=http,https", "--noproxy", "*", "--max-time", str(self.runner.timeout),
                     "--connect-timeout", str(min(5, self.runner.timeout)), "--max-filesize", str(self.runner.max_output),
-                    "--header", "Accept-Encoding: identity", "--user-agent", f"wired2ai/{__version__}"]
+                    "--header", "Accept-Encoding: identity", "--user-agent", f"flagsift/{__version__}"]
             if self.ca_bundle:
                 args.extend(["--cacert", str(self.ca_bundle.path), "--capath", str(self.ca_bundle.empty_directory),
                              "--no-ca-native"])
@@ -371,7 +371,7 @@ def collect_web(report: Report, target: str, runner: Runner, workdir: Path, prob
         for kind, label, probe_path in (("git", "git_head", ".git/HEAD"), ("env", "environment", ".env")):
             controls = []
             for index in range(2):
-                name = ".wired2ai-missing-" + secrets.token_hex(16)
+                name = ".flagsift-missing-" + secrets.token_hex(16)
                 path = ".git/" + name if kind == "git" else name + ".env"
                 control = client.get(urljoin(client.base, path), follow=False)
                 controls.append(control)

@@ -11,15 +11,15 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-from wired2ai import ziplayout
-from wired2ai.carve import carve_range
-from wired2ai.cli import main
-from wired2ai.compact import compact_check
-from wired2ai.files import identify
-from wired2ai.forensics import collect_forensics, find_embedded_zip, inspect_png, inspect_whole_zip, inspect_zip
-from wired2ai.priority import rank_check
-from wired2ai.report import Report
-from wired2ai.reuse import load_report
+from flagsift import ziplayout
+from flagsift.carve import carve_range
+from flagsift.cli import main
+from flagsift.compact import compact_check
+from flagsift.files import identify
+from flagsift.forensics import collect_forensics, find_embedded_zip, inspect_png, inspect_whole_zip, inspect_zip
+from flagsift.priority import rank_check
+from flagsift.report import Report
+from flagsift.reuse import load_report
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO = runpy.run_path(str(ROOT / "examples/make_zip_demo.py"))
@@ -261,7 +261,7 @@ class CollectorTests(unittest.TestCase):
         capture = b"\xd4\xc3\xb2\xa1" + struct.pack("<HHiiII", 2, 4, 0, 0, 65535, 1)
         capture += struct.pack("<IIII", 1, 0, len(archive), len(archive)) + archive
         for data, hint in ((capture, "pcap"), (b"{}" + archive, "json")):
-            with self.subTest(hint=hint), patch("wired2ai.forensics.find_embedded_zip", side_effect=AssertionError):
+            with self.subTest(hint=hint), patch("flagsift.forensics.find_embedded_zip", side_effect=AssertionError):
                 report, _ = triage(data, hint)
                 self.assertNotIn("PAYLOAD_NAME", json.dumps(report.to_dict()))
 
@@ -289,8 +289,8 @@ class DemoTests(unittest.TestCase):
     def test_committed_evaluation_matches_current_parsers(self):
         saved = json.loads((ROOT / "examples/zip-evaluation.json").read_text(encoding="utf-8"))
         current = json.loads(json.dumps(DEMO["evaluate"]()))
-        self.assertEqual(saved.pop("wired2ai"), "0.4.0a6")
-        current.pop("wired2ai")
+        self.assertEqual(saved.pop("flagsift"), "0.5.0a1")
+        current.pop("flagsift")
         self.assertEqual(saved, current)
 
     def test_committed_png_matches_generator(self):

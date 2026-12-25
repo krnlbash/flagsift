@@ -15,11 +15,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from wired2ai.cli import main, parser
-from wired2ai.report import Report
-from wired2ai.runner import CommandResult, Runner
-from wired2ai.tls import MAX_CA_BYTES, certificate_count, prepare_ca_bundle
-from wired2ai.web import WebClient, collect_web
+from flagsift.cli import main, parser
+from flagsift.report import Report
+from flagsift.runner import CommandResult, Runner
+from flagsift.tls import MAX_CA_BYTES, certificate_count, prepare_ca_bundle
+from flagsift.web import WebClient, collect_web
 from test_web import FixtureHandler, TLSFixtureServer
 
 
@@ -31,11 +31,11 @@ def setUpModule():
     global fixtures, root
     if not shutil.which("openssl"):
         return
-    fixtures = tempfile.TemporaryDirectory(prefix="wired2ai-tls-tests-")
+    fixtures = tempfile.TemporaryDirectory(prefix="flagsift-tls-tests-")
     root = Path(fixtures.name)
     for name in ("root", "unrelated"):
         openssl("req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256",
-                "-nodes", "-days", "2", "-subj", f"/CN=wired2ai {name} fixture",
+                "-nodes", "-days", "2", "-subj", f"/CN=flagsift {name} fixture",
                 "-addext", "basicConstraints=critical,CA:TRUE", "-addext", "keyUsage=critical,keyCertSign,cRLSign",
                 "-keyout", root / f"{name}.key", "-out", root / f"{name}.pem")
     openssl("req", "-new", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes",
@@ -152,7 +152,7 @@ class CABundleTests(unittest.TestCase):
                     prepare_ca_bundle(source, work)
 
     def test_http_target_rejects_ca_option_before_open_or_request(self):
-        with tempfile.TemporaryDirectory() as directory, patch("wired2ai.web.prepare_ca_bundle") as prepare, patch.object(Runner, "run") as run:
+        with tempfile.TemporaryDirectory() as directory, patch("flagsift.web.prepare_ca_bundle") as prepare, patch.object(Runner, "run") as run:
             with self.assertRaisesRegex(ValueError, "requires an HTTPS"):
                 WebClient("http://fixture.invalid/", Report("web", {}, {}), Runner(), Path(directory), ca_bundle=root / "root.pem")
             prepare.assert_not_called()

@@ -1,7 +1,7 @@
 """Write a synthetic Ethernet PCAP for header triage; no traffic is sent.
 
 Usage: python3 examples/make_packet_demo.py NEW_OUTPUT.pcap
-No wired2ai imports or third-party packages. Existing paths are refused.
+No flagsift imports or third-party packages. Existing paths are refused.
 """
 import argparse
 import struct

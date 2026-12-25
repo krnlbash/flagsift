@@ -1,14 +1,14 @@
 {
   "schema_version": "0.1",
   "tool": {
-    "name": "wired2ai",
-    "version": "0.4.0a1"
+    "name": "flagsift",
+    "version": "0.5.0a1"
   },
   "category": "web",
-  "started_at": "2026-10-24T07:18:09.455464+00:00",
+  "started_at": "2026-12-25T05:27:28.777819+00:00",
   "target": {
     "kind": "url",
-    "url": "https://127.0.0.1:36477/app/",
+    "url": "https://127.0.0.1:35995/app/",
     "tls": {
       "mode": "custom_ca_bundle",
       "certificate_verification_requested": true,
@@ -16,7 +16,7 @@
       "scope": "every HTTPS request, including allowed redirects and probes",
       "note": "Trust configuration only; loading certificates does not verify a peer. Consult each HTTP response result.",
       "bundle": {
-        "sha256": "28ff48d7ccc3f434bd99fcc7d0386b41d4324e6d60e1cca4c0b76828021b6ce8",
+        "sha256": "db5f79ed8ad53e4705252c9a71c9ae9b9539d5e65d5ecae3ac6a01a443bb86b4",
         "size_bytes": 603,
         "certificate_blocks": 1,
         "hash_scope": "complete certificate-only PEM snapshot"
@@ -28,7 +28,7 @@
     "scope_origin": [
       "https",
       "127.0.0.1",
-      36477
+      35995
     ],
     "scope_directory": "/app/",
     "probe_paths_enabled": true
@@ -53,7 +53,7 @@
         "E002"
       ],
       "data": {
-        "final_url": "https://127.0.0.1:36477/app/",
+        "final_url": "https://127.0.0.1:35995/app/",
         "http_status": 200,
         "note": ""
       }
@@ -72,7 +72,7 @@
       "data": {
         "selected_headers": {
           "content-type": "text/html",
-          "server": "BaseHTTP/0.6 Python/3.12.14"
+          "server": "BaseHTTP/0.6 Python/3.14.11"
         },
         "unobserved_headers": [
           "content-security-policy",
@@ -279,7 +279,7 @@
       "scope": "every HTTPS request, including allowed redirects and probes",
       "note": "Trust configuration only; loading certificates does not verify a peer. Consult each HTTP response result.",
       "bundle": {
-        "sha256": "28ff48d7ccc3f434bd99fcc7d0386b41d4324e6d60e1cca4c0b76828021b6ce8",
+        "sha256": "db5f79ed8ad53e4705252c9a71c9ae9b9539d5e65d5ecae3ac6a01a443bb86b4",
         "size_bytes": 603,
         "certificate_blocks": 1,
         "hash_scope": "complete certificate-only PEM snapshot"
@@ -291,18 +291,18 @@
       "id": "E002",
       "kind": "http_response",
       "method": "GET",
-      "url": "https://127.0.0.1:36477/app/",
-      "tool_version": "curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.7",
+      "url": "https://127.0.0.1:35995/app/",
+      "tool_version": "curl 8.21.0 (x86_64-pc-linux-gnu) libcurl/8.21.0 OpenSSL/3.6.3 zlib/1.3.2 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.23.3 libssh2/1.11.1 nghttp2/1.70.0 ngtcp2/1.24.0 nghttp3/1.17.0 mit-krb5/1.22.1 OpenLDAP/2.6.14",
       "status": "complete",
       "http_status": 200,
       "headers": [
         [
           "server",
-          "BaseHTTP/0.6 Python/3.12.14"
+          "BaseHTTP/0.6 Python/3.14.11"
         ],
         [
           "date",
-          "Sat, 24 Oct 2026 07:18:09 GMT"
+          "Fri, 25 Dec 2026 05:27:28 GMT"
         ],
         [
           "content-type",
@@ -316,7 +316,7 @@
       "body_excerpt_bytes": 117,
       "body_excerpt_sha256": "54b43bf53a2cfcfc76f9b367b53f4a4df2ef3b8fdc7ff2c9e6f6bcfa46cebc7a",
       "body_complete": true,
-      "duration_ms": 8,
+      "duration_ms": 13,
       "returncode": 0,
       "error": "",
       "http_parse_error": "",
@@ -329,18 +329,18 @@
       "id": "E003",
       "kind": "http_response",
       "method": "GET",
-      "url": "https://127.0.0.1:36477/app/robots.txt",
-      "tool_version": "curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.7",
+      "url": "https://127.0.0.1:35995/app/robots.txt",
+      "tool_version": "curl 8.21.0 (x86_64-pc-linux-gnu) libcurl/8.21.0 OpenSSL/3.6.3 zlib/1.3.2 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.23.3 libssh2/1.11.1 nghttp2/1.70.0 ngtcp2/1.24.0 nghttp3/1.17.0 mit-krb5/1.22.1 OpenLDAP/2.6.14",
       "status": "complete",
       "http_status": 200,
       "headers": [
         [
           "server",
-          "BaseHTTP/0.6 Python/3.12.14"
+          "BaseHTTP/0.6 Python/3.14.11"
         ],
         [
           "date",
-          "Sat, 24 Oct 2026 07:18:09 GMT"
+          "Fri, 25 Dec 2026 05:27:28 GMT"
         ],
         [
           "content-type",
@@ -354,7 +354,7 @@
       "body_excerpt_bytes": 37,
       "body_excerpt_sha256": "63507138d4516e9718c31f6d3194f04c0defd4c9484753bd4e92559840dd72d0",
       "body_complete": true,
-      "duration_ms": 9,
+      "duration_ms": 12,
       "returncode": 0,
       "error": "",
       "http_parse_error": "",
@@ -367,18 +367,18 @@
       "id": "E004",
       "kind": "http_response",
       "method": "GET",
-      "url": "https://127.0.0.1:36477/app/.git/.wired2ai-missing-c8c12179728dad5aa304673c4b45d6be",
-      "tool_version": "curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.7",
+      "url": "https://127.0.0.1:35995/app/.git/.flagsift-missing-b09f7b99ecb7b039bd7619fa5d14140e",
+      "tool_version": "curl 8.21.0 (x86_64-pc-linux-gnu) libcurl/8.21.0 OpenSSL/3.6.3 zlib/1.3.2 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.23.3 libssh2/1.11.1 nghttp2/1.70.0 ngtcp2/1.24.0 nghttp3/1.17.0 mit-krb5/1.22.1 OpenLDAP/2.6.14",
       "status": "complete",
       "http_status": 404,
       "headers": [
         [
           "server",
-          "BaseHTTP/0.6 Python/3.12.14"
+          "BaseHTTP/0.6 Python/3.14.11"
         ],
         [
           "date",
-          "Sat, 24 Oct 2026 07:18:09 GMT"
+          "Fri, 25 Dec 2026 05:27:28 GMT"
         ],
         [
           "content-type",
@@ -392,7 +392,7 @@
       "body_excerpt_bytes": 18,
       "body_excerpt_sha256": "055dba095b340ea1d800c7e64e23cea68004038378df60bbeed3774f67e815d5",
       "body_complete": true,
-      "duration_ms": 8,
+      "duration_ms": 12,
       "returncode": 0,
       "error": "",
       "http_parse_error": "",
@@ -405,18 +405,18 @@
       "id": "E005",
       "kind": "http_response",
       "method": "GET",
-      "url": "https://127.0.0.1:36477/app/.git/.wired2ai-missing-38219f2522a3f22c4b47bd6d0e5e8ec9",
-      "tool_version": "curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.7",
+      "url": "https://127.0.0.1:35995/app/.git/.flagsift-missing-2af6744c292faa4da5e16774ebc134cb",
+      "tool_version": "curl 8.21.0 (x86_64-pc-linux-gnu) libcurl/8.21.0 OpenSSL/3.6.3 zlib/1.3.2 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.23.3 libssh2/1.11.1 nghttp2/1.70.0 ngtcp2/1.24.0 nghttp3/1.17.0 mit-krb5/1.22.1 OpenLDAP/2.6.14",
       "status": "complete",
       "http_status": 404,
       "headers": [
         [
           "server",
-          "BaseHTTP/0.6 Python/3.12.14"
+          "BaseHTTP/0.6 Python/3.14.11"
         ],
         [
           "date",
-          "Sat, 24 Oct 2026 07:18:09 GMT"
+          "Fri, 25 Dec 2026 05:27:28 GMT"
         ],
         [
           "content-type",
@@ -430,7 +430,7 @@
       "body_excerpt_bytes": 18,
       "body_excerpt_sha256": "055dba095b340ea1d800c7e64e23cea68004038378df60bbeed3774f67e815d5",
       "body_complete": true,
-      "duration_ms": 8,
+      "duration_ms": 10,
       "returncode": 0,
       "error": "",
       "http_parse_error": "",
@@ -443,18 +443,18 @@
       "id": "E006",
       "kind": "http_response",
       "method": "GET",
-      "url": "https://127.0.0.1:36477/app/.git/HEAD",
-      "tool_version": "curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.7",
+      "url": "https://127.0.0.1:35995/app/.git/HEAD",
+      "tool_version": "curl 8.21.0 (x86_64-pc-linux-gnu) libcurl/8.21.0 OpenSSL/3.6.3 zlib/1.3.2 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.23.3 libssh2/1.11.1 nghttp2/1.70.0 ngtcp2/1.24.0 nghttp3/1.17.0 mit-krb5/1.22.1 OpenLDAP/2.6.14",
       "status": "complete",
       "http_status": 200,
       "headers": [
         [
           "server",
-          "BaseHTTP/0.6 Python/3.12.14"
+          "BaseHTTP/0.6 Python/3.14.11"
         ],
         [
           "date",
-          "Sat, 24 Oct 2026 07:18:09 GMT"
+          "Fri, 25 Dec 2026 05:27:28 GMT"
         ],
         [
           "content-type",
@@ -468,7 +468,7 @@
       "body_excerpt_bytes": 21,
       "body_excerpt_sha256": "28d25bf82af4c0e2b72f50959b2beb859e3e60b9630a5e8c603dad4ddb2b6e80",
       "body_complete": true,
-      "duration_ms": 9,
+      "duration_ms": 11,
       "returncode": 0,
       "error": "",
       "http_parse_error": "",
@@ -481,18 +481,18 @@
       "id": "E007",
       "kind": "http_response",
       "method": "GET",
-      "url": "https://127.0.0.1:36477/app/.wired2ai-missing-0186be4cf63a25ef689b90f5db051115.env",
-      "tool_version": "curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.7",
+      "url": "https://127.0.0.1:35995/app/.flagsift-missing-9b0c4677b0a5987d06da48d87539748e.env",
+      "tool_version": "curl 8.21.0 (x86_64-pc-linux-gnu) libcurl/8.21.0 OpenSSL/3.6.3 zlib/1.3.2 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.23.3 libssh2/1.11.1 nghttp2/1.70.0 ngtcp2/1.24.0 nghttp3/1.17.0 mit-krb5/1.22.1 OpenLDAP/2.6.14",
       "status": "complete",
       "http_status": 404,
       "headers": [
         [
           "server",
-          "BaseHTTP/0.6 Python/3.12.14"
+          "BaseHTTP/0.6 Python/3.14.11"
         ],
         [
           "date",
-          "Sat, 24 Oct 2026 07:18:09 GMT"
+          "Fri, 25 Dec 2026 05:27:28 GMT"
         ],
         [
           "content-type",
@@ -506,7 +506,7 @@
       "body_excerpt_bytes": 18,
       "body_excerpt_sha256": "055dba095b340ea1d800c7e64e23cea68004038378df60bbeed3774f67e815d5",
       "body_complete": true,
-      "duration_ms": 8,
+      "duration_ms": 11,
       "returncode": 0,
       "error": "",
       "http_parse_error": "",
@@ -519,18 +519,18 @@
       "id": "E008",
       "kind": "http_response",
       "method": "GET",
-      "url": "https://127.0.0.1:36477/app/.wired2ai-missing-62b33bac286a9568b1fe03ec2cd8007d.env",
-      "tool_version": "curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.7",
+      "url": "https://127.0.0.1:35995/app/.flagsift-missing-a94df1ac1526569a2a2ee8017756bc74.env",
+      "tool_version": "curl 8.21.0 (x86_64-pc-linux-gnu) libcurl/8.21.0 OpenSSL/3.6.3 zlib/1.3.2 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.23.3 libssh2/1.11.1 nghttp2/1.70.0 ngtcp2/1.24.0 nghttp3/1.17.0 mit-krb5/1.22.1 OpenLDAP/2.6.14",
       "status": "complete",
       "http_status": 404,
       "headers": [
         [
           "server",
-          "BaseHTTP/0.6 Python/3.12.14"
+          "BaseHTTP/0.6 Python/3.14.11"
         ],
         [
           "date",
-          "Sat, 24 Oct 2026 07:18:09 GMT"
+          "Fri, 25 Dec 2026 05:27:28 GMT"
         ],
         [
           "content-type",
@@ -544,7 +544,7 @@
       "body_excerpt_bytes": 18,
       "body_excerpt_sha256": "055dba095b340ea1d800c7e64e23cea68004038378df60bbeed3774f67e815d5",
       "body_complete": true,
-      "duration_ms": 8,
+      "duration_ms": 10,
       "returncode": 0,
       "error": "",
       "http_parse_error": "",
@@ -557,18 +557,18 @@
       "id": "E009",
       "kind": "http_response",
       "method": "GET",
-      "url": "https://127.0.0.1:36477/app/.env",
-      "tool_version": "curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.7",
+      "url": "https://127.0.0.1:35995/app/.env",
+      "tool_version": "curl 8.21.0 (x86_64-pc-linux-gnu) libcurl/8.21.0 OpenSSL/3.6.3 zlib/1.3.2 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.23.3 libssh2/1.11.1 nghttp2/1.70.0 ngtcp2/1.24.0 nghttp3/1.17.0 mit-krb5/1.22.1 OpenLDAP/2.6.14",
       "status": "complete",
       "http_status": 200,
       "headers": [
         [
           "server",
-          "BaseHTTP/0.6 Python/3.12.14"
+          "BaseHTTP/0.6 Python/3.14.11"
         ],
         [
           "date",
-          "Sat, 24 Oct 2026 07:18:09 GMT"
+          "Fri, 25 Dec 2026 05:27:28 GMT"
         ],
         [
           "content-type",
@@ -582,7 +582,7 @@
       "body_excerpt_bytes": 26,
       "body_excerpt_sha256": "6e28f41ebab69cd62e097facdafc979626bfece1519a425051504431dc73993c",
       "body_complete": true,
-      "duration_ms": 7,
+      "duration_ms": 11,
       "returncode": 0,
       "error": "",
       "http_parse_error": "",

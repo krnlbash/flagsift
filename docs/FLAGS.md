@@ -1,16 +1,16 @@
 # Finding flags and hidden data
 
-Version 0.4.0a7 adds checks aimed at common beginner and intermediate CTF tasks.
+These checks target common beginner and intermediate CTF tasks.
 Possible flags are printed when `triage` finishes and appear first in `context.md`.
 
 ```bash
-wired2ai triage challenge.bin
-wired2ai triage challenge.bin --flag-format picoCTF
-wired2ai triage archive.zip --deep
+flagsift triage challenge.bin
+flagsift triage challenge.bin --flag-format picoCTF
+flagsift triage archive.zip --deep
 ```
 
-A candidate is a **pattern match, not a verified answer**. Decoys and examples in
-prompts match too. `strong` means the name and body fit the pattern well; `weak`
+A candidate is a **pattern match, not a verified answer**. Decoys and quoted
+examples match too. `strong` means the name and body fit the pattern well; `weak`
 covers placeholders such as `flag{...}` and short coincidental names.
 
 ## What runs
@@ -85,7 +85,7 @@ python examples/make_practice.py --evaluate
 ```
 
 The generator creates 16 files with known flags and four decoys. In
-[practice-results.json](../examples/practice-results.json), 0.4.0a7 found all 16 flags
+[practice-results.json](../examples/practice-results.json), 0.5.0a1 found all 16 flags
 and reported no strong candidate for a decoy. These files were built to match the
 implemented techniques, so this checks that features work. **It does not predict
 success on real challenges.** See [VALIDATION.md](VALIDATION.md).

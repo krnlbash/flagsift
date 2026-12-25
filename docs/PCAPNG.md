@@ -1,4 +1,4 @@
-# PCAPNG triage in 0.2.0a1
+# PCAPNG triage
 
 The first forensics expansion turns supported PCAPNG structure into bounded
 evidence. It is useful for establishing what a capture contains before opening
@@ -11,7 +11,7 @@ header subset. No packet bodies, addresses or names are exported.
 ## Run the included example
 
 ```bash
-.venv/bin/wired2ai triage examples/pcapng-demo.pcapng --out ./runs/pcapng-demo
+.venv/bin/flagsift triage examples/pcapng-demo.pcapng --out ./runs/pcapng-demo
 ```
 
 Automatic category selection recognizes the signature. An explicit
@@ -29,8 +29,8 @@ values, not observations from a real network.
 Recreate the file at a new path and compare its SHA-256 with the included file:
 
 ```bash
-python3 examples/make_pcapng_demo.py /tmp/wired2ai-demo.pcapng
-sha256sum examples/pcapng-demo.pcapng /tmp/wired2ai-demo.pcapng
+python3 examples/make_pcapng_demo.py /tmp/flagsift-demo.pcapng
+sha256sum examples/pcapng-demo.pcapng /tmp/flagsift-demo.pcapng
 ```
 
 The generator refuses an existing destination. The committed

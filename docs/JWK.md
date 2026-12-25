@@ -6,7 +6,7 @@ JSON paths. E001 identifies the complete snapshot that supplied those fields.
 It makes no network requests and adds no third-party runtime dependency.
 
 ```bash
-wired2ai triage examples/jwks-demo.json --category crypto --out ./runs/jwks-01
+flagsift triage examples/jwks-demo.json --category crypto --out ./runs/jwks-01
 ```
 
 The example contains two deliberately tiny public RSA pairs. K005 completes,

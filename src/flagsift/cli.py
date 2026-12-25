@@ -1,4 +1,4 @@
-"""Command-line interface for wired2ai."""
+"""Command-line interface for flagsift."""
 
 from __future__ import annotations
 
@@ -63,8 +63,8 @@ def byte_count(low: int, high: int):
 
 
 def parser() -> argparse.ArgumentParser:
-    root = argparse.ArgumentParser(description="Local CTF triage: traceable evidence for analysts and LLMs.")
-    root.add_argument("--version", action="version", version=f"wired2ai {__version__}")
+    root = argparse.ArgumentParser(description="CTF first-pass triage: finds flags, weak RSA, hidden data and layered encodings.")
+    root.add_argument("--version", action="version", version=f"flagsift {__version__}")
     commands = root.add_subparsers(dest="command", required=True)
     doctor = commands.add_parser("doctor", help="Show the host and optional native tools")
     doctor.add_argument("--json", action="store_true", help="Emit machine-readable diagnostics")
@@ -114,16 +114,16 @@ def parser() -> argparse.ArgumentParser:
 
 def diagnose(as_json: bool) -> int:
     runner = Runner(timeout=3, max_output=8192)
-    with tempfile.TemporaryDirectory(prefix="wired2ai-doctor-") as directory:
+    with tempfile.TemporaryDirectory(prefix="flagsift-doctor-") as directory:
         tools = {tool: {"path": runner.locate(tool), "version": runner.version(tool, Path(directory))} for tool in TOOLS}
-    result = {"wired2ai": __version__, "python": platform.python_version(), "platform": platform.platform(),
+    result = {"flagsift": __version__, "python": platform.python_version(), "platform": platform.platform(),
               "tools": tools, "requirements": {"file": "optional format description", "readelf": "ELF detail",
               "openssl": "PEM public components and certificate metadata", "exiftool": "optional forensic metadata",
               "curl": "web collection"}}
     if as_json:
         print(json.dumps(result, indent=2))
     else:
-        print(f"wired2ai {__version__} | Python {platform.python_version()} | {platform.system()}")
+        print(f"flagsift {__version__} | Python {platform.python_version()} | {platform.system()}")
         for tool, info in tools.items():
             print(f"{tool:10} {info['version'] if info['path'] else 'unavailable'}")
         print("Missing optional tools reduce coverage and are recorded in each report.")
@@ -133,7 +133,7 @@ def diagnose(as_json: bool) -> int:
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     if platform.system() != "Linux":
-        print("wired2ai currently targets Linux (Kali); other operating systems are not supported.", file=sys.stderr)
+        print("flagsift currently targets Linux (Kali); other operating systems are not supported.", file=sys.stderr)
         return 2
     old_umask = os.umask(0o077)
     try:
@@ -145,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
             return carve_command(args)
         if args.command in {"validate", "brief"}:
             return reuse_command(args)
-        output = args.out or Path("wired2ai-runs") / (datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + secrets.token_hex(4))
+        output = args.out or Path("flagsift-runs") / (datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + secrets.token_hex(4))
         if output.exists() or output.is_symlink():
             raise ValueError("Output path already exists; choose a new directory")
         limits = {"timeout_seconds_per_process": args.timeout, "output_bytes_per_command": args.max_output_kib * 1024,
@@ -156,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
             target = validate_url(args.target)
             limits["max_http_requests"] = args.max_requests
             report = Report("web", {"kind": "url", "url": display_url(target)}, limits)
-            with tempfile.TemporaryDirectory(prefix="wired2ai-web-") as directory:
+            with tempfile.TemporaryDirectory(prefix="flagsift-web-") as directory:
                 collect_web(report, target, runner, Path(directory), args.probe_paths, args.max_requests,
                             ca_bundle=args.ca_bundle)
         else:
@@ -189,13 +189,13 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Possible flag ({row['check']}, {row['confidence']}): {clean_text(row['text'][:240])}  [{row['method']}]")
         if len(candidates) > 5:
             print(f"{len(candidates) - 5} more candidates are in the report.")
-        print("Review redactions and check statuses before sharing. No LLM request was made.")
+        print("Review redactions and check statuses before sharing.")
         return 1 if args.strict and any(counts.get(status) for status in ("failed", "timeout", "unavailable")) else 0
     except (OSError, ValueError) as exc:
-        print(f"wired2ai: {clean_text(str(exc))}", file=sys.stderr)
+        print(f"flagsift: {clean_text(str(exc))}", file=sys.stderr)
         return 2
     except KeyboardInterrupt:
-        print("wired2ai: interrupted", file=sys.stderr)
+        print("flagsift: interrupted", file=sys.stderr)
         return 130
     finally:
         os.umask(old_umask)
@@ -210,12 +210,12 @@ def reuse_command(args) -> int:
                 print(json.dumps(summary, indent=2))
             else:
                 print(f"Valid supported report: {summary['check_count']} checks, {summary['evidence_count']} evidence records.")
-                print(f"Producer: wired2ai {summary['producer_version']} | SHA-256: {summary['source_report_sha256']}")
+                print(f"Producer version: {summary['producer_version']} | SHA-256: {summary['source_report_sha256']}")
                 print("Structure/references only; authenticity and observation truth remain unverified. No collectors ran.")
         else:
             write_brief(loaded, args.out, args.markdown_kib * 1024, args.checks, order=args.order, detail=args.detail)
             print(f"Brief: {clean_text(str(args.out.absolute() / 'context.md'))}")
-            print("Receipt: reuse.json. Imported claims remain untrusted; no target or model request was made.")
+            print("Receipt: reuse.json. Imported claims remain untrusted; no target was contacted.")
         return 0
     except (OSError, ValueError) as exc:
         # Filesystem errors may contain filenames; report-data errors use only fixed text/positions.
@@ -226,7 +226,7 @@ def reuse_command(args) -> int:
         if args.command == "validate" and args.json:
             print(json.dumps({"status": status, "error": message, "validator_version": __version__}, indent=2))
         else:
-            print("wired2ai: " + clean_text(message), file=sys.stderr)
+            print("flagsift: " + clean_text(message), file=sys.stderr)
         return 2
 
 
@@ -249,7 +249,7 @@ def verify_command(args) -> int:
         if args.json:
             print(json.dumps({"status": status, "error": message, "verifier_version": __version__}, indent=2))
         else:
-            print("wired2ai: " + clean_text(message), file=sys.stderr)
+            print("flagsift: " + clean_text(message), file=sys.stderr)
         return 2
 
 
@@ -262,5 +262,5 @@ def carve_command(args) -> int:
         return 0
     except (OSError, ValueError) as exc:
         message = str(exc) if isinstance(exc, ValueError) else "Source or output could not be accessed safely; a write failure can leave incomplete output."
-        print("wired2ai: " + clean_text(message), file=sys.stderr)
+        print("flagsift: " + clean_text(message), file=sys.stderr)
         return 2

@@ -10,7 +10,7 @@ from pathlib import Path
 import struct
 import zlib
 
-TAIL = b"WIRED2AI_COMPACT_DEMO_TAIL\n"
+TAIL = b"FLAGSIFT_COMPACT_DEMO_TAIL\n"
 
 
 def png_bytes(*, with_tail: bool = True) -> bytes:

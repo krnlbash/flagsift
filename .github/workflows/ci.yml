@@ -26,5 +26,5 @@ jobs:
           .venv/bin/python -m pip install .
       - name: Check dependencies and run tests
         run: |
-          .venv/bin/wired2ai doctor --json
+          .venv/bin/flagsift doctor --json
           .venv/bin/python -m unittest discover -s tests -v

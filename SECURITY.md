@@ -1,4 +1,4 @@
-# Security model
+# Security
 
 Challenge artifacts and HTTP responses are hostile input. Native tools are
 trusted executables installed by the host administrator; malformed input can
@@ -18,7 +18,7 @@ still exploit bugs in those tools. The same applies to Python and its parsers.
   tool could deliberately escape that group. Memory, CPU, filesystem and network
   access are not restricted by a kernel sandbox or cgroup.
 - No target execution, `ldd`, archive extraction, decompilation plugins, shell
-  command strings, Python `eval`, authentication flow or automatic LLM upload.
+  command strings, Python `eval`, authentication flow or automatic upload.
 - Web collection allows HTTP(S) only and keeps certificate/hostname verification
   enabled. Default trust comes from curl; `--ca-bundle` explicitly supplies a
   bounded certificate-only snapshot with an empty CA directory and native trust
@@ -37,7 +37,7 @@ still exploit bugs in those tools. The same applies to Python and its parsers.
 - Private network targets are allowed for local CTFs. DNS is not pinned between
   requests. Do not expose this CLI as an untrusted multi-user web service.
 - The Markdown export uses dynamic fences and visible control-character escapes.
-  This reduces formatting ambiguity; it does not neutralize model prompt injection.
+  This reduces formatting ambiguity.
 
 ## Data handling
 
@@ -134,8 +134,7 @@ identity, hashes the source bytes and reapplies existing best-effort redaction.
 An old or edited report can still contain secrets outside those patterns.
 Collector-specific omission policies cannot all be reconstructed after export.
 Evidence bodies and imported handling instructions are not copied into the new
-brief. Review every export; structure validation does not neutralize prompt
-injection. See [reuse bounds and behavior](docs/REUSE.md).
+brief. Review every export. See [reuse bounds and behavior](docs/REUSE.md).
 
 Optional priority ordering trusts only the admitted envelope for structure; its
 ranking inputs remain source claims. An edited report can fabricate a recognized
@@ -143,7 +142,7 @@ signal and receive earlier placement. Fixed reason codes do not authenticate it.
 Unknown shapes and free-text urgency do not create a ranking signal. The ranking
 does not fetch anything, execute commands or change redaction. Under a tight
 budget, even a prioritized check can lose detail; every source status remains in
-the inventory and omissions are recorded. This is not prompt-injection resistance.
+the inventory and omissions are recorded.
 
 Compact PNG/JWK projections copy only allowlisted scalar fields from admitted
 reports. They mark changes caused by existing sanitization, omit oversized
@@ -168,7 +167,7 @@ this is consistency, not authentication or forensic chain of custody. See
 ## Reporting a problem
 
 Report reproducible failures with a harmless minimized fixture and the output
-of `wired2ai doctor`. Do not post real credentials, private challenge data or
+of `flagsift doctor`. Do not post real credentials, private challenge data or
 working secrets. Once the GitHub repository exists, enable private vulnerability
 reporting before inviting sensitive reports. No private reporting endpoint has
 been configured in this local release.

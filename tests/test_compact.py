@@ -12,13 +12,13 @@ import zlib
 from pathlib import Path
 from unittest.mock import patch
 
-from wired2ai.cli import main
-from wired2ai.compact import MAX_COMPACT_BYTES, compact_check, value_count
-from wired2ai.forensics import inspect_png
-from wired2ai.jwk import inspect_jwk
-from wired2ai.report import Report, sanitize
-from wired2ai.reuse import ReuseError, load_report, render_brief, write_brief
-from wired2ai.runner import Runner
+from flagsift.cli import main
+from flagsift.compact import MAX_COMPACT_BYTES, compact_check, value_count
+from flagsift.forensics import inspect_png
+from flagsift.jwk import inspect_jwk
+from flagsift.report import Report, sanitize
+from flagsift.reuse import ReuseError, load_report, render_brief, write_brief
+from flagsift.runner import Runner
 from test_reuse import fixture, loaded
 
 ROOT = Path(__file__).resolve().parents[1]

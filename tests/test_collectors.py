@@ -10,12 +10,12 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from wired2ai.binary import elf_mitigations, inspect_pe, parse_symbols
-from wired2ai.crypto import byte_statistics, encoding_candidates, rsa_parameters, collect_crypto
-from wired2ai.files import common_file, snapshot_input
-from wired2ai.forensics import collect_forensics, inspect_pcap, inspect_png, inspect_zip
-from wired2ai.report import Report
-from wired2ai.runner import Runner
+from flagsift.binary import elf_mitigations, inspect_pe, parse_symbols
+from flagsift.crypto import byte_statistics, encoding_candidates, rsa_parameters, collect_crypto
+from flagsift.files import common_file, snapshot_input
+from flagsift.forensics import collect_forensics, inspect_pcap, inspect_png, inspect_zip
+from flagsift.report import Report
+from flagsift.runner import Runner
 
 
 def png_chunk(kind, payload=b""):

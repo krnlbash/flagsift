@@ -8,12 +8,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from wired2ai.cli import main
-from wired2ai.forensics import inspect_pcap
-from wired2ai.packets import PacketSummary
-from wired2ai.pcapng import inspect_pcapng
-from wired2ai.report import Report
-from wired2ai.runner import Runner
+from flagsift.cli import main
+from flagsift.forensics import inspect_pcap
+from flagsift.packets import PacketSummary
+from flagsift.pcapng import inspect_pcapng
+from flagsift.report import Report
+from flagsift.runner import Runner
 
 FIXTURE = runpy.run_path(str(Path(__file__).resolve().parents[1] / "examples/make_packet_demo.py"))
 eth, ip4, ip6, udp, tcp = (FIXTURE[name] for name in ("ethernet", "ipv4", "ipv6", "udp", "tcp"))
@@ -213,7 +213,7 @@ class PacketCollectionTests(unittest.TestCase):
                 if count > 10000: self.assertIn("10000 of 10001", " ".join(notes))
 
     def test_container_scan_limit_propagates(self):
-        with patch("wired2ai.pcapng.MAX_BLOCKS", 3):
+        with patch("flagsift.pcapng.MAX_BLOCKS", 3):
             status, result, notes = summary(ng([eth(ip4(udp()))] * 2), "pcapng")
         self.assertEqual(status, "partial")
         self.assertTrue(result["container_scan_limited"])

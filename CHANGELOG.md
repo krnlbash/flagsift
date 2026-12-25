@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0a1 — 2026-12-25
+
+**wired2ai is now flagsift.** The command, Python package and default output folder
+(`flagsift-runs/`) have the new name. Reports saved by wired2ai still open.
+
+- Rename the `doctor --json` version field to `flagsift`. Update scripts that read it.
+- Rewrite the README around what the tool finds; move the detailed reference to `docs/USAGE.md`.
+- Shorten the notices printed after a run and at the top of `context.md`.
+- Add package keywords and project links. Remove the old publishing guide.
+- Regenerate the samples and shorten the roadmap and test record.
+
 ## 0.4.0a7 — 2026-12-24
 
 Flag-finding and solving increment; release label `v0.4.0-alpha.7`.
@@ -13,7 +24,6 @@ Flag-finding and solving increment; release label `v0.4.0-alpha.7`.
 - **Changed scope:** K006 can export recovered factors and plaintext, and `--deep` decompresses members in memory. JPEG files with an appended ZIP now report it under `embedded_zip`, as PNG does.
 - Stop three strict-mode tests from assuming the optional `file` program is installed.
 - Add 28 regression/integration methods and a 20-file practice generator with actual results.
-- Package all 138 source files: 68 example files and 70 remaining files.
 
 Candidates are pattern matches, not verified answers. Practice files are
 constructed; real-CTF usefulness is unmeasured. The complete suite passed on Kali
@@ -29,7 +39,6 @@ ZIP location increment for forensics; release label `v0.4.0-alpha.6`.
 - Bound the search and disclose ZIP64, oversized directories and reached limits. Exclude PCAP/PCAPNG and JSON inputs to keep their export policies.
 - Keep plain ZIP and ordinary PNG results, the report envelope `0.1` and the priority policy unchanged. No extraction, decompression, member CRC check or password attempts.
 - Add 28 regression/integration methods, a six-case synthetic generator, its actual parser results and a demo PNG.
-- Package all 130 source files: 66 example files and 64 remaining files.
 
 Manual Kali acceptance remains **pending**. Development checks ran on Windows,
 which cannot run the complete suite; see `docs/VALIDATION.md`.
@@ -43,7 +52,6 @@ First bounded artifact-derivation increment; release label `v0.4.0-alpha.5`.
 - Write private, fixed-name `artifact.bin` and metadata-only `derive.json` under a pinned output directory. Refuse existing output; record source/artifact SHA-256, exact offsets, observed source times and limits. Write failures can leave incomplete output.
 - Explicitly distinguish the raw, unredacted byte copy from collector export guards. Payload values and source paths are excluded from the receipt; raw artifacts are not automatically safe to share or run.
 - Add 26 regression/integration methods and an actual installed-package carve of the existing synthetic PNG's 27-byte trailer. Keep historical reports and collector behavior unchanged.
-- Package all 124 source files for browser upload: 63 example files and 61 remaining files.
 
 Manual Kali acceptance remains **pending**. This is explicit byte copying, not
 automatic object recovery, archive extraction or authenticated forensic acquisition.
@@ -57,7 +65,6 @@ Fourth report-reuse increment; release label `v0.4.0-alpha.4`.
 - Pin the explicit directory, reject final symlinks/nonregular files and changed reads, and cap each sidecar at 8 MiB and aggregate reads at 16 MiB. Retain every expected ID in results.
 - Emit `verify-0.1` with fixed reasons, source/sidecar hashes, source pointers, counts and incomplete states, without evidence values or diffs. Report `0.1` and brief receipt `reuse-0.3` stay unchanged.
 - Add 28 regression/integration methods, the harmless three-case generator and actual verification results. Existing collectors and historical examples remain unchanged.
-- Package all 119 files for browser upload: 61 example files and 58 remaining files.
 
 Manual Kali acceptance stays **pending**. Consistent copies do not establish
 authenticity, collection correctness or real-CTF usefulness.
@@ -72,10 +79,9 @@ Third report-reuse increment; release label `v0.4.0-alpha.3`.
 - Record exact source/retained/omitted value counts, key-row selection and oversized/budget omissions. Preserve source statuses; disclose standard fallbacks for unsupported profiles or insufficient space.
 - Advance rendering receipts to `reuse-0.3` with detail policy and per-check projection metadata; keep report envelope `0.1`, original provenance and the prior priority policy unchanged.
 - Add 23 regression/integration methods, harmless PNG/public-JWKS generator inputs, an actual compact brief, comparison results and scope documentation. No category collector changes.
-- Package 114 source files for two browser-upload batches: 59 example files, then 55 remaining files.
 
 Manual Kali acceptance remains **pending**. Synthetic-artifact regressions do not
-establish real-CTF usefulness, time savings or LLM accuracy.
+establish real-CTF usefulness or time savings.
 
 ## 0.4.0a2 — 2026-10-24
 
@@ -86,10 +92,9 @@ Second report-reuse increment; release label `v0.4.0-alpha.2`.
 - Advance the rendering receipt to `reuse-0.2` with mode, policy, attempted detail order and per-check bands/reasons. Keep the triage envelope at `0.1` and preserve original source provenance.
 - Add 19 regression/integration tests and 18 synthetic evaluation cases across five categories, with six negative controls. Document both source/priority retention results and the limits of this constructed evaluation.
 - Keep the seven actual 0.4.0a1 collection reports and its single-check brief as compatibility examples; add an actual 0.4.0a2 priority brief and evaluation result. Category collectors remain unchanged.
-- Package all 106 source files; document two browser-upload batches within GitHub's per-upload file limit.
 
-Manual Kali testing remains **pending**. Real-CTF usefulness, time savings and
-LLM accuracy have not been measured.
+Manual Kali testing remains **pending**. Real-CTF usefulness and
+time savings have not been measured.
 
 ## 0.4.0a1 — 2026-10-24
 
@@ -100,7 +105,7 @@ First report-reuse increment; release label `v0.4.0-alpha.1`.
 - Write a separate `reuse.json` receipt with source hash/version/time, renderer version/time, selected/omitted IDs and the actual Markdown hash/byte length. Never rewrite or relabel the source as a new collection.
 - Use a generic fenced renderer for untrusted collector data, reapply best-effort redaction, keep explicit truncation/omission records and enforce the complete UTF-8 byte budget. Do not copy evidence bodies or imported handling instructions.
 - Add 36 regression/integration test methods for malformed/oversized imports, reference/type errors, offline behavior, source preservation, permissions and rendering bounds. Refresh all seven existing examples and add a single-check reused brief.
-- Keep previous category collectors unchanged. Package all 100 source files for the established browser-upload workflow.
+- Keep previous category collectors unchanged.
 
 Validation is structural/reference checking, not authenticity, observation-truth
 or complete collector-data verification. Manual Kali testing remains **pending**.
@@ -114,7 +119,7 @@ Third web/crypto increment; release label `v0.3.0-alpha.3`.
 - Apply a JSON export guard before raw collectors across all file categories. Omit private/symmetric fields, arbitrary metadata and unknown values, including when JSON parsing fails; call no native parser for JSON candidates.
 - Retain flat literal n/e/c JSON via K003 after admission. Bound literal integer serialization so long hex inputs cannot overflow Python's decimal conversion guard. Suppress JSON content in one-layer decoded previews; this does not remove every encoded secret from other generic outputs.
 - Preserve a compact public-key summary in Markdown, add format/bounds documentation and a public toy JWKS example with its actual report.
-- Add 32 regression/integration tests, including an OpenSSL-generated private-key omission fixture. Refresh all examples and the complete browser-upload archive; retain previous web, packet, PE and forensics capabilities.
+- Add 32 regression/integration tests, including an OpenSSL-generated private-key omission fixture. Refresh all examples; retain previous web, packet, PE and forensics capabilities.
 
 Manual Kali testing remains **pending** at the maintainer's request. Local
 installed-package verification is recorded separately in `docs/VALIDATION.md`.
@@ -129,7 +134,7 @@ Second web/crypto increment; release label `v0.3.0-alpha.2`.
 - Tighten the supported environment subset to single-line assignments plus blank/comment lines. Export at most 50 names with observed/retained counts and an explicit partial note; never export values.
 - Link each assessment to its probe and controls, retain numeric method metadata, and surface classifications in the bounded Markdown brief without exporting normalized bodies or token groups.
 - Add 31 regression/integration tests and a disposable dynamic-fallback demo. Reproduce two misleading indicators with the prior classifier and verify the new inconclusive results while retaining distinct artifact fixtures.
-- Refresh all examples and browser-upload instructions. Keep custom-CA HTTPS, PCAPNG, PE, packet summaries and prior reporting fixes.
+- Refresh all examples. Keep custom-CA HTTPS, PCAPNG, PE, packet summaries and prior reporting fixes.
 
 Manual Kali testing remains pending at the maintainer's request. Local package
 verification and the heuristic's limits are recorded separately in the docs.
@@ -171,7 +176,7 @@ Second incremental 0.2.0 expansion; release label `v0.2.0-alpha.2`.
 - Validate certificate-table framing using file offsets and exclude only fully framed table ranges from trailing-data accounting. No Authenticode or trust validation is claimed.
 - Add per-collector limits, partial notes and compact PE observations in the Markdown brief. A failed import/export table does not erase other completed PE checks.
 - Add 32 PE test methods, a reproducible synthetic PE fixture and example report. Compare fixture declarations with GNU objdump and parse independently linked PE32/PE32+ fixtures without executing them.
-- Retain PCAPNG support and earlier fixes. Refresh the complete browser-upload package and consolidate later Kali acceptance steps.
+- Retain PCAPNG support and earlier fixes. Consolidate later Kali acceptance steps.
 
 No application runtime dependency was added. Local regression results and the
 deferred combined Kali test session are recorded separately in `docs/VALIDATION.md`.
@@ -186,7 +191,7 @@ First incremental forensics expansion; release label `v0.2.0-alpha.1`.
 - Add per-interface aggregate counts, byte counts, offset-bearing packet samples and length anomalies. Opaque blocks are counted with an explicit scope note.
 - Observe decryption-secrets block presence/type/length without exporting values. Suppress generic raw/native PCAPNG exports and crypto previews across category overrides.
 - Add a compact Markdown capture summary, 22 PCAPNG regression/integration tests and a deterministic two-interface synthetic capture with its generator and actual report.
-- Retain all 0.1.0a2 fixes, update browser-upload instructions and record separate validation of this package.
+- Retain all 0.1.0a2 fixes and record separate validation of this package.
 
 Packet dissection, replay, address/name extraction and richer PE analysis remain
 deferred. This release adds no runtime dependency. Kali acceptance is pending;
@@ -205,7 +210,7 @@ release label `v0.1.0-alpha.2`. Date is in the maintainer's Asia/Karachi timezon
 - Fix the encoding result boundary: exactly 12 candidates no longer implies truncation. Count compatible interpretations throughout the bounded 64 KiB sample while retaining at most 12 previews.
 - Handle expected connection resets in the self-signed TLS test server without suppressing unrelated exceptions.
 - Record the maintainer-reported Kali/Python 3.14.7 results, remaining manual coverage gaps, editable installation instructions and separate validation of this update.
-- Add `runs/` to `.gitignore`; retain the existing `wired2ai-runs/` rule. Refresh the harmless example report and complete browser-upload package.
+- Add `runs/` to `.gitignore`; retain the existing `wired2ai-runs/` rule. Refresh the harmless example report.
 
 The Kali report covers 0.1.0a1 and its locally patched 60-test state, not a Kali
 run of this release. The updated package still requires a Kali rerun. No new
@@ -222,7 +227,6 @@ First working alpha; Git tag `v0.1.0-alpha.1`.
 - Added scoped GET requests, redirect/request limits, content-aware exposure indicators and environment-value omission.
 - Added private JSON/Markdown reports, a Markdown byte budget and best-effort redaction.
 - Added local regression/integration tests, documentation, release history and a proposed GitHub CI workflow.
-- Added a complete browser-upload source ZIP and browser-only publication instructions; README installation now uses the uploaded source directly. This packaging/documentation update does not change the application code.
 
 Validation and remaining limitations are recorded in `docs/VALIDATION.md`.
 This release does not implement the full planned check catalog.

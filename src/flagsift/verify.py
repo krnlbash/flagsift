@@ -116,7 +116,7 @@ def verify_evidence(report_path: Path, evidence_directory: Path) -> dict:
         status = "consistent"
     else:
         status = "incomplete"
-    return {"schema_version": "verify-0.1", "tool": {"name": "wired2ai", "version": __version__},
+    return {"schema_version": "verify-0.1", "tool": {"name": "flagsift", "version": __version__},
             "operation": "offline_evidence_verification", "verified_at": datetime.now(timezone.utc).isoformat(),
             "status": status, "source_report": identity, "comparison_policy": POLICY,
             "source_check_status_counts": dict(sorted(Counter(c["status"] for c in report["checks"]).items())),

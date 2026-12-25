@@ -90,7 +90,7 @@ def snapshot_input(source: Path, max_bytes: int):
         "ctime_meaning": "inode change time, not creation time",
         "private_key_marker": contains_private_key(data),
     }
-    with tempfile.TemporaryDirectory(prefix="wired2ai-") as temp:
+    with tempfile.TemporaryDirectory(prefix="flagsift-") as temp:
         workdir = Path(temp)
         suffix = source.suffix if re.fullmatch(r"\.[A-Za-z0-9]{1,10}", source.suffix) else ".bin"
         snapshot = workdir / ("target" + suffix)

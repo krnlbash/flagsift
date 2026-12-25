@@ -1,4 +1,4 @@
-# Packet header summaries in 0.2.0a3
+# Packet header summaries
 
 F004 helps choose packets for manual inspection. It reports protocol counts,
 numeric TCP/UDP port pairs, TCP flag counts and bounded packet details with
@@ -6,8 +6,8 @@ absolute snapshot offsets. It never opens a socket or invokes a packet analyzer.
 F002 still describes the capture container; these are separate scopes.
 
 ```bash
-wired2ai triage examples/packet-demo.pcap --category forensics --out ./runs/packet-demo
-wired2ai triage examples/pcapng-demo.pcapng --out ./runs/pcapng-demo
+flagsift triage examples/packet-demo.pcap --category forensics --out ./runs/packet-demo
+flagsift triage examples/pcapng-demo.pcapng --out ./runs/pcapng-demo
 ```
 
 No new switch or runtime dependency is required. Automatic category selection
@@ -117,8 +117,8 @@ fixture is for parser behavior, not valid network replay. Its SHA-256 is
 Recreate it at a new path:
 
 ```bash
-python3 examples/make_packet_demo.py /tmp/wired2ai-packets.pcap
-sha256sum examples/packet-demo.pcap /tmp/wired2ai-packets.pcap
+python3 examples/make_packet_demo.py /tmp/flagsift-packets.pcap
+sha256sum examples/packet-demo.pcap /tmp/flagsift-packets.pcap
 ```
 
 The earlier PCAPNG example adds F004: two IPv4/UDP packets, port pair 55000→4242,

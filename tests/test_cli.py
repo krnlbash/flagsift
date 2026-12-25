@@ -8,10 +8,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from wired2ai import __version__
-from wired2ai.cli import main
-from wired2ai.report import STATUSES
-from wired2ai.runner import Runner
+from flagsift import __version__
+from flagsift.cli import main
+from flagsift.report import STATUSES
+from flagsift.runner import Runner
 
 
 class CLITests(unittest.TestCase):
@@ -25,7 +25,7 @@ class CLITests(unittest.TestCase):
         code, output = self.run_cli(["doctor", "--json"])
         self.assertEqual(code, 0)
         result = json.loads(output)
-        self.assertEqual(result["wired2ai"], __version__)
+        self.assertEqual(result["flagsift"], __version__)
         self.assertIn("readelf", result["tools"])
 
     def test_file_run_report_contract(self):
@@ -55,7 +55,7 @@ class CLITests(unittest.TestCase):
             self.assertIn("already exists", output)
 
     def test_missing_input(self):
-        code, _ = self.run_cli(["triage", "/this-path-does-not-exist-wired2ai"])
+        code, _ = self.run_cli(["triage", "/this-path-does-not-exist-flagsift"])
         self.assertEqual(code, 2)
 
     def test_unsupported_format_has_explicit_status(self):

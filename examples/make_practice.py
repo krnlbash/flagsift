@@ -104,10 +104,10 @@ def evaluate() -> dict:
     """Run the actual CLI on every challenge in a temporary directory."""
     import contextlib
     import tempfile
-    from wired2ai import __version__
-    from wired2ai.cli import main
+    from flagsift import __version__
+    from flagsift.cli import main
     rows = []
-    with tempfile.TemporaryDirectory(prefix="wired2ai-practice-") as directory:
+    with tempfile.TemporaryDirectory(prefix="flagsift-practice-") as directory:
         inputs = Path(directory) / "inputs"
         write_inputs(inputs)
         for name, (_, has_flag, options) in challenges().items():
@@ -120,7 +120,7 @@ def evaluate() -> dict:
             rows.append({"name": name, "options": options, "flag_expected": has_flag, "exit": status,
                          "flag_found": match is not None, "check": match and match[0], "method": match and match[1],
                          "other_strong_candidates": sum(row["text"] != expected_flag(name) for _, row in found)})
-    return {"wired2ai": __version__, "scope": "Constructed practice files; not a measure of success on real challenges.",
+    return {"flagsift": __version__, "scope": "Constructed practice files; not a measure of success on real challenges.",
             "found": sum(row["flag_found"] for row in rows), "expected": sum(row["flag_expected"] for row in rows),
             "controls_with_candidates": sum(row["other_strong_candidates"] > 0 for row in rows if not row["flag_expected"]), "cases": rows}
 
@@ -137,7 +137,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--out", type=Path, help="New directory for the practice files")
-    group.add_argument("--evaluate", action="store_true", help="Run wired2ai on every file and print the results as JSON")
+    group.add_argument("--evaluate", action="store_true", help="Run flagsift on every file and print the results as JSON")
     args = parser.parse_args()
     if args.evaluate:
         print(json.dumps(evaluate(), indent=2))

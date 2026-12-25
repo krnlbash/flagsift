@@ -11,13 +11,13 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from wired2ai import __version__
-from wired2ai.cli import main
-from wired2ai.report import Report
-from wired2ai.reuse import (MAX_CHECKS, MAX_DEPTH, MAX_EVIDENCE, MAX_NODES, MAX_REPORT_BYTES,
+from flagsift import __version__
+from flagsift.cli import main
+from flagsift.report import Report
+from flagsift.reuse import (MAX_CHECKS, MAX_DEPTH, MAX_EVIDENCE, MAX_NODES, MAX_REPORT_BYTES,
                             MAX_STRING_CHARS, SUPPORTED_VERSIONS, LoadedReport, ReuseError,
                             load_report, parse_report, render_brief, validate_document, write_brief)
-from wired2ai.runner import Runner
+from flagsift.runner import Runner
 
 
 def fixture(category="crypto"):
@@ -77,6 +77,16 @@ class ReportAdmissionTests(unittest.TestCase):
                     value = fixture(category)
                     value["tool"]["version"] = version
                     validate_document(value)
+
+    def test_reports_saved_under_the_old_name_still_open(self):
+        for name in ("flagsift", "wired2ai"):
+            value = fixture()
+            value["tool"]["name"] = name
+            validate_document(value)
+        for name in ("other", "", None, ["flagsift"]):
+            value = fixture()
+            value["tool"]["name"] = name
+            self.assert_rejected(value, "identity")
 
     def test_unknown_schema_and_producer_versions_are_unsupported(self):
         for field, bad in (("schema_version", "0.2"), ("version", "999.0.0"), ("version", [])):
@@ -267,7 +277,7 @@ class BriefRenderingTests(unittest.TestCase):
     def test_source_and_renderer_versions_hash_and_time_are_distinct(self):
         admitted = loaded()
         text, receipt = render_brief(admitted)
-        self.assertIn(f"wired2ai {__version__}", text)
+        self.assertIn(f"flagsift {__version__}", text)
         self.assertEqual(receipt["tool"]["version"], __version__)
         self.assertEqual(receipt["source_report"]["producer_version"], "0.3.0a3")
         self.assertEqual(receipt["source_report"]["claimed_started_at"], admitted.document["started_at"])

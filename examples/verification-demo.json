@@ -1,5 +1,5 @@
 {
-  "wired2ai": "0.4.0a4",
+  "flagsift": "0.5.0a1",
   "source": "examples/crypto-report/report.json",
   "modified_evidence_id": "E002",
   "cases": [
@@ -9,28 +9,29 @@
       "verification": {
         "schema_version": "verify-0.1",
         "tool": {
-          "name": "wired2ai",
-          "version": "0.4.0a4"
+          "name": "flagsift",
+          "version": "0.5.0a1"
         },
         "operation": "offline_evidence_verification",
-        "verified_at": "2026-10-25T09:02:22.631943+00:00",
+        "verified_at": "2026-12-25T05:27:30.680864+00:00",
         "status": "consistent",
         "source_report": {
-          "sha256": "8ad3ff12615c57026d26876b7366e252b8d4b5b40908e0f5bd3cc6950caa111c",
-          "size_bytes": 7435,
+          "sha256": "a638d85988f000f0c3caf11aaf49590e52f63987387707c7128d247e79e18304",
+          "size_bytes": 9721,
           "schema_version": "0.1",
-          "producer_version": "0.4.0a1"
+          "producer_version": "0.5.0a1"
         },
         "comparison_policy": "json-spelling-0.1",
         "source_check_status_counts": {
-          "complete": 7,
-          "not_applicable": 2
+          "complete": 8,
+          "not_applicable": 2,
+          "unavailable": 1
         },
         "expected_records": 2,
         "status_counts": {
           "matched": 2
         },
-        "sidecar_bytes_read": 499,
+        "sidecar_bytes_read": 556,
         "all_records_compared": true,
         "limits": {
           "report_bytes": 8388608,
@@ -55,9 +56,9 @@
             "source_pointer": "/evidence/1",
             "status": "matched",
             "note": "Decoded values match; object order, whitespace and escape spelling are ignored. Number spelling is exact.",
-            "bytes_read": 296,
-            "file_sha256": "44b44302e9c2d647d5b81b3454e3b07db86868a76f347c9bd14057678ad51d29",
-            "file_bytes": 296
+            "bytes_read": 353,
+            "file_sha256": "a26b4b509fc836eff5d0dc0f6a21c477e5ef95f84236a0ad33d22484ccd9a906",
+            "file_bytes": 353
           }
         ],
         "boundaries": [
@@ -74,22 +75,23 @@
       "verification": {
         "schema_version": "verify-0.1",
         "tool": {
-          "name": "wired2ai",
-          "version": "0.4.0a4"
+          "name": "flagsift",
+          "version": "0.5.0a1"
         },
         "operation": "offline_evidence_verification",
-        "verified_at": "2026-10-25T09:02:22.637467+00:00",
+        "verified_at": "2026-12-25T05:27:30.689541+00:00",
         "status": "inconsistent",
         "source_report": {
-          "sha256": "8ad3ff12615c57026d26876b7366e252b8d4b5b40908e0f5bd3cc6950caa111c",
-          "size_bytes": 7435,
+          "sha256": "a638d85988f000f0c3caf11aaf49590e52f63987387707c7128d247e79e18304",
+          "size_bytes": 9721,
           "schema_version": "0.1",
-          "producer_version": "0.4.0a1"
+          "producer_version": "0.5.0a1"
         },
         "comparison_policy": "json-spelling-0.1",
         "source_check_status_counts": {
-          "complete": 7,
-          "not_applicable": 2
+          "complete": 8,
+          "not_applicable": 2,
+          "unavailable": 1
         },
         "expected_records": 2,
         "status_counts": {
@@ -140,29 +142,30 @@
       "verification": {
         "schema_version": "verify-0.1",
         "tool": {
-          "name": "wired2ai",
-          "version": "0.4.0a4"
+          "name": "flagsift",
+          "version": "0.5.0a1"
         },
         "operation": "offline_evidence_verification",
-        "verified_at": "2026-10-25T09:02:22.642680+00:00",
+        "verified_at": "2026-12-25T05:27:30.702265+00:00",
         "status": "inconsistent",
         "source_report": {
-          "sha256": "8ad3ff12615c57026d26876b7366e252b8d4b5b40908e0f5bd3cc6950caa111c",
-          "size_bytes": 7435,
+          "sha256": "a638d85988f000f0c3caf11aaf49590e52f63987387707c7128d247e79e18304",
+          "size_bytes": 9721,
           "schema_version": "0.1",
-          "producer_version": "0.4.0a1"
+          "producer_version": "0.5.0a1"
         },
         "comparison_policy": "json-spelling-0.1",
         "source_check_status_counts": {
-          "complete": 7,
-          "not_applicable": 2
+          "complete": 8,
+          "not_applicable": 2,
+          "unavailable": 1
         },
         "expected_records": 2,
         "status_counts": {
           "matched": 1,
           "mismatch": 1
         },
-        "sidecar_bytes_read": 538,
+        "sidecar_bytes_read": 607,
         "all_records_compared": true,
         "limits": {
           "report_bytes": 8388608,
@@ -187,9 +190,9 @@
             "source_pointer": "/evidence/1",
             "status": "mismatch",
             "note": "Evidence differs from the embedded record; values are not included in this result.",
-            "bytes_read": 335,
-            "file_sha256": "d950d523b95570d636d98ac20608b9e976b3daaee7688d247b4cd9ec6cc90896",
-            "file_bytes": 335
+            "bytes_read": 404,
+            "file_sha256": "05fc01dbdd14ea79676d6a9f91405040dd328e089faec6ed90ab82d3f649f4b9",
+            "file_bytes": 404
           }
         ],
         "boundaries": [

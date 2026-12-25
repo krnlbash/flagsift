@@ -1,11 +1,11 @@
 {
   "schema_version": "0.1",
   "tool": {
-    "name": "wired2ai",
-    "version": "0.4.0a1"
+    "name": "flagsift",
+    "version": "0.5.0a1"
   },
   "category": "crypto",
-  "started_at": "2026-10-24T07:18:09.065374+00:00",
+  "started_at": "2026-12-25T05:27:27.928218+00:00",
   "target": {
     "kind": "file",
     "name": "crypto-demo.txt",
@@ -13,8 +13,8 @@
     "sha256": "c0a73e0c78296310fea659fa43d507f6073467559be4990f4b92ed1e2d7bfa50",
     "hash_scope": "complete snapshot",
     "format_hint": "text",
-    "source_mtime_ns": 1792645058934514541,
-    "source_ctime_ns": 1792825298954652431,
+    "source_mtime_ns": 1798176439000000000,
+    "source_ctime_ns": 1798176441655183858,
     "ctime_meaning": "inode change time, not creation time",
     "private_key_marker": false,
     "category_selection": "explicit"
@@ -25,7 +25,9 @@
     "markdown_bytes": 32768,
     "target_execution": false,
     "isolation": "private snapshot and bounded subprocesses; not a sandbox",
-    "max_file_bytes": 33554432
+    "max_file_bytes": 33554432,
+    "flag_formats": [],
+    "zip_member_search": false
   },
   "checks": [
     {
@@ -43,8 +45,8 @@
         "sha256": "c0a73e0c78296310fea659fa43d507f6073467559be4990f4b92ed1e2d7bfa50",
         "hash_scope": "complete snapshot",
         "format_hint": "text",
-        "source_mtime_ns": 1792645058934514541,
-        "source_ctime_ns": 1792825298954652431,
+        "source_mtime_ns": 1798176439000000000,
+        "source_ctime_ns": 1798176441655183858,
         "ctime_meaning": "inode change time, not creation time",
         "private_key_marker": false
       }
@@ -52,7 +54,7 @@
     {
       "id": "C002",
       "title": "Native format identification",
-      "status": "complete",
+      "status": "unavailable",
       "notes": [
         "Format labels are parser observations, not proof that a file is well formed."
       ],
@@ -60,7 +62,7 @@
         "E002"
       ],
       "data": {
-        "description": "ASCII text",
+        "description": "",
         "signature_hint": "text"
       }
     },
@@ -119,6 +121,57 @@
         "scan_limited": false,
         "max_characters_per_string": 256,
         "note": "Offsets refer to the complete input snapshot. Selection is heuristic; long strings are split into bounded segments."
+      }
+    },
+    {
+      "id": "C005",
+      "title": "Flag patterns and layered decoding",
+      "status": "complete",
+      "notes": [],
+      "evidence_ids": [
+        "E001"
+      ],
+      "data": {
+        "flags": [
+          {
+            "text": "flag{synthetic_demo}",
+            "method": "base64",
+            "offset": 24,
+            "confidence": "strong",
+            "offset_scope": "encoded token"
+          }
+        ],
+        "flags_seen": 1,
+        "decoded_chains": [
+          {
+            "source_offset": 24,
+            "steps": [
+              "base64"
+            ],
+            "output_bytes": 20,
+            "output_sha256": "29b3ada972500c45cb79c39b58acd1be5428994e6719a82c1b0425bbc648113c",
+            "container_hint": null,
+            "preview": "flag{synthetic_demo}",
+            "preview_truncated": false,
+            "flag_found": true
+          }
+        ],
+        "formats": [
+          "flag{...}",
+          "ctf{...}",
+          "htb{...}",
+          "thm{...}"
+        ],
+        "methods": [
+          "plain",
+          "utf-16",
+          "reversed",
+          "rot47",
+          "caesar",
+          "single-byte xor",
+          "layered decoding"
+        ],
+        "limit": "Pattern candidates only; decoys and quoted examples also match. Compressed members, images' pixels and multi-byte keys are not covered here."
       }
     },
     {
@@ -207,7 +260,37 @@
         },
         "observations": [],
         "duplicate_assignments_ignored": [],
-        "limits": "Only literal n/e/c in flat JSON or assignment lines; at most 4096 input characters and 13600 bits per integer. No eval, import, factoring, or padding verification."
+        "limits": "Only literal n/e/c in flat JSON or assignment lines; at most 4096 input characters and 13600 bits per integer. No eval, import or padding verification; K006 makes separate bounded attempts."
+      }
+    },
+    {
+      "id": "K006",
+      "title": "Bounded weak-RSA attempts",
+      "status": "complete",
+      "notes": [],
+      "evidence_ids": [
+        "E001"
+      ],
+      "data": {
+        "modulus_bits": 12,
+        "attempted": [
+          "small-exponent root",
+          "trial division"
+        ],
+        "method": "trial division",
+        "factors": [
+          "53",
+          "61"
+        ],
+        "plaintext": {
+          "bytes": 1,
+          "text": "{",
+          "hex_preview": "7b",
+          "truncated": false,
+          "padding_removed": false
+        },
+        "flags": [],
+        "limit": "Fixed-bound local attempts for textbook CTF weaknesses. No match does not show a modulus is strong. Padding and plaintext meaning are unverified."
       }
     },
     {
@@ -236,15 +319,15 @@
         "--",
         "<private-workdir>/target.txt"
       ],
-      "status": "complete",
-      "returncode": 0,
-      "stdout": "ASCII text\n",
-      "stderr": "",
-      "duration_ms": 5,
+      "status": "unavailable",
+      "returncode": null,
+      "stdout": "",
+      "stderr": "Required tool is not installed: file",
+      "duration_ms": 0,
       "output_truncated": false,
       "id": "E002",
       "kind": "command",
-      "tool_version": "file-5.45"
+      "tool_version": "Required tool is not installed: file"
     }
   ],
   "handling": {

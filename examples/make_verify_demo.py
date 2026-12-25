@@ -10,10 +10,10 @@ import argparse
 import json
 from pathlib import Path
 
-from wired2ai import __version__
-from wired2ai.report import private_write
-from wired2ai.reuse import load_report, parse_report
-from wired2ai.verify import verify_evidence
+from flagsift import __version__
+from flagsift.report import private_write
+from flagsift.reuse import load_report, parse_report
+from flagsift.verify import verify_evidence
 
 
 def make_demo(output: Path) -> dict:
@@ -39,7 +39,7 @@ def make_demo(output: Path) -> dict:
         load_report(directory / 'report.json')
         result = verify_evidence(directory / 'report.json', evidence)
         cases.append({'case': name, 'report_validation_status': 'valid', 'verification': result})
-    summary = {'wired2ai': __version__, 'source': 'examples/crypto-report/report.json',
+    summary = {'flagsift': __version__, 'source': 'examples/crypto-report/report.json',
                'modified_evidence_id': changed_id, 'cases': cases,
                'scope': 'Constructed copy-consistency cases, not forensic authenticity or real-CTF performance evidence.',
                'manual_kali_acceptance': 'pending'}

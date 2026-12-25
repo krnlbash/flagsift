@@ -12,10 +12,10 @@ from unittest.mock import patch
 import zipfile
 import zlib
 
-from wired2ai import __version__
-from wired2ai.carve import MAX_ARTIFACT_BYTES, MAX_SOURCE_BYTES, carve_range
-from wired2ai.cli import main
-from wired2ai.reuse import ReuseError, load_report
+from flagsift import __version__
+from flagsift.carve import MAX_ARTIFACT_BYTES, MAX_SOURCE_BYTES, carve_range
+from flagsift.cli import main
+from flagsift.reuse import ReuseError, load_report
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -55,7 +55,7 @@ class CarveTests(unittest.TestCase):
             offset += 12 + length
             if kind == b'IEND': break
         self.assertEqual(offset, 5899)
-        self.assertEqual(raw[offset:], b'WIRED2AI_COMPACT_DEMO_TAIL\n')
+        self.assertEqual(raw[offset:], b'FLAGSIFT_COMPACT_DEMO_TAIL\n')
         with tempfile.TemporaryDirectory() as tmp:
             result = carve_range(source, offset, len(raw) - offset, Path(tmp)/'tail')
             self.assertEqual(result['selection']['length'], 27)
@@ -91,7 +91,7 @@ class CarveTests(unittest.TestCase):
                  (0, 0, 10), (0, -1, 10), (0, True, 10), (0, 1.0, 10),
                  (MAX_SOURCE_BYTES, 1, 10), (0, MAX_ARTIFACT_BYTES+1, 10),
                  (0, 1, 0), (0, 1, True), (0, 1, MAX_SOURCE_BYTES+1)]
-        with patch('wired2ai.carve.snapshot_input', side_effect=AssertionError('Snapshot must not run')):
+        with patch('flagsift.carve.snapshot_input', side_effect=AssertionError('Snapshot must not run')):
             for offset, length, limit in cases:
                 with self.assertRaises(ValueError): carve_range(Path('absent'), offset, length, Path('out'), limit)
 
@@ -177,7 +177,7 @@ class CarveTests(unittest.TestCase):
 
     def test_snapshot_change_failure_prevents_output(self):
         with tempfile.TemporaryDirectory() as tmp:
-            with patch('wired2ai.carve.snapshot_input', side_effect=ValueError('Input changed during acquisition')):
+            with patch('flagsift.carve.snapshot_input', side_effect=ValueError('Input changed during acquisition')):
                 with self.assertRaises(ValueError): carve_range(Path('source'), 0, 1, Path(tmp)/'out')
             self.assertFalse((Path(tmp)/'out').exists())
 
@@ -190,20 +190,20 @@ class CarveTests(unittest.TestCase):
                 if path == out:
                     out.rename(moved); out.mkdir()
                 return fd
-            with patch('wired2ai.carve.os.open', side_effect=replacing_open):
+            with patch('flagsift.carve.os.open', side_effect=replacing_open):
                 with self.assertRaises(OSError): carve_range(source, 1, 3, out)
             self.assertEqual(list(out.iterdir()), [])
             self.assertEqual((moved/'artifact.bin').read_bytes(), b'bcd')
 
     def test_write_failure_leaves_no_successful_receipt_or_source_change(self):
-        import wired2ai.carve as module
+        import flagsift.carve as module
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp)/'source'; source.write_bytes(b'abcdef')
             out = Path(tmp)/'out'; original_write = module._write_at
             def fail_receipt(directory, name, data):
                 if name == 'derive.json': raise OSError('Simulated write failure')
                 return original_write(directory, name, data)
-            with patch('wired2ai.carve._write_at', side_effect=fail_receipt):
+            with patch('flagsift.carve._write_at', side_effect=fail_receipt):
                 with self.assertRaises(OSError): carve_range(source, 0, 3, out)
             self.assertEqual(source.read_bytes(), b'abcdef')
             self.assertEqual((out/'artifact.bin').read_bytes(), b'abc')
@@ -249,7 +249,7 @@ class CarveCLITests(unittest.TestCase):
 
     def test_cli_write_failure_returns_two_without_printing_source_values(self):
         error = io.StringIO(); output = io.StringIO()
-        with (patch('wired2ai.cli.carve_range', side_effect=OSError('PRIVATE_PATH')),
+        with (patch('flagsift.cli.carve_range', side_effect=OSError('PRIVATE_PATH')),
               contextlib.redirect_stdout(output), contextlib.redirect_stderr(error)):
             self.assertEqual(main(['carve', 'unused', '--offset', '0', '--length', '1', '--out', 'unused']), 2)
         self.assertEqual(output.getvalue(), '')
@@ -266,7 +266,7 @@ class CarveCLITests(unittest.TestCase):
 
     def test_linux_requirement_and_interrupt_exit(self):
         args = ['carve', 'unused', '--offset', '0', '--length', '1', '--out', 'unused']
-        with patch('wired2ai.cli.platform.system', return_value='Windows'), contextlib.redirect_stderr(io.StringIO()):
+        with patch('flagsift.cli.platform.system', return_value='Windows'), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(main(args), 2)
-        with patch('wired2ai.cli.carve_range', side_effect=KeyboardInterrupt), contextlib.redirect_stderr(io.StringIO()):
+        with patch('flagsift.cli.carve_range', side_effect=KeyboardInterrupt), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(main(args), 130)

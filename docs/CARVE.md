@@ -6,11 +6,11 @@ object boundaries, extract archive members, decompress, recover deleted data,
 run native tools or execute the source/derivative.
 
 ```bash
-wired2ai carve examples/compact-demo.png --offset 5899 --length 27 --out ./runs/png-tail
+flagsift carve examples/compact-demo.png --offset 5899 --length 27 --out ./runs/png-tail
 ```
 
 The committed PNG has 183 chunks followed by a 27-byte synthetic trailer. This
-range starts immediately after IEND and produces `WIRED2AI_COMPACT_DEMO_TAIL`
+range starts immediately after IEND and produces `FLAGSIFT_COMPACT_DEMO_TAIL`
 plus a newline. It is a harmless constructed example, not proof of useful
 hidden content in an arbitrary PNG.
 
@@ -72,8 +72,8 @@ evidence-copy results. `validate`, `brief` and `verify` do not admit it.
 packet contents, private-key bytes or malicious data. The collector guards for
 PEM/JSON/captures still apply to `triage`; they do not transform this explicitly
 requested byte copy. The CLI/receipt do not preview the payload. A carved file
-is not declared safe to execute or share. No upload, follow-up triage or LLM
-request occurs automatically.
+is not declared safe to execute or share. No upload or follow-up triage
+occurs automatically.
 
 ## Errors and verification
 

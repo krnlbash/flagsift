@@ -6,12 +6,12 @@ command compares an explicitly selected evidence directory with its embedded
 records, helping check copied or downloaded run packages.
 
 ```bash
-wired2ai verify ./runs/crypto-01/report.json --evidence-dir ./runs/crypto-01/evidence
-wired2ai verify examples/crypto-report/report.json --evidence-dir examples/crypto-report/evidence --json
+flagsift verify ./runs/crypto-01/report.json --evidence-dir ./runs/crypto-01/evidence
+flagsift verify examples/crypto-report/report.json --evidence-dir examples/crypto-report/evidence --json
 ```
 
 `--evidence-dir` is required. No collector, recorded command, challenge file,
-target URL or LLM is used. No native tools are required. Results go to stdout;
+or target URL is used. No native tools are required. Results go to stdout;
 neither input is rewritten. Reads can update access times. The report uses the
 existing private temporary snapshot and normal cleanup, not secure erasure.
 
@@ -111,8 +111,8 @@ records and no sidecar reads; that does not establish completeness.
 
 ```bash
 python examples/make_verify_demo.py --out ./runs/verify-demo
-wired2ai validate ./runs/verify-demo/missing/report.json --json
-wired2ai verify ./runs/verify-demo/missing/report.json --evidence-dir ./runs/verify-demo/missing/evidence --json
+flagsift validate ./runs/verify-demo/missing/report.json --json
+flagsift verify ./runs/verify-demo/missing/report.json --evidence-dir ./runs/verify-demo/missing/evidence --json
 ```
 
 The generator copies the harmless historical crypto report into a new private

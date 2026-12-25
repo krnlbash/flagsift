@@ -13,16 +13,16 @@ import unittest
 from unittest.mock import patch
 import zlib
 
-from wired2ai import flags, members, rsa
-from wired2ai.cli import main
-from wired2ai.crypto import rsa_parameters
-from wired2ai.flags import decode_layers, flag_name, inspect_flags, search_flags
-from wired2ai.images import _pack, _unfilter, inspect_jpeg, inspect_png_content
-from wired2ai.members import search_members
-from wired2ai.priority import rank_check
-from wired2ai.report import Report
-from wired2ai.reuse import load_report
-from wired2ai.rsa import integer_root, probable_prime, solve_rsa
+from flagsift import flags, members, rsa
+from flagsift.cli import main
+from flagsift.crypto import rsa_parameters
+from flagsift.flags import decode_layers, flag_name, inspect_flags, search_flags
+from flagsift.images import _pack, _unfilter, inspect_jpeg, inspect_png_content
+from flagsift.members import search_members
+from flagsift.priority import rank_check
+from flagsift.report import Report
+from flagsift.reuse import load_report
+from flagsift.rsa import integer_root, probable_prime, solve_rsa
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO = runpy.run_path(str(ROOT / "examples/make_practice.py"))

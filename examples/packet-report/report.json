@@ -1,11 +1,11 @@
 {
   "schema_version": "0.1",
   "tool": {
-    "name": "wired2ai",
-    "version": "0.4.0a1"
+    "name": "flagsift",
+    "version": "0.5.0a1"
   },
   "category": "forensics",
-  "started_at": "2026-10-24T07:18:09.267324+00:00",
+  "started_at": "2026-12-25T05:27:28.249854+00:00",
   "target": {
     "kind": "file",
     "name": "packet-demo.pcap",
@@ -13,11 +13,11 @@
     "sha256": "752a05461e7613f2605a2d247a0dca613b3209707d53487d660d361b50e67524",
     "hash_scope": "complete snapshot",
     "format_hint": "pcap",
-    "source_mtime_ns": 1792645058935052880,
-    "source_ctime_ns": 1792825298954652431,
+    "source_mtime_ns": 1798176447781840551,
+    "source_ctime_ns": 1798176447781840551,
     "ctime_meaning": "inode change time, not creation time",
     "private_key_marker": false,
-    "category_selection": "explicit"
+    "category_selection": "heuristic; override with --category"
   },
   "limits": {
     "timeout_seconds_per_process": 10,
@@ -25,7 +25,9 @@
     "markdown_bytes": 32768,
     "target_execution": false,
     "isolation": "private snapshot and bounded subprocesses; not a sandbox",
-    "max_file_bytes": 33554432
+    "max_file_bytes": 33554432,
+    "flag_formats": [],
+    "zip_member_search": false
   },
   "checks": [
     {
@@ -43,8 +45,8 @@
         "sha256": "752a05461e7613f2605a2d247a0dca613b3209707d53487d660d361b50e67524",
         "hash_scope": "complete snapshot",
         "format_hint": "pcap",
-        "source_mtime_ns": 1792645058935052880,
-        "source_ctime_ns": 1792825298954652431,
+        "source_mtime_ns": 1798176447781840551,
+        "source_ctime_ns": 1798176447781840551,
         "ctime_meaning": "inode change time, not creation time",
         "private_key_marker": false
       }
@@ -80,6 +82,16 @@
       "status": "skipped",
       "notes": [
         "Capture metadata-only export: raw bytes and strings can expose packet contents, options or decryption secrets."
+      ],
+      "evidence_ids": [],
+      "data": {}
+    },
+    {
+      "id": "C005",
+      "title": "Flag patterns and layered decoding",
+      "status": "skipped",
+      "notes": [
+        "Capture metadata-only export: packet contents are not searched for flag patterns."
       ],
       "evidence_ids": [],
       "data": {}
@@ -468,6 +480,26 @@
         },
         "scope": "Fixed IP/TCP/UDP/ICMP prefixes, ARP framing, bounded VLAN/IPv6 extension framing. No packet bytes, MAC/IP addresses, option text, DNS names, secrets or application bodies exported. No replay, resolution, decryption, reassembly, checksum or connection-state validation."
       }
+    },
+    {
+      "id": "F005",
+      "title": "PNG text and low-bit data",
+      "status": "not_applicable",
+      "notes": [
+        "Requires a PNG input."
+      ],
+      "evidence_ids": [],
+      "data": {}
+    },
+    {
+      "id": "F006",
+      "title": "ZIP member search",
+      "status": "skipped",
+      "notes": [
+        "Capture and JSON inputs keep their metadata-only export policies."
+      ],
+      "evidence_ids": [],
+      "data": {}
     }
   ],
   "evidence": [

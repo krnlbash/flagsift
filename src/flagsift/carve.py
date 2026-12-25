@@ -47,7 +47,7 @@ def carve_range(source_path: Path, offset: int, length: int, output: Path,
         source_identity = {key: source.profile[key] for key in
                            ("sha256", "size_bytes", "hash_scope", "format_hint", "source_mtime_ns",
                             "source_ctime_ns", "ctime_meaning")}
-        receipt = {"schema_version": "derive-0.1", "tool": {"name": "wired2ai", "version": __version__},
+        receipt = {"schema_version": "derive-0.1", "tool": {"name": "flagsift", "version": __version__},
                    "operation": "byte_range_carve", "created_at": datetime.now(timezone.utc).isoformat(),
                    "source": source_identity,
                    "selection": {"offset": offset, "length": length, "end_offset_exclusive": end},

@@ -1,6 +1,6 @@
 """Bounded flag-pattern search and layered decoding over untrusted bytes.
 
-Results are candidates. A decoy, an example in a prompt or a coincidence can
+Results are candidates. A decoy, an example in a task description or a coincidence can
 match; nothing here submits, verifies or executes anything.
 """
 
@@ -321,7 +321,7 @@ def inspect_flags(data: bytes, extra=()) -> tuple[str, dict, list[str]]:
     result = {"flags": flags, "flags_seen": seen, "decoded_chains": layers["chains"],
               "formats": [name + "{...}" for name in _names(extra)],
               "methods": ["plain", "utf-16", "reversed", "rot47", "caesar", "single-byte xor", "layered decoding"],
-              "limit": "Pattern candidates only; decoys and prompt examples also match. Compressed members, images' pixels and "
+              "limit": "Pattern candidates only; decoys and quoted examples also match. Compressed members, images' pixels and "
                        "multi-byte keys are not covered here."}
     status = "partial" if notes else ("complete" if flags or layers["chains"] else "no_match")
     return status, result, notes

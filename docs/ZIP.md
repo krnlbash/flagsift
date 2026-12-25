@@ -7,8 +7,8 @@ check member CRCs, try passwords or run anything. To search inside members, see
 `--deep` in [FLAGS.md](FLAGS.md).
 
 ```bash
-wired2ai triage examples/zip-demo.png --category forensics --out ./runs/zip-demo
-wired2ai carve examples/zip-demo.png --offset 72 --length 271 --out ./runs/zip-copy
+flagsift triage examples/zip-demo.png --category forensics --out ./runs/zip-demo
+flagsift carve examples/zip-demo.png --offset 72 --length 271 --out ./runs/zip-copy
 ```
 
 The committed file is a synthetic one-pixel PNG (72 bytes), a two-entry ZIP (271

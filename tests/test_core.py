@@ -8,9 +8,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from wired2ai.files import common_file, extract_strings, snapshot_input
-from wired2ai.report import Report, fence, redact_text
-from wired2ai.runner import Runner
+from flagsift.files import common_file, extract_strings, snapshot_input
+from flagsift.report import Report, fence, redact_text
+from flagsift.runner import Runner
 
 
 class SnapshotTests(unittest.TestCase):
@@ -104,12 +104,12 @@ class RunnerTests(unittest.TestCase):
 
     def test_missing_tool(self):
         with tempfile.TemporaryDirectory() as directory:
-            result = Runner().run(["wired2ai-impossible-tool-8cd162"], Path(directory))
+            result = Runner().run(["flagsift-impossible-tool-8cd162"], Path(directory))
             self.assertEqual(result.status, "unavailable")
 
     def test_environment_not_inherited(self):
-        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"WIRED2AI_TEST_SECRET": "hidden", "LD_PRELOAD": "bogus.so"}):
-            code = "import os; print(os.getenv('WIRED2AI_TEST_SECRET')); print(os.getenv('LD_PRELOAD'))"
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"FLAGSIFT_TEST_SECRET": "hidden", "LD_PRELOAD": "bogus.so"}):
+            code = "import os; print(os.getenv('FLAGSIFT_TEST_SECRET')); print(os.getenv('LD_PRELOAD'))"
             result = Runner().run([sys.executable, "-c", code], Path(directory))
             self.assertEqual(result.stdout, "None\nNone\n")
 

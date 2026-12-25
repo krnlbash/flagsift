@@ -6,8 +6,8 @@ accessed. `--detail standard` remains the default. Detail selection and
 `--order source|priority` are independent options.
 
 ```bash
-wired2ai brief ./runs/png/report.json --checks F002 --detail compact --order priority --markdown-kib 8 --out ./runs/png-compact
-wired2ai brief ./runs/jwks/report.json --checks K005 --detail compact --markdown-kib 8 --out ./runs/jwks-compact
+flagsift brief ./runs/png/report.json --checks F002 --detail compact --order priority --markdown-kib 8 --out ./runs/png-compact
+flagsift brief ./runs/jwks/report.json --checks K005 --detail compact --markdown-kib 8 --out ./runs/jwks-compact
 ```
 
 ## The problem demonstrated
@@ -26,7 +26,7 @@ and a 32 KiB overall budget:
 
 The compact view explicitly chooses a subset of named fields, rather than a
 prefix of their serialized representation. It does not repair collection gaps,
-discover new findings or summarize arbitrary collector data with an LLM.
+discover new findings or summarize arbitrary collector data.
 
 ## Initial profiles and limits
 
@@ -130,23 +130,21 @@ overwrite. It needs only the Python standard library:
 
 ```bash
 python examples/make_compact_demo.py --out ./runs/compact-inputs
-wired2ai triage ./runs/compact-inputs/compact-demo.png --category forensics --out ./runs/compact-png
-wired2ai triage ./runs/compact-inputs/compact-jwks.json --category crypto --out ./runs/compact-jwks
-wired2ai brief ./runs/compact-png/report.json --checks F002 --order priority --markdown-kib 32 --out ./runs/png-standard
-wired2ai brief ./runs/compact-png/report.json --checks F002 --order priority --detail compact --markdown-kib 8 --out ./runs/png-compact
-wired2ai brief ./runs/compact-jwks/report.json --checks K005 --order priority --markdown-kib 32 --out ./runs/jwks-standard
-wired2ai brief ./runs/compact-jwks/report.json --checks K005 --order priority --detail compact --markdown-kib 8 --out ./runs/jwks-compact
+flagsift triage ./runs/compact-inputs/compact-demo.png --category forensics --out ./runs/compact-png
+flagsift triage ./runs/compact-inputs/compact-jwks.json --category crypto --out ./runs/compact-jwks
+flagsift brief ./runs/compact-png/report.json --checks F002 --order priority --markdown-kib 32 --out ./runs/png-standard
+flagsift brief ./runs/compact-png/report.json --checks F002 --order priority --detail compact --markdown-kib 8 --out ./runs/png-compact
+flagsift brief ./runs/compact-jwks/report.json --checks K005 --order priority --markdown-kib 32 --out ./runs/jwks-standard
+flagsift brief ./runs/compact-jwks/report.json --checks K005 --order priority --detail compact --markdown-kib 8 --out ./runs/jwks-compact
 ```
 
 The PNG block should retain `trailing_bytes: 27` as a pointed field; the JWK block
 should retain the last key's `n is a perfect square` observation. Source array
 indices and paths depend on the original report. Inputs are also committed as
 [compact-demo.png](../examples/compact-demo.png) and
-[compact-jwks.json](../examples/compact-jwks.json). The
-[comparison record](../examples/compact-evaluation.json) describes actual runs,
-and [compact-png-brief.md](../examples/compact-png-brief.md) is a copied output.
+[compact-jwks.json](../examples/compact-jwks.json). [compact-png-brief.md](../examples/compact-png-brief.md) is a copied output.
 
 These are reproducible synthetic-artifact regressions with actual collector
-reports, not independent real-CTF usefulness measurements. No model accuracy or
+reports, not independent real-CTF usefulness measurements. No
 time-saving claim follows. Manual Kali acceptance remains pending; see
 [VALIDATION.md](VALIDATION.md).

@@ -11,9 +11,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
 
-from wired2ai.report import Report
-from wired2ai.runner import CommandResult, Runner
-from wired2ai.web import Response, WebClient, collect_web, display_url, exposure_assessment, parse_http, validate_url
+from flagsift.report import Report
+from flagsift.runner import CommandResult, Runner
+from flagsift.web import Response, WebClient, collect_web, display_url, exposure_assessment, parse_http, validate_url
 
 
 class FixtureHandler(BaseHTTPRequestHandler):

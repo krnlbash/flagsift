@@ -1,4 +1,4 @@
-"""Serve synthetic dynamic fallback pages and save a real wired2ai report.
+"""Serve synthetic dynamic fallback pages and save a real flagsift report.
 
 Usage: python examples/make_soft404_demo.py --out runs/soft404-demo
 The server binds only to loopback. No public target or real secret is involved.
@@ -11,7 +11,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from wired2ai.cli import main
+from flagsift.cli import main
 
 
 class FallbackHandler(BaseHTTPRequestHandler):

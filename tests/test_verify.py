@@ -9,9 +9,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from wired2ai.cli import main
-from wired2ai.reuse import ReuseError, decode_json, load_report
-from wired2ai.verify import MAX_SIDECAR_BYTES, MAX_TOTAL_BYTES, same_json, verify_evidence
+from flagsift.cli import main
+from flagsift.reuse import ReuseError, decode_json, load_report
+from flagsift.verify import MAX_SIDECAR_BYTES, MAX_TOTAL_BYTES, same_json, verify_evidence
 from test_reuse import encode, fixture
 
 
@@ -149,7 +149,7 @@ class EvidenceVerificationTests(unittest.TestCase):
             self.assertEqual(result['status'], 'consistent')
             self.assertEqual(result['sidecar_bytes_read'], MAX_SIDECAR_BYTES)
             with path.open('ab') as stream: stream.write(b' ')
-            with patch('wired2ai.verify.os.read', side_effect=AssertionError('oversized file read')):
+            with patch('flagsift.verify.os.read', side_effect=AssertionError('oversized file read')):
                 result = verify_evidence(report, directory)
             self.assertEqual(result['status_counts'], {'too_large': 1})
             self.assertEqual(result['sidecar_bytes_read'], 0)
@@ -172,7 +172,7 @@ class EvidenceVerificationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             report, directory = make_run(Path(tmp) / 'run', document)
             (directory / 'E001.json').write_bytes(b'x' * 200)
-            with patch('wired2ai.verify.MAX_TOTAL_BYTES', 200):
+            with patch('flagsift.verify.MAX_TOTAL_BYTES', 200):
                 result = verify_evidence(report, directory)
             self.assertEqual(result['status_counts'], {'invalid_json': 1, 'budget_exceeded': 1})
             self.assertEqual(result['status'], 'inconsistent')
@@ -185,7 +185,7 @@ class EvidenceVerificationTests(unittest.TestCase):
                 if kind == 'symlink': path.symlink_to('/dev/null')
                 elif kind == 'fifo': os.mkfifo(path)
                 else: path.mkdir()
-                with patch('wired2ai.verify.os.read', side_effect=AssertionError('unsafe file read')):
+                with patch('flagsift.verify.os.read', side_effect=AssertionError('unsafe file read')):
                     result = verify_evidence(report, directory)
                 self.assertEqual(result['status_counts'], {'unsafe_type': 1})
                 path.rmdir() if kind == 'directory' else path.unlink()
@@ -208,7 +208,7 @@ class EvidenceVerificationTests(unittest.TestCase):
                     directory.mkdir()
                     (directory / 'E001.json').write_text('{}')
                 return fd
-            with patch('wired2ai.verify.os.open', side_effect=replacing_open):
+            with patch('flagsift.verify.os.open', side_effect=replacing_open):
                 result = verify_evidence(report, directory)
             self.assertEqual(result['status'], 'consistent')
 
@@ -220,7 +220,7 @@ class EvidenceVerificationTests(unittest.TestCase):
                 block = original_read(fd, size)
                 with path.open('ab') as stream: stream.write(b' ')
                 return block
-            with patch('wired2ai.verify.os.read', side_effect=changing_read):
+            with patch('flagsift.verify.os.read', side_effect=changing_read):
                 result = verify_evidence(report, directory)
             self.assertEqual(result['status_counts'], {'changed': 1})
             self.assertIsNone(result['records'][0]['file_sha256'])
@@ -228,9 +228,9 @@ class EvidenceVerificationTests(unittest.TestCase):
     def test_short_read_and_io_failure_are_not_matches(self):
         with tempfile.TemporaryDirectory() as tmp:
             report, directory = make_run(Path(tmp) / 'run')
-            with patch('wired2ai.verify.os.read', return_value=b''):
+            with patch('flagsift.verify.os.read', return_value=b''):
                 self.assertEqual(verify_evidence(report, directory)['status_counts'], {'changed': 1})
-            with patch('wired2ai.verify.os.read', side_effect=PermissionError('SECRET_PATH')):
+            with patch('flagsift.verify.os.read', side_effect=PermissionError('SECRET_PATH')):
                 result = verify_evidence(report, directory)
             self.assertEqual(result['status_counts'], {'io_error': 1})
             self.assertNotIn('SECRET_PATH', json.dumps(result))
@@ -239,7 +239,7 @@ class EvidenceVerificationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             report, directory = make_run(Path(tmp) / 'run')
             report.write_text('{"arbitrary":"SOURCE_SECRET"}')
-            with patch('wired2ai.verify._read_record', side_effect=AssertionError('evidence read')):
+            with patch('flagsift.verify._read_record', side_effect=AssertionError('evidence read')):
                 with self.assertRaises(ReuseError): verify_evidence(report, directory)
 
     def test_values_unknown_names_and_recorded_commands_are_never_exported_or_run(self):
