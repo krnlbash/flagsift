@@ -1,5 +1,5 @@
 {
-  "flagsift": "0.9.0a2",
+  "flagsift": "0.10.0a1",
   "budget_bytes": 8192,
   "case_count": 18,
   "positive_cases": 12,
@@ -19,10 +19,10 @@
       "category": "forensics",
       "focal_check": "F002",
       "expected_band": "reported_lead",
-      "source_report_sha256": "5395481c294173ef04a21fec7031427062a462fa07c0c984947814689c0cf450",
+      "source_report_sha256": "b5a0bfbd9584f7eb34c3b69e01c00e9f6d1923fcbb27e1c85c2fe3ae91def955",
       "modes": {
         "source": {
-          "bytes": 8009,
+          "bytes": 8011,
           "rendering": "notes_only",
           "marker_retained": false,
           "inventory_complete": true,
@@ -34,7 +34,7 @@
           ]
         },
         "priority": {
-          "bytes": 7069,
+          "bytes": 7071,
           "rendering": "full",
           "marker_retained": true,
           "inventory_complete": true,
@@ -53,10 +53,10 @@
       "category": "forensics",
       "focal_check": "F002",
       "expected_band": "reported_lead",
-      "source_report_sha256": "d5ce7b08b846d1190521643c362d5e9658d41c741b447b35ad208607e7fb6151",
+      "source_report_sha256": "243f516cbfdc42b498f1733ade4c48b3dddcf73abfee909da430619d5ddda3e9",
       "modes": {
         "source": {
-          "bytes": 8009,
+          "bytes": 8011,
           "rendering": "notes_only",
           "marker_retained": false,
           "inventory_complete": true,
@@ -68,7 +68,7 @@
           ]
         },
         "priority": {
-          "bytes": 7083,
+          "bytes": 7085,
           "rendering": "full",
           "marker_retained": true,
           "inventory_complete": true,
@@ -87,10 +87,10 @@
       "category": "forensics",
       "focal_check": "F002",
       "expected_band": "reported_lead",
-      "source_report_sha256": "4d0b15b41f2b52602d32ce380e1a57671b009e392f2f03140cb688ef54ec47c9",
+      "source_report_sha256": "18f6400d3cc79b05dc72a8889c94bb9fa6f83595446c3ff8c6c5c18d659040d5",
       "modes": {
         "source": {
-          "bytes": 8009,
+          "bytes": 8011,
           "rendering": "notes_only",
           "marker_retained": false,
           "inventory_complete": true,
@@ -102,7 +102,7 @@
           ]
         },
         "priority": {
-          "bytes": 7052,
+          "bytes": 7054,
           "rendering": "full",
           "marker_retained": true,
           "inventory_complete": true,
@@ -121,10 +121,10 @@
       "category": "pwn",
       "focal_check": "P002",
       "expected_band": "reported_lead",
-      "source_report_sha256": "84dfe9c7fbda390e17e48bd74fd97cc378c17073108cd0791c3dfea259e67759",
+      "source_report_sha256": "d0a4625d5382f9b702c829a9bb65395c52e4f550708ede55be7e8a0f3c29173f",
       "modes": {
         "source": {
-          "bytes": 7997,
+          "bytes": 7999,
           "rendering": "notes_only",
           "marker_retained": false,
           "inventory_complete": true,
@@ -136,7 +136,7 @@
           ]
         },
         "priority": {
-          "bytes": 7076,
+          "bytes": 7078,
           "rendering": "full",
           "marker_retained": true,
           "inventory_complete": true,
@@ -155,10 +155,10 @@
       "category": "re",
       "focal_check": "R004",
       "expected_band": "reported_lead",
-      "source_report_sha256": "8caf874e4a397d0278c74d1d7539d9313d23f078a9b3fc384b2489f4512783f6",
+      "source_report_sha256": "e36dde2bd8ce2be4d04b8a32c0098c8e071fbaac4acdb50d27c56c61de134e86",
       "modes": {
         "source": {
-          "bytes": 7995,
+          "bytes": 7997,
           "rendering": "notes_only",
           "marker_retained": false,
           "inventory_complete": true,
@@ -170,7 +170,7 @@
           ]
         },
         "priority": {
-          "bytes": 7056,
+          "bytes": 7058,
           "rendering": "full",
           "marker_retained": true,
           "inventory_complete": true,
@@ -189,10 +189,10 @@
       "category": "re",
       "focal_check": "R002",
       "expected_band": "reported_lead",
-      "source_report_sha256": "9f32632dc8ad9568ebfe5a485be181d6c49161554028ede72c601450141b2cf5",
+      "source_report_sha256": "7ea2041bc3120cfc91613a15f8081d8026c09d149a806408aa5609a783a85edf",
       "modes": {
         "source": {
-          "bytes": 7995,
+          "bytes": 7997,
           "rendering": "notes_only",
           "marker_retained": false,
           "inventory_complete": true,
@@ -204,7 +204,7 @@
           ]
         },
         "priority": {
-          "bytes": 7165,
+          "bytes": 7167,
           "rendering": "full",
           "marker_retained": true,
           "inventory_complete": true,
@@ -223,10 +223,10 @@
       "category": "crypto",
       "focal_check": "K003",
       "expected_band": "reported_lead",
-      "source_report_sha256": "292a1bb26568a8f47c36a13844eaab34df74834091881ee6b7b0b6e8eb94453a",
+      "source_report_sha256": "ceb8eaac46ca8c2fafca2c228f8679bce1cae6dd893426474d43d0d75c382e39",
       "modes": {
         "source": {
-          "bytes": 8003,
+          "bytes": 8005,
           "rendering": "notes_only",
           "marker_retained": false,
           "inventory_complete": true,
@@ -238,7 +238,7 @@
           ]
         },
         "priority": {
-          "bytes": 7090,
+          "bytes": 7092,
           "rendering": "full",
           "marker_retained": true,
           "inventory_complete": true,
@@ -257,10 +257,10 @@
       "category": "crypto",
       "focal_check": "K005",
       "expected_band": "reported_lead",
-      "source_report_sha256": "240eaa6c5e472ec5c20266471c175d50306af09c229885d5f1e6d2d92463dedc",
+      "source_report_sha256": "d985b2469bfdcc27c36e4ebf98b6d98d42d1191d7211572b2985f5de63c0234c",
       "modes": {
         "source": {
-          "bytes": 8003,
+          "bytes": 8005,
           "rendering": "notes_only",
           "marker_retained": false,
           "inventory_complete": true,
@@ -272,7 +272,7 @@
           ]
         },
         "priority": {
-          "bytes": 7223,
+          "bytes": 7225,
           "rendering": "full",
           "marker_retained": true,
           "inventory_complete": true,
@@ -291,10 +291,10 @@
       "category": "crypto",
       "focal_check": "K002",
       "expected_band": "reported_lead",
-      "source_report_sha256": "52f9df820719672d034df9c40feb91d61eae9897563552fdb91fe87a3dbde769",
+      "source_report_sha256": "7e829e396e8b72d4d20c60566bac80f3eb34c7c058acba5c75b6edaabc4a3a9a",
       "modes": {
         "source": {
-          "bytes": 8003,
+          "bytes": 8005,
           "rendering": "notes_only",
           "marker_retained": false,
           "inventory_complete": true,
@@ -306,7 +306,7 @@
           ]
         },
         "priority": {
-          "bytes": 7097,
+          "bytes": 7099,
           "rendering": "full",
           "marker_retained": true,
           "inventory_complete": true,
@@ -325,10 +325,10 @@
       "category": "web",
       "focal_check": "W005",
       "expected_band": "reported_lead",
-      "source_report_sha256": "2b50cbaec91cacb237187db5e72486abb2d57f7680157786249af4d3a9ed1a14",
+      "source_report_sha256": "150f2b3d722eba99dc019b856c4a55755cc0243d5f09c2698594d6bdc8c3d34c",
       "modes": {
         "source": {
-          "bytes": 7734,
+          "bytes": 7736,
           "rendering": "full",
           "marker_retained": true,
           "inventory_complete": true,
@@ -339,7 +339,7 @@
           ]
         },
         "priority": {
-          "bytes": 6684,
+          "bytes": 6686,
           "rendering": "full",
           "marker_retained": true,
           "inventory_complete": true,
@@ -357,10 +357,10 @@
       "category": "web",
       "focal_check": "W001",
       "expected_band": "collection_gap",
-      "source_report_sha256": "7dcb37e491dc8022da9b76c2467db84880358341954de40ca1c2bd06226af14a",
+      "source_report_sha256": "b604b6c115f67ba8c98a9223fa661eb28d18f36f29a66ff665e6bd3054aa686a",
       "modes": {
         "source": {
-          "bytes": 7522,
+          "bytes": 7524,
           "rendering": "full",
           "marker_retained": true,
           "inventory_complete": true,
@@ -371,7 +371,7 @@
           ]
         },
         "priority": {
-          "bytes": 7760,
+          "bytes": 7762,
           "rendering": "full",
           "marker_retained": true,
           "inventory_complete": true,
@@ -389,10 +389,10 @@
       "category": "re",
       "focal_check": "C004",
       "expected_band": "partial_result",
-      "source_report_sha256": "3a08077b7a2939b1bbd86cd20b9a9c74b07a0bb4f2e46754593e030138b62b27",
+      "source_report_sha256": "83a80194b8ee51284d77f8f6c77e28b150c5c13ce9591a5e2dde95ec9a6e8264",
       "modes": {
         "source": {
-          "bytes": 7999,
+          "bytes": 8001,
           "rendering": "notes_only",
           "marker_retained": true,
           "inventory_complete": true,
@@ -404,7 +404,7 @@
           ]
         },
         "priority": {
-          "bytes": 6996,
+          "bytes": 6998,
           "rendering": "full",
           "marker_retained": true,
           "inventory_complete": true,
@@ -423,10 +423,10 @@
       "category": "web",
       "focal_check": "W005",
       "expected_band": "context",
-      "source_report_sha256": "cae99e719284fceefb35ec27fda6235d0b0e79bb73cee4bd5da5c13cef038719",
+      "source_report_sha256": "99c65eed5052ca6b007c36825ad8fba48ba8959d8596eab3fd07a551e6c0518f",
       "modes": {
         "source": {
-          "bytes": 7725,
+          "bytes": 7727,
           "rendering": "full",
           "marker_retained": null,
           "inventory_complete": true,
@@ -437,7 +437,7 @@
           ]
         },
         "priority": {
-          "bytes": 7963,
+          "bytes": 7965,
           "rendering": "full",
           "marker_retained": null,
           "inventory_complete": true,
@@ -455,10 +455,10 @@
       "category": "web",
       "focal_check": "W001",
       "expected_band": "context",
-      "source_report_sha256": "0ee6abfb365cef40b4f502faebc3ff596478f428c783879ee63bc3982715b5a4",
+      "source_report_sha256": "79411110456e28ceac6f8d28d77f4e8838f3b17fc75c24a000312810e2ed2cf4",
       "modes": {
         "source": {
-          "bytes": 7540,
+          "bytes": 7542,
           "rendering": "full",
           "marker_retained": null,
           "inventory_complete": true,
@@ -469,7 +469,7 @@
           ]
         },
         "priority": {
-          "bytes": 7778,
+          "bytes": 7780,
           "rendering": "full",
           "marker_retained": null,
           "inventory_complete": true,
@@ -487,10 +487,10 @@
       "category": "web",
       "focal_check": "W002",
       "expected_band": "context",
-      "source_report_sha256": "ea75221ade9cc3ed38f99c7886a856a27332028f667231057a4a1ee1de5f57c3",
+      "source_report_sha256": "a2f5749af180887c9e174c15eacc7a5cb4cc4b448be0b0535ff507ce759c7995",
       "modes": {
         "source": {
-          "bytes": 7583,
+          "bytes": 7585,
           "rendering": "full",
           "marker_retained": null,
           "inventory_complete": true,
@@ -501,7 +501,7 @@
           ]
         },
         "priority": {
-          "bytes": 7821,
+          "bytes": 7823,
           "rendering": "full",
           "marker_retained": null,
           "inventory_complete": true,
@@ -519,10 +519,10 @@
       "category": "crypto",
       "focal_check": "K005",
       "expected_band": "context",
-      "source_report_sha256": "2a281911be8cd48f5895e2aa372c2cfe3c4a9c33a8e6d49f4efee8ff7d59a888",
+      "source_report_sha256": "0a9f0122943ee8f49f5d5b41c907db373b8cc20d8e383a74c919476cc4c69a98",
       "modes": {
         "source": {
-          "bytes": 8003,
+          "bytes": 8005,
           "rendering": "notes_only",
           "marker_retained": null,
           "inventory_complete": true,
@@ -534,7 +534,7 @@
           ]
         },
         "priority": {
-          "bytes": 8036,
+          "bytes": 8038,
           "rendering": "omitted",
           "marker_retained": null,
           "inventory_complete": true,
@@ -553,10 +553,10 @@
       "category": "crypto",
       "focal_check": "K001",
       "expected_band": "context",
-      "source_report_sha256": "43bbb16095c9b4439fe72f28307cc379cc02109442fc9a64fd86a996b9cf3db2",
+      "source_report_sha256": "76e38fc1d4acce9d3363791deb302ac323ec923560857993ce765f1b8a4fe899",
       "modes": {
         "source": {
-          "bytes": 8003,
+          "bytes": 8005,
           "rendering": "notes_only",
           "marker_retained": null,
           "inventory_complete": true,
@@ -568,7 +568,7 @@
           ]
         },
         "priority": {
-          "bytes": 8036,
+          "bytes": 8038,
           "rendering": "omitted",
           "marker_retained": null,
           "inventory_complete": true,
@@ -587,10 +587,10 @@
       "category": "re",
       "focal_check": "R004",
       "expected_band": "context",
-      "source_report_sha256": "8eb460a75f7c2eea2f96a2fd2fe987362ef0cbbfef8d343204751ff77fa48285",
+      "source_report_sha256": "dc822d814d687e6f0a9ced3c909e3283a1f04e5d69679fad125aa7c1e67e1bd5",
       "modes": {
         "source": {
-          "bytes": 7995,
+          "bytes": 7997,
           "rendering": "notes_only",
           "marker_retained": null,
           "inventory_complete": true,
@@ -602,7 +602,7 @@
           ]
         },
         "priority": {
-          "bytes": 8028,
+          "bytes": 8030,
           "rendering": "omitted",
           "marker_retained": null,
           "inventory_complete": true,

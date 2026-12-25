@@ -28,6 +28,17 @@ One command, no Python dependencies, and it never runs the challenge file.
 The category is an estimate from structure and names. The steps point at places to check;
 they do not prove a weakness.
 
+## Look inside
+
+```bash
+flagsift inspect photo.jpg                            # type, metadata, contents, first bytes
+flagsift inspect photo.jpg --meta                     # EXIF, GPS, XMP, PNG text, PDF, Office, sound tags
+flagsift inspect photo.jpg --strings                  # readable text with offsets
+flagsift inspect disk.img --range 0x438:64            # any bytes, in a file of any size
+flagsift inspect handout.tar.gz --members             # what's inside, nested archives too
+flagsift inspect old.png --compare new.png            # where two files differ, and in which part
+```
+
 ## Is this a rabbit hole?
 
 binwalk found zlib data in your PNG. strings printed 200 lines. Is any of it real? Just ask:
@@ -93,26 +104,30 @@ calculation. Every hint is calculated, there's no guessing. If it can't tell, it
 
 ## Install
 
-On Kali, Debian or Ubuntu:
+Quickest way: one file, nothing to install. Needs Python 3.11+.
 
 ```bash
-sudo apt install python3-venv git file binutils openssl curl libimage-exiftool-perl
-git clone https://github.com/krnlbash/flagsift
-cd flagsift
-python3 -m venv .venv
-.venv/bin/python -m pip install .
-.venv/bin/flagsift doctor
+curl -LO https://github.com/krnlbash/flagsift/releases/download/v0.10.0-alpha.1/flagsift.pyz
+python3 flagsift.pyz challenge.bin
 ```
 
-Needs Python 3.11+. The main command also works on Windows for files, folders
-and text, and should work on macOS (not tested yet). URLs, `triage`, `web` and the report
-commands need Linux. `doctor` shows which optional tools were found; a missing one only skips its own check. Run `source .venv/bin/activate` to use the
-shorter `flagsift` command below.
+Or as a normal command with [pipx](https://pipx.pypa.io) (`sudo apt install pipx` on Kali):
+
+```bash
+pipx install git+https://github.com/krnlbash/flagsift
+flagsift challenge.bin
+```
+
+`flagsift`, `why` and `inspect` work on Linux and Windows, and should work on macOS (not tested yet).
+URLs, `triage`, `web`, `carve` and the report commands need Linux. For those, also run
+`sudo apt install file binutils openssl curl libimage-exiftool-perl`. `flagsift doctor` shows what's
+missing.
 
 ## Usage
 
 ```bash
 flagsift challenge.bin                                # any file
+flagsift handout.zip                                  # a download, no need to unpack it
 flagsift ./challenge                                  # a folder, described as one challenge
 flagsift http://127.0.0.1:8000/                       # one page (Linux)
 flagsift --text 'cGljb0NURntoZWxsb193MHJsZH0='        # pasted text

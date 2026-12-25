@@ -413,6 +413,12 @@ def _line(text: str, size: int = 400) -> str:
     return flat if len(flat) <= size else flat[:size] + " ..."
 
 
+def _name(label: str, size: int = 70) -> str:
+    """Shorten a long path from the front, so that the file name stays visible."""
+    flat = clean_text(" ".join(label.split()))
+    return flat if len(flat) <= size or not re.fullmatch(r"\S*[\\/]\S+", flat) else "..." + flat[-size + 3:]
+
+
 def _wrap(text: str, indent: int, width: int = 88) -> str:
     lines, current = [], ""
     for word in text.split(" "):
@@ -458,7 +464,7 @@ def show(result: dict) -> None:
     for row in sorted(result["findings"], key=lambda item: ORDER.index(item.status)):
         grouped.setdefault((row.status, row.why if row.group.split("@")[0] != "chance" else row.group), []).append(row)
     for (status, _), rows in grouped.items():
-        shown = "; ".join(_line(row.label, 70) for row in rows[:3]) + (f" and {len(rows) - 3} more" if len(rows) > 3 else "")
+        shown = "; ".join(_line(_name(row.label), 70) for row in rows[:3]) + (f" and {len(rows) - 3} more" if len(rows) > 3 else "")
         why = _chance([row.chance[2] for row in rows], *rows[0].chance[:2]) if rows[0].chance else rows[0].why
         print(f"  {status.upper():13} {_wrap(shown, 16)}\n{' ' * 16}{_wrap(_line(why), 16)}")
     if not result["findings"]:

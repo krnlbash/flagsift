@@ -162,7 +162,7 @@ def evaluate(triage: bool = True) -> dict:
             printed = io.StringIO()
             with contextlib.redirect_stdout(printed):
                 main(["--json", *(option for option in options if option != "--deep"), str(inputs / name)])
-            scanned = [row for row in json.loads(printed.getvalue())["results"][0]["flags"] if row["confidence"] == "strong"]
+            scanned = [row for row in [flag for item in json.loads(printed.getvalue())["results"] for flag in item["flags"]] if row["confidence"] == "strong"]
             checks = json.loads((output / "report.json").read_text(encoding="utf-8"))["checks"] if triage else []
             in_report = any(row["text"] == expected_flag(name) for check in checks for row in check["data"].get("flags", []))
             match = next((row["method"] for row in scanned if row["text"] == expected_flag(name)), None)

@@ -38,6 +38,9 @@ writing the JSON, evidence files and size-bounded Markdown brief.
 | `why.py` | Explains findings by tracing them back to that byte map |
 | `reason.py` | Checks a player's rule, answer, path or view of a repository against the evidence |
 | `trace.py` | Follows x86 listings with known values only; never runs them |
+| `inspector.py` | `inspect`: strings, byte ranges, archive contents and comparisons |
+| `metadata.py` | Reads EXIF, XMP, PNG, PDF, Office and sound metadata |
+| `archives.py` | Opens ZIP, tar, gzip, bzip2 and xz in memory with limits |
 | `elf.py` | Reads ELF protections and symbol names |
 | `ciphers.py` | Classical cipher, repeating-key XOR and text-code solvers |
 | `english.py` | Letter statistics used to choose between keys |

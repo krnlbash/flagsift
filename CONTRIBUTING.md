@@ -13,6 +13,8 @@ sufficient if its output cannot be interpreted reliably.
 5. Run `PYTHONPATH=src python3 -m unittest discover -s tests -v` and include the
    result and relevant `doctor` output in the pull request.
 
+`python examples/build_single_file.py flagsift.pyz` builds the one-file version.
+
 Do not commit challenge binaries, real keys, generated case reports, credentials,
 virtual environments or downloaded toolchains. Small synthetic fixtures and
 redacted examples are appropriate. Avoid network-dependent tests: use local

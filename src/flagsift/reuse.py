@@ -25,7 +25,7 @@ MAX_CHECKS = 128
 MAX_EVIDENCE = 1024
 MAX_DETAIL_BYTES = 6000
 SUPPORTED_VERSIONS = {"0.1.0a1", "0.1.0a2", "0.2.0a1", "0.2.0a2", "0.2.0a3",
-                      "0.3.0a1", "0.3.0a2", "0.3.0a3", "0.4.0a1", "0.4.0a2", "0.4.0a3", "0.4.0a4", "0.4.0a5", "0.4.0a6", "0.4.0a7", "0.5.0a1", "0.6.0a1", "0.7.0a1", "0.8.0a1", "0.9.0a1", "0.9.0a2"}
+                      "0.3.0a1", "0.3.0a2", "0.3.0a3", "0.4.0a1", "0.4.0a2", "0.4.0a3", "0.4.0a4", "0.4.0a5", "0.4.0a6", "0.4.0a7", "0.5.0a1", "0.6.0a1", "0.7.0a1", "0.8.0a1", "0.9.0a1", "0.9.0a2", "0.10.0a1"}
 # Reports saved before the 0.5.0a1 rename carry the old tool name.
 PRODUCERS = {"flagsift", "wired2ai"}
 CATEGORY_PREFIX = {"web": "W", "pwn": "P", "re": "R", "crypto": "K", "forensics": "F"}

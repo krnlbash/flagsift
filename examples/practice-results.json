@@ -1,5 +1,5 @@
 {
-  "flagsift": "0.9.0a2",
+  "flagsift": "0.10.0a1",
   "scope": "Constructed practice files; not a measure of success on real challenges.",
   "found": 23,
   "expected": 23,
@@ -143,7 +143,7 @@
       "flag_expected": true,
       "exit": 0,
       "flag_found": true,
-      "method": "zip member > plain",
+      "method": "plain",
       "also_found_by_triage": true,
       "other_strong_candidates": 0
     },

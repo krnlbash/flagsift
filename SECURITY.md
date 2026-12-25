@@ -57,6 +57,9 @@ a URL, it makes one GET request plus redirects within the same scope. It
 shows recovered text without redaction. Brainfuck, the only code it interprets, has fixed
 memory, step and output limits.
 
+Archives are opened in memory only, with limits on size, number and nesting. Names inside them are
+used as labels, never as paths.
+
 `why` also works in process and saves nothing. It unpacks at most 64 MiB per stream in memory
 and never runs or writes the files you give it. Rules are parsed into a small fixed set of
 operations, not run as Python. Git folders are read as files, because running Git inside an

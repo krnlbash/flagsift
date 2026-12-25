@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.10.0a1 (2026-12-25)
+
+**Look inside anything with `flagsift inspect`, and run flagsift right on the download.**
+
+- `flagsift inspect FILE` shows type, metadata, archive contents and bytes. Use `--meta`, `--strings`,
+  `--range`, `--members` or `--compare OTHER` for one of them in full.
+- Reads EXIF with GPS, XMP, PNG text, PDF, Office, WAV and MP3 tags without ExifTool.
+- `flagsift handout.zip` describes the files inside as one challenge. Works for ZIP, tar, gzip, bzip2
+  and xz, also nested, all in memory. Locked files are named.
+- The same content in a folder and its archive is only looked at once.
+- New one-file version: download `flagsift.pyz` and run it with Python. No installation.
+- `why` keeps the file name visible when a path is long.
+
+In `--json`, an archive now gives one result per file inside it.
+
 ## 0.9.0a2 (2026-12-25)
 
 **Fixes for `flagsift why`: same answer in any order, and it tells you what it didn't check.**

@@ -1,3 +1,3 @@
 """flagsift: local, evidence-first CTF triage."""
 
-__version__ = "0.9.0a2"
+__version__ = "0.10.0a1"

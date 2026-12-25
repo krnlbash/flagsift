@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "flagsift"
-version = "0.9.0a2"
+version = "0.10.0a1"
 description = "First look at any CTF challenge: what it is, where to start, and the flag if it is within reach"
 readme = "README.md"
 requires-python = ">=3.11"

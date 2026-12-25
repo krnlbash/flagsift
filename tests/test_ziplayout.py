@@ -289,7 +289,7 @@ class DemoTests(unittest.TestCase):
     def test_committed_evaluation_matches_current_parsers(self):
         saved = json.loads((ROOT / "examples/zip-evaluation.json").read_text(encoding="utf-8"))
         current = json.loads(json.dumps(DEMO["evaluate"]()))
-        self.assertEqual(saved.pop("flagsift"), "0.9.0a2")
+        self.assertEqual(saved.pop("flagsift"), "0.10.0a1")
         current.pop("flagsift")
         self.assertEqual(saved, current)
 

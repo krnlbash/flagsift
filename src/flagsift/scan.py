@@ -6,6 +6,7 @@ called for files, so this also works on Windows and macOS. A URL is fetched once
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -17,6 +18,7 @@ from pathlib import Path
 
 from . import __version__
 from . import ciphers
+from .archives import Budget, open_archive
 from .crypto import rsa_parameters
 from .files import identify
 from .flags import decode_layers, search_flags
@@ -71,8 +73,11 @@ def _mark_placeholders(rows: list[dict]) -> list[dict]:
             if PLACEHOLDER.search(row["text"]) else row for row in rows]
 
 
-def scan_bytes(data: bytes, extra=(), keys=(), name="", size=None) -> dict:
-    """Describe and search data. size is the full input size when data is only its start."""
+def scan_bytes(data: bytes, extra=(), keys=(), name="", size=None, opened=False) -> dict:
+    """Describe and search data. size is the full input size when data is only its start.
+
+    opened means that the files inside this archive are scanned one by one elsewhere.
+    """
     kind, partial = identify(data), size is not None and size > len(data)
     result = {"type": kind, "bytes": size if partial else len(data), "flags": [], "decoded": [], "notes": [], "next_steps": [],
               "recon": look(name, data, _text(data), partial=partial)}
@@ -160,7 +165,7 @@ def scan_bytes(data: bytes, extra=(), keys=(), name="", size=None) -> dict:
                 result["next_steps"].append(f"Cut out the extra data: flagsift carve FILE --offset {end} --length {size} --out tail")
         except ValueError as exc:
             result["notes"].append(f"The JPEG structure is damaged: {exc}")
-    if b"PK\x05\x06" in data:
+    if b"PK\x05\x06" in data and not opened:
         _, members, notes = search_members(data, extra)
         take(members["flags"])
         limits += [note for note in notes if "encrypted" not in note and "No supported" not in note]
@@ -242,6 +247,36 @@ def _inputs(targets, limit: int):
                 yield str(item), None, reason
 
 
+def _expand(name: str, data: bytes, size: int | None, budget: Budget, depth: int = 0):
+    """Yield (name, content, size, archive, problem) for an input and for the files inside it."""
+    opened = open_archive(name, data, budget, depth) if size is None or size <= len(data) else None
+    if opened is None:
+        yield name, data, size, None, ""
+        return
+    archive, members = opened
+    children = []  # at most one archive's worth, limited by the budget
+    for member in members:
+        path = f"{name}/{member.name}"
+        if member.problem:
+            children.append((path, b"", member.size, None, member.problem))
+        else:
+            children += _expand(path, member.data, member.size, budget, depth + 1)
+    yield name, data, size, archive, ""
+    yield from children
+
+
+def _special(data: bytes, size: int | None, archive, problem: str, twin: str | None) -> dict | None:
+    """Result for inputs that need no scan of their own: locked files and repeated content."""
+    if not problem and not twin:
+        return None
+    what = f"locked: {problem}" if problem else f"the same as {twin}"
+    steps = ["Look for the password in the task text, file names and other files."] if problem == "needs a password" else []
+    limits = [f"not read: {problem}"] if problem else []
+    return {"type": "locked" if problem else "duplicate", "bytes": size if problem else len(data), "flags": [], "decoded": [], "notes": [], "next_steps": steps,
+            "coverage": {"bytes_read": 0 if problem else len(data), "bytes_total": size if problem else len(data), "complete": not problem, "limits": limits},
+            "recon": {"type": "locked" if problem else "duplicate", "what": what, "category": None, "facts": [], "directions": steps, "role": "extra"}}
+
+
 def _line(text: str, size: int = 300) -> str:
     flat = clean_text(" ".join(text.split()))
     return flat if len(flat) <= size else flat[:size] + " ..."
@@ -305,6 +340,8 @@ def show_many(entries: list[dict], view: dict) -> None:
 
     def short(entry):
         return _line(names[entry["input"]], 60)
+    comments = [fact for entry in done if entry["recon"]["type"] == "archive" for fact in entry["recon"]["facts"]]
+    locked = sum(entry["recon"]["type"] == "locked" for entry in done)
     print("Files:")
     width = min(40, max((len(short(entry)) for entry in shown[:MAX_LISTED]), default=0))
     for entry in shown[:MAX_LISTED]:
@@ -315,6 +352,12 @@ def show_many(entries: list[dict], view: dict) -> None:
     print(f"  likely {_category(view) or 'not clear from these files'}")
     for fact in view["facts"]:
         print(f"  seen   {_line(fact)}")
+    for comment in comments[:3]:
+        print(f"  note   archive {_line(comment)}")
+    if locked:
+        print(f"  note   {locked} file{'s' * (locked != 1)} in the archive could not be read, usually because of a password")
+    for text in list(dict.fromkeys(text for entry in done if entry["recon"]["type"] == "archive" for text in entry["coverage"]["limits"]))[:3]:
+        print(f"  note   {_line(text)}")
     found, seen = 0, set()
     for entry in done:
         for row in entry["flags"]:
@@ -389,24 +432,49 @@ def scan_command(args) -> int:
     if urls and (sys.platform != "linux" or len(args.targets) > 1):
         return _fail("give one URL at a time" if len(args.targets) > 1 else "URLs need Linux", args.json)
     many = len(args.targets) > 1 or any(target != "-" and Path(target).is_dir() for target in args.targets)
+    budget, seen = Budget(), {}
     entries, found, failed, scanned = [], 0, 0, 0
     sources = [("text", (args.text.encode("utf-8", "surrogateescape"), None), None)] if args.text is not None else (
         [(urls[0], (b"", None), None)] if urls else _inputs(args.targets, limit))
-    for name, data, error in sources:
+    single = urls or args.text is not None
+
+    def inputs():
+        """Yield one input at a time, so that a folder is never in memory as a whole."""
+        for name, data, error in sources:
+            if error:
+                yield (name, b"", None, None, ""), None, error
+            else:
+                for part in [(name, data[0], data[1], None, "")] if single else _expand(name, data[0], data[1], budget):
+                    yield part, data, None
+
+    for (name, content, size, archive, problem), data, error in inputs():
         if error:
             failed += 1
             entries.append({"input": name, "error": error})
             print(f"flagsift: {_line(name)}: {error}", file=sys.stderr)
             continue
+        many |= archive is not None  # an archive is described as one challenge
         try:
-            result = scan_url(name, extra) if urls else scan_bytes(data[0], extra, args.key, name, data[1])
+            if urls:
+                result = scan_url(name, extra)
+            else:
+                digest = hashlib.sha256(content).digest() if many and content else None
+                result = _special(content, size, archive, problem, seen.get(digest)) or scan_bytes(content, extra, args.key, name, size, archive is not None)
+                if digest:
+                    seen.setdefault(digest, name)
+                if archive is not None:
+                    comment = [f"comment: {archive.comment[:200].decode('utf-8', 'replace')}"] if archive.comment else []
+                    result["recon"] = {"type": "archive", "what": archive.what, "category": None, "facts": comment, "directions": [], "role": "extra"}
+                    result["next_steps"] = []
+                    if archive.notes:
+                        result["coverage"].update(complete=False, limits=result["coverage"]["limits"] + archive.notes)
         except (OSError, ValueError, zlib.error, RecursionError) as exc:
             failed += 1
             reason = str(exc) if urls else f"could not be scanned: {type(exc).__name__}"
             entries.append({"input": name, "error": reason})
             print(f"flagsift: {_line(name)}: {_line(reason)}", file=sys.stderr)
             continue
-        scanned += 1
+        scanned += archive is None
         if urls:
             result["next_steps"] = [step.replace("URL", name) for step in result["next_steps"]]
         found += any(row["confidence"] == "strong" for row in result["flags"])

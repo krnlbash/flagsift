@@ -21,6 +21,7 @@ from .crypto import collect_crypto
 from .flags import flag_name
 from .files import common_file, snapshot_input
 from .forensics import collect_forensics
+from .inspector import inspect_command
 from .report import Report, clean_text
 from .reuse import ReuseError, load_report, validation_summary, write_brief
 from .runner import Runner, TOOLS
@@ -64,7 +65,7 @@ def byte_count(low: int, high: int):
     return parse
 
 
-COMMANDS = ("scan", "why", "doctor", "validate", "verify", "carve", "brief", "triage", "web")
+COMMANDS = ("scan", "why", "inspect", "doctor", "validate", "verify", "carve", "brief", "triage", "web")
 
 
 class UsageError(Exception):
@@ -107,6 +108,18 @@ def parser() -> argparse.ArgumentParser:
     why.add_argument("--prove", action="store_true", help="Also show the calculation behind it")
     why.add_argument("--json", action="store_true", help="Print the findings and the byte map as JSON")
     why.add_argument("--max-file-mib", type=bounded_int(1, 256), default=32, help="Largest file to read (default: 32)")
+    view = commands.add_parser("inspect", help="Show metadata, strings, bytes or archive contents of a file, or compare two files")
+    view.add_argument("file", metavar="FILE")
+    what = view.add_mutually_exclusive_group()
+    what.add_argument("--meta", action="store_true", help="All metadata: EXIF, GPS, XMP, PNG text, PDF, Office, sound tags")
+    what.add_argument("--strings", action="store_true", help="Readable text with hex offsets, ASCII and UTF-16")
+    what.add_argument("--members", action="store_true", help="What is inside an archive, nested ones too, without unpacking it to disk")
+    what.add_argument("--range", metavar="START:LENGTH", help="Bytes as hex and text, such as 0x20:64 or 0x20-0x60")
+    what.add_argument("--compare", metavar="OTHER", help="Where another file differs, and in which part. Exit 1 if it does")
+    view.add_argument("--min", type=bounded_int(2, 1000), default=4, help="Shortest string to list (default: 4)")
+    view.add_argument("--all", action="store_true", help="List every string")
+    view.add_argument("--json", action="store_true", help="Print one JSON document")
+    view.add_argument("--max-file-mib", type=bounded_int(1, 256), default=32, help="Read at most this much (default: 32)")
     doctor = commands.add_parser("doctor", help="Show the host and optional native tools")
     doctor.add_argument("--json", action="store_true", help="Emit machine-readable diagnostics")
     validate = commands.add_parser("validate", help="Validate an existing report.json offline; no collectors run")
@@ -177,7 +190,7 @@ def main(argv: list[str] | None = None) -> int:
         argv.insert(0, "scan")
     elif len(argv) == 1 and argv[0] not in ("doctor", "-h", "--help", "--version") and os.path.isdir(argv[0]):
         argv.insert(0, "scan")  # a challenge folder that happens to be called web or scan
-    Parser.json_errors = argv[:1] in (["scan"], ["why"]) and "--json" in argv
+    Parser.json_errors = argv[:1] in (["scan"], ["why"], ["inspect"]) and "--json" in argv
     try:
         args = parser().parse_args(argv)
     except UsageError as exc:
@@ -192,14 +205,14 @@ def main(argv: list[str] | None = None) -> int:
         except KeyboardInterrupt:
             return 130
         return main(chosen) if chosen else 0
-    if args.command in ("scan", "why"):
+    if args.command in ("scan", "why", "inspect"):
         try:
-            return scan_command(args) if args.command == "scan" else why_command(args)
+            return {"scan": scan_command, "why": why_command, "inspect": inspect_command}[args.command](args)
         except KeyboardInterrupt:
             print("flagsift: interrupted", file=sys.stderr)
             return 130
     if platform.system() != "Linux":
-        print("flagsift: only scan and why work on this system; the other commands need Linux.", file=sys.stderr)
+        print("flagsift: only scan, why and inspect work on this system; the other commands need Linux.", file=sys.stderr)
         return 2
     old_umask = os.umask(0o077)
     try:
