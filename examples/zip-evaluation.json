@@ -1,5 +1,5 @@
 {
-  "flagsift": "0.10.0a1",
+  "flagsift": "0.11.0a1",
   "scope": "Constructed inputs; built-in parsers only, not a collection report.",
   "cases": [
     {

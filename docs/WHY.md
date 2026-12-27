@@ -69,6 +69,19 @@ Write the challenge's rule and yours as an expression about one line of the data
 If the rules agree on everything it tried, that's not a proof, and it says so. It also trusts that you
 wrote down the challenge's rule correctly.
 
+### Counts
+
+Add `--got` with the count your program printed. You learn which of these it is:
+
+- Your rule explains the whole difference. Fix the rule and you're done.
+- Your rule explains part of it. Your program also does something else than you think.
+- Your rule is fine. The bug is in the program.
+
+For a bug in the program it recounts the data with common mistakes built in and names the ones that give
+exactly your number. That's a strong hint on big files and a weak one on small files: with 1,000 lines an
+unrelated count matched by luck in 2 of 300 tries, with 20 lines in 66 of 292. So it warns you when the
+data is small.
+
 ### Assembly paths
 
 Give it gdb or objdump output in Intel syntax and the offsets in the order you followed them. It uses

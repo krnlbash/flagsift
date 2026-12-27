@@ -72,6 +72,8 @@ you're stuck on. Or go straight to it:
 ```bash
 # my count is off: compare the challenge's rule with mine
 flagsift why data.txt --rule "zeros % 3 == 0 or ones % 2 == 0" --mine "zeros % 3 == 0 or (ones % 2 == 0 and ones > 0)"
+# my program printed 398: is my rule the whole problem?
+flagsift why data.txt --rule "zeros % 3 == 0 or ones % 2 == 0" --mine "zeros % 3 == 0" --got 398
 # my assembly result is wrong: check the order I followed
 flagsift why listing.txt --path 15,22,29,31,35,37,41
 # my output doesn't match the sample
@@ -107,7 +109,7 @@ calculation. Every hint is calculated, there's no guessing. If it can't tell, it
 Quickest way: one file, nothing to install. Needs Python 3.11+.
 
 ```bash
-curl -LO https://github.com/krnlbash/flagsift/releases/download/v0.10.0-alpha.1/flagsift.pyz
+curl -LO https://github.com/krnlbash/flagsift/releases/download/v0.11.0-alpha.1/flagsift.pyz
 python3 flagsift.pyz challenge.bin
 ```
 

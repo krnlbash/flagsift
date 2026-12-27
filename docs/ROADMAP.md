@@ -11,8 +11,7 @@ flagsift is alpha software. Real challenges it misses decide what comes next, so
 3. **More reasoning checks:** only where the answer can be calculated. Tell me which mistakes cost you time.
 4. **Try `why` with players:** does it get people off a wrong lead faster? Nobody has measured that.
 5. **Pick up where you left off:** remember what was checked, and what an updated handout changes.
-6. **Explain the whole difference:** does fixing your rule account for all of the wrong count, or only part?
-7. **PyPI package** once the command line settles.
+6. **PyPI package** once the command line settles.
 
 ## Before 1.0
 

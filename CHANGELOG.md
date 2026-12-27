@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.11.0a1 (2026-12-27)
+
+**Give `flagsift why` the count your program printed, and it tells you what's really behind it.**
+
+- `--got COUNT` works out if your rule explains all of the difference, only part of it, or none.
+- For the rest it tries common bugs: skipping the first or last line, counting repeated lines once, a line
+  break left at the end, `and` instead of `or`, `<` instead of `<=` and more. It names the ones that give
+  exactly your count.
+- `--mine` is optional with `--got`, for when you think the rule is the same.
+- On small data it warns that a match can be luck.
+- `--explain` no longer prints the right count, because that can be the answer. `--prove` still does.
+
 ## 0.10.0a1 (2026-12-25)
 
 **Look inside anything with `flagsift inspect`, and run flagsift right on the download.**

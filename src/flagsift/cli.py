@@ -100,6 +100,7 @@ def parser() -> argparse.ArgumentParser:
     why.add_argument("--text", action="append", default=[], help="Ask about this text, even if it looks like a file name or number; repeatable")
     why.add_argument("--rule", help="The challenge's rule for a line, such as 'zeros %% 3 == 0 or ones %% 2 == 0'")
     why.add_argument("--mine", help="Your version of that rule")
+    why.add_argument("--got", type=bounded_int(0, 10 ** 12), metavar="COUNT", help="The count your program gave: does your rule explain all of the difference?")
     why.add_argument("--answer", help="Your result, or a file with it")
     why.add_argument("--expected", help="The right result for the same input, or a file with it")
     why.add_argument("--path", help="Offsets of a listing in the order you followed them, such as 15,22,29")
@@ -197,7 +198,7 @@ def main(argv: list[str] | None = None) -> int:
         return fail(str(exc), True, "usage")
     finally:
         Parser.json_errors = False
-    if args.command == "why" and not (args.file or args.rule or args.mine or args.answer or args.expected or args.path):
+    if args.command == "why" and not (args.file or args.rule or args.mine or args.answer or args.expected or args.path or args.got is not None):
         if args.json:
             return fail("nothing to check. Use one of: " + "; ".join(usage for _, usage, _ in MENU), True, "usage")
         try:

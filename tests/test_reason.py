@@ -15,7 +15,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from flagsift.cli import main  # noqa: E402
-from flagsift.reason import check_answer, check_repository, check_rule, check_trace, find_repository, parse_rule  # noqa: E402
+from flagsift.reason import check_answer, check_count, check_repository, check_rule, check_trace, find_repository, parse_rule  # noqa: E402
 from flagsift.trace import Machine, Unsupported, parse  # noqa: E402
 from flagsift.why import menu  # noqa: E402
 
@@ -62,6 +62,67 @@ class RuleTests(unittest.TestCase):
         for text in ("__import__('os').system('x')", "line.upper()", "(lambda: 1)()", "[1 for x in line]", "open('x')", "9**9**9", "line[0]", "f'{line}'", "x > 1", "1.5 > 1", "a b", "1 << 99999999"):
             with self.assertRaises(ValueError, msg=text):
                 parse_rule(text)
+
+
+CHOOSER = random.Random(4)
+
+
+class CountTests(unittest.TestCase):
+    DATA = "head 00\n" + "".join(CHOOSER.choice(("0101", "000", "1", "10", "00", "0000", "1010101", "01110")) + "\n" for _ in range(300))
+
+    def programs(self, rule, lines):
+        """Really buggy programs, written apart from the code under test."""
+        fits = lambda line: eval(rule, {}, {"zeros": line.count("0"), "ones": line.count("1"), "length": len(line)})  # noqa: E731
+        return {"first line": sum(fits(x) for x in lines[1:]), "last line is": sum(fits(x) for x in lines[:-1]), "only counted once": sum(fits(x) for x in set(lines)),
+                "right after each other": sum(fits(x) for i, x in enumerate(lines) if not i or lines[i - 1] != x), "line break": sum(fits(x + "\n") for x in lines),
+                "do not fit": sum(not fits(x) for x in lines), "every line": len(lines)}
+
+    def test_part_whole_and_none(self):
+        data = "0101\n0011\n0000\n"
+        mine = f"ones > 0 and ({RULE})"
+        self.assertIn("whole difference", check_count(RULE, mine, data, 2).nudge)
+        partly = check_count(RULE, mine, data, 1)
+        self.assertIn("only part", partly.nudge)
+        self.assertIn("off by 2. The rule accounts for 1 too few, the program for 1 too few", partly.explain[0])
+        self.assertEqual(check_count(RULE, None, data, 3).status, "consistent")
+        self.assertIn("not the reason", check_count("n > 10", "n >= 10", "11\n12\n5\n", 1).nudge)
+        self.assertEqual(check_count(RULE, mine, data, 3).status, "inconclusive")
+
+    def test_real_bugs_are_among_the_explanations(self):
+        lines = self.DATA.splitlines()
+        for rule in ("zeros % 3 == 0 or ones % 2 == 0", "length > 3", "zeros > ones", "length % 2 == 0 and ones > 0"):
+            right = check_count(rule, None, self.DATA, 0).prove[0]
+            for name, got in self.programs(rule, lines).items():
+                hint = check_count(rule, None, self.DATA, got)
+                if f"gives {got}," in right:
+                    self.assertEqual(hint.status, "consistent")
+                else:
+                    self.assertIn(name, " ".join(hint.explain), (rule, name, got))
+
+    def test_and_or_and_boundary_slips(self):
+        lines = self.DATA.splitlines()
+        both = sum(x.count("0") % 3 == 0 and x.count("1") % 2 == 0 for x in lines)
+        self.assertIn("uses and where the rule says or", " ".join(check_count(RULE, None, self.DATA, both).explain))
+        self.assertIn("length >= 4 instead of length > 4", " ".join(check_count("length > 4", None, self.DATA, sum(len(x) >= 4 for x in lines)).explain))
+
+    def test_random_counts_rarely_get_a_cause(self):
+        chooser, named = random.Random(9), 0
+        data = "\n".join("".join(chooser.choice("01") for _ in range(chooser.randrange(1, 12))) for _ in range(1500))
+        for _ in range(200):
+            named += "exactly" in check_count(RULE, None, data, chooser.randrange(1501)).nudge
+        self.assertLessEqual(named, 5)
+
+    def test_small_data_is_not_oversold(self):
+        hint = check_count(RULE, None, "0101\n0011\n0000\n", 0)
+        self.assertIn("could also be luck", hint.nudge)
+        self.assertNotIn("exactly", hint.nudge)
+
+    def test_right_count_is_only_shown_as_proof(self):
+        lines = self.DATA.splitlines()
+        right = sum(x.count("0") % 3 == 0 or x.count("1") % 2 == 0 for x in lines)
+        for hint in (check_count(RULE, None, self.DATA, 7), check_rule(RULE, f"({RULE}) and ones > 0", self.DATA)):
+            self.assertNotRegex(" ".join([hint.nudge, *hint.explain, *hint.notes]), rf"\b{right}\b")
+            self.assertRegex(" ".join(hint.prove), rf"\b{right}\b")
 
 
 class AnswerTests(unittest.TestCase):
@@ -233,7 +294,7 @@ class CommandTests(unittest.TestCase):
     def test_errors_and_exit_codes(self):
         self.assertEqual(self.run_cli("--answer", "41", "--expected", "42")[0], 1)
         self.assertEqual(self.run_cli("--answer", "42", "--expected", "42")[0], 0)
-        for argv in (("--rule", "n > 1"), ("--answer", "1"), ("--path", "1,2"), ("--rule", "n >", "--mine", "n"), ("missing.txt", "--path", "1,2"), (str(ROOT / "docs"),)):
+        for argv in (("--rule", "n > 1"), ("--answer", "1"), ("--path", "1,2"), ("--rule", "n >", "--mine", "n"), ("--got", "3"), ("--got", "3", "--rule", "n > 1"), ("missing.txt", "--path", "1,2"), (str(ROOT / "docs"),)):
             code, _, err = self.run_cli(*argv)
             self.assertEqual(code, 2, argv)
             self.assertIn("flagsift:", err)

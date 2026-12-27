@@ -10,9 +10,11 @@ from __future__ import annotations
 import ast
 import base64
 import binascii
+import copy
 import itertools
 import operator
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -159,12 +161,13 @@ def check_rule(rule: str, mine: str, data: str | None) -> Hint:
     if different:
         number, example, (theirs, _) = min(different, key=lambda row: (len(row[1]), row[0]))
         missed, extra = sum(row[2][0] for row in different), sum(row[2][1] for row in different)
-        counts = [f"The challenge's rule counts {sum(row[2][0] for row in usable)} lines and yours counts {sum(row[2][1] for row in usable)}."]
+        counts = []
+        totals = [f"The challenge's rule counts {sum(row[2][0] for row in usable)} lines and yours counts {sum(row[2][1] for row in usable)}."]
         where = f"Your rule disagrees with the challenge's rule on {len(different)} of {len(usable)} lines: it " + " and it ".join(
             text for text in (f"leaves out {missed} that count" if missed else "", f"counts {extra} that do not" if extra else "") if text) + "."
         place = f"Line {number}: {example}"
     else:
-        found = None
+        found, totals = None, []
         for line in itertools.islice(_candidates(trees, lines), MAX_TRIES):
             answer = verdicts(line)
             tried += answer is not None
@@ -184,8 +187,113 @@ def check_rule(rule: str, mine: str, data: str | None) -> Hint:
         place = f"Smallest example flagsift made up: {example!r}"
     return result(Hint("contradicted" if different or not lines else "consistent", where,
                 [place, f"The challenge's rule says {'yes' if theirs else 'no'}, yours says {'no' if theirs else 'yes'}.", *counts],
-                ["The challenge's rule:", *("  " + text for text in _parts(trees[0], example)), "Your rule:", *("  " + text for text in _parts(trees[1], example)),
+                ["The challenge's rule:", *("  " + text for text in _parts(trees[0], example)), "Your rule:", *("  " + text for text in _parts(trees[1], example)), *totals,
                  "This only holds if you wrote down the challenge's rule correctly."]))
+
+
+def _holds(tree: ast.expr, line: str) -> bool | None:
+    try:
+        return bool(evaluate(tree, line))
+    except (ValueError, TypeError, ZeroDivisionError):
+        return None
+
+
+def _rule_slips(tree: ast.expr):
+    """Yield the rule with one common slip in it."""
+    flips = {ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE, ast.GtE: ast.Gt, ast.Eq: ast.NotEq, ast.NotEq: ast.Eq}
+    for index, node in enumerate(ast.walk(tree)):
+        if not isinstance(node, (ast.BoolOp, ast.Compare)):
+            continue
+        changed = copy.deepcopy(tree)
+        target = next(itertools.islice(ast.walk(changed), index, None))
+        if isinstance(target, ast.BoolOp):
+            was, target.op = ("or", ast.And()) if isinstance(target.op, ast.Or) else ("and", ast.Or())
+            yield f"your program uses {'and' if was == 'or' else 'or'} where the rule says {was}", changed
+        elif len(target.ops) == 1 and type(target.ops[0]) in flips:
+            before = ast.unparse(target)
+            target.ops = [flips[type(target.ops[0])]()]
+            yield f"your program checks {ast.unparse(target)} instead of {before}", changed
+
+
+def _program_slips(tree: ast.expr, lines: list[str]):
+    """Yield (what went wrong, resulting count) for common mistakes in reading and counting."""
+    known = {line: _holds(tree, line) for line in lines}  # each different line is worked out once
+    fits = [bool(known[line]) for line in lines]
+    total = sum(fits)
+
+    def count(rows, rule=tree):
+        return sum(bool(_holds(rule, line)) * times for line, times in Counter(rows).items())
+
+    yield "the first line is skipped, for example as a header", total - fits[0]
+    yield "the last line is skipped", total - fits[-1]
+    if "" in known:
+        yield "reading stops at the first empty line", sum(fits[:lines.index("")])
+        yield "every empty line is counted", total + lines.count("") * (not known[""])
+    yield "repeated lines are only counted once", sum(map(bool, known.values()))
+    yield "repeated lines right after each other are only counted once", sum(bool(known[line]) for line, _ in itertools.groupby(lines))
+    yield "the line break is still at the end of each line", count(line + "\n" for line in lines)
+    if any(line != line.strip() for line in known):
+        yield "spaces around the lines are removed first", count(line.strip() for line in lines)
+    yield "it counts the lines that do not fit", sum(known[line] is False for line in lines)
+    yield "it counts every line", len(lines)
+    unclear = sum(known[line] is None for line in lines)
+    if unclear:
+        yield "lines that the rule does not work on are counted too", total + unclear
+    for text, changed in _rule_slips(tree):
+        yield text, count(lines, changed)
+
+
+def check_count(rule: str, mine: str | None, data: str, got: int) -> Hint:
+    """Say how much of a wrong count the player's rule explains, and what would explain the rest."""
+    challenge, own = parse_rule(rule), parse_rule(mine if mine is not None else rule)
+    everything = data.splitlines()
+    lines = everything[:MAX_LINES]
+    skipped = [number for number, line in enumerate(lines, 1) if _holds(challenge, line) is None or _holds(own, line) is None]
+    if not lines or len(skipped) == len(lines):
+        raise ValueError("the rules do not fit any line of this data")
+    right, planned = (sum(bool(_holds(tree, line)) for line in lines) for tree in (challenge, own))
+    notes = [f"{len(skipped)} of {len(everything)} lines could not be checked, because the rules do not work on them: line {', '.join(map(str, skipped[:10]))}."] if skipped else []
+    if len(everything) > len(lines):
+        notes.append(f"{len(everything) - len(lines)} more lines are over the limit of {MAX_LINES} and were not checked.")
+    proof = [f"The challenge's rule gives {right}" + (f", your rule gives {planned}" if mine is not None else "") + f", your program gave {got}.", "This only holds if you wrote down the challenge's rule correctly."]
+
+    def result(status, nudge, explain=()):
+        return Hint(status, nudge, list(explain), proof, {"lines_total": len(everything), "lines_checked": len(lines) - len(skipped), "lines_not_checkable": len(skipped), "first_not_checkable": skipped[:10],
+                    "lines_over_limit": len(everything) - len(lines), "generated_examples": 0}, notes)
+
+    example = [] if planned == right and mine is None else check_rule(rule, mine or rule, data).explain[:2]
+    if got == right:
+        if planned != right:
+            return result("inconclusive", "Your count is what the challenge's rule gives, but not what your own rule gives. So your program does something else than you think.", example)
+        return result("consistent", "Your count is what this rule gives. If it is not accepted, the rule is not what the challenge means, or the answer needs another form.")
+    if mine is not None and got == planned:
+        return result("contradicted", "Your rule explains the whole difference. Fix the rule and your count will be right.", [f"Your count is off by {abs(right - got)}, all of it because of your rule.", *example])
+
+    slips: dict[str, None] = {}
+    outcomes = set()
+    for text, count in _program_slips(own, lines):
+        if count != planned:
+            outcomes.add(count)
+            if count == got:
+                slips[text] = None
+    luck = len(outcomes) / (len(lines) + 1)
+    found = list(slips)
+    if found:
+        rest = ["This would give exactly your count: " + text + "." for text in found[:4]]
+        if len(found) > 1:
+            rest.append("More than one mistake fits. Test each of them on a few lines by hand.")
+        if luck > 0.1:
+            rest.append(f"With only {len(lines)} lines, a match like this can be luck.")
+    else:
+        rest = ["None of the common mistakes flagsift knows gives exactly your count."] + (["You are off by one, so also check where your counter starts."] if abs(got - planned) == 1 else [])
+    if mine is None:
+        return result("contradicted", "Your count is not what this rule gives. " + ("A common slip in the program fits, but with so little data that could also be luck." if found and luck > 0.1 else
+                                                                                           "A common slip in the program would explain it exactly." if found else "The mistake is in how your program reads, checks or counts the lines."),
+                      [f"Your count is {abs(got - right)} too {'high' if got > right else 'low'}.", *rest])
+    if planned == right:
+        return result("contradicted", "Your rule is not the reason: on this data it gives the right count. Your program does not do what your rule says.", [f"Your count is {abs(got - right)} too {'high' if got > right else 'low'}.", *rest])
+    return result("contradicted", "Your rule explains only part of the difference. Your program also does not do what your own rule says, so fixing the rule alone will not be enough.",
+                  [f"Your count is off by {abs(right - got)}. The rule accounts for {abs(right - planned)} {'too few' if planned < right else 'too many'}, the program for {abs(planned - got)} {'too few' if got < planned else 'too many'}.", *example, *rest])
 
 
 # --- answers ---------------------------------------------------------------------------------

@@ -3,14 +3,14 @@
 What was actually run for the current version, and what was not. Results for older
 versions are in this file at [earlier tags](https://github.com/krnlbash/flagsift/tags).
 
-## 0.10.0a1
+## 0.11.0a1
 
-Run on 2026-12-25 on Kali rolling 2026.3 under WSL 2, with Python 3.14.11. `file` and
+Run on 2026-12-27 on Kali rolling 2026.3 under WSL 2, with Python 3.14.11. `file` and
 ExifTool were not installed there.
 
 | Check | Result |
 | --- | --- |
-| Full test suite | 536 tests passed |
+| Full test suite | 542 tests passed |
 | 57 typical challenge folders built for this check, twelve with programs compiled both with and without protections | Right category and starting file for all; no placeholder reported as a flag |
 | Protections, symbols and libraries of 742 installed ELF files, compared with `readelf` | No differences |
 | `why` on 3,232 ordinary Kali and Windows files | Nothing left open in 3,225. The other seven are four Windows programs with extra data and three sounds with rare chunks |
@@ -18,6 +18,8 @@ ExifTool were not installed there.
 | Size and metadata of 2,498 real pictures, compared with Pillow 13 | All sizes and all 791 fields agree |
 | Scan of an 800 MB folder with 40 files | 154 MB of memory at most |
 | One-file version on Kali, pipx install on Windows | Both work |
+| `--got` with seven kinds of real bugs under four rules | The real bug is always among the ones named |
+| `--got` with unrelated counts | A bug was named by luck in 2 of 300 tries on 1,000 lines and in 66 of 292 on 20 lines, there always with a warning |
 | Three files from a ZIP with 250 members, in three orders, with and without the size limit in the way | Recognised every time |
 | Following 300 randomly generated C functions, compiled and really run | 188 followed to the end, all with the right result. 112 refused, all of them optimised code |
 | 4,000 pairs of unrelated results | At most two got a cause that was not there |

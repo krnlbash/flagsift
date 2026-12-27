@@ -8,6 +8,7 @@
 | `flagsift scan [FILE...] [--text TEXT] [--key KEY] [--flag-format NAME] [--json]` | Describe files, a folder, one URL (Linux), text or `-` (standard input), search for flags and suggest a start; saves nothing. Exit 0: likely flag, 1: none, 2: error |
 | `flagsift why FILE [FINDING...] [--text TEXT] [--json]` | Ask if a finding is normal for FILE. A finding is a file, a folder, an offset, text, or `-` for piped tool output. Saves nothing. Exit 0: nothing unexplained, 1: something is, 2: error. See [WHY.md](WHY.md) |
 | `flagsift why [DATA] --rule RULE --mine RULE` | Find an input where two rules disagree |
+| `flagsift why DATA --rule RULE [--mine RULE] --got COUNT` | Say how much of a wrong count your rule explains, and which common bug gives the rest |
 | `flagsift why LISTING --path OFFSETS [--set REG=VALUE]` | Find the first wrong step through an x86 listing |
 | `flagsift why --answer MINE --expected RIGHT` | Recognise why two results differ |
 | `flagsift why FOLDER` | Show versions in a Git repository that are not checked out |

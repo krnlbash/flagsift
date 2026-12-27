@@ -24,7 +24,7 @@ from pathlib import Path
 
 from . import __version__
 from .layout import Layout, map_file
-from .reason import Hint, check_answer, check_repository, check_rule, check_trace, find_repository
+from .reason import Hint, check_answer, check_count, check_repository, check_rule, check_trace, find_repository
 from .recon import look
 from .report import clean_text
 
@@ -525,7 +525,7 @@ def show_hint(hint: Hint, level: int, as_json: bool) -> int:
 
 MENU = (("A tool shows something I don't understand", "flagsift why FILE FINDING", (("The original file", ""), ("What you found: a file, folder, offset or text", ""))),
         ("My answer is wrong, and I have a correct sample", "flagsift why --answer MINE --expected RIGHT", (("Your result, or a file with it", "--answer"), ("The expected result, or a file with it", "--expected"))),
-        ("My count or filter is off", "flagsift why --rule THEIRS --mine YOURS DATA", (("The challenge's rule, such as: zeros % 3 == 0 or ones % 2 == 0", "--rule"), ("Your rule", "--mine"), ("The data file (Enter to skip)", ""))),
+        ("My count or filter is off", "flagsift why DATA --rule THEIRS --mine YOURS --got COUNT", (("The challenge's rule, such as: zeros % 3 == 0 or ones % 2 == 0", "--rule"), ("Your rule (Enter if you think it is the same)", "--mine"), ("The data file", ""), ("The count your program gave (Enter to skip)", "--got"))),
         ("My assembly result is wrong", "flagsift why LISTING --path 15,22,29", (("The file with the listing", ""), ("The offsets in the order you followed them", "--path"))),
         ("I think the challenge is broken or incomplete", "flagsift why FOLDER", (("The challenge folder", ""),)))
 
@@ -555,6 +555,10 @@ def menu(ask=input) -> list[str] | None:
 def _reasoning(args, read) -> Hint | None:
     """Run the reasoning check that the arguments ask for, if any."""
     source = Path(args.file) if args.file else None
+    if args.got is not None:
+        if args.rule is None or not source:
+            raise ValueError("--got needs the data file and --rule with the challenge's rule")
+        return check_count(args.rule, args.mine, read(source).decode("utf-8", "replace"), args.got)
     if args.rule is not None or args.mine is not None:
         if args.rule is None or args.mine is None:
             raise ValueError("give both rules: --rule for the challenge's rule and --mine for yours")
