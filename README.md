@@ -4,7 +4,10 @@
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**The first command to run on any CTF challenge.** Give it a file, a folder or a URL. It tells
+You've downloaded the challenge. It has no extension, a cheerful name and no explanation.
+Now what?
+
+**Run this first.** Give flagsift a file, a folder or a URL. It tells
 you what you are looking at, which category it looks like, what stands out and where to
 start. If the flag is within reach, it hands you the flag. And when a tool spits out something
 weird, ask it `why`.
