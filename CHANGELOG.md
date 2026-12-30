@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.12.0b1 (2026-12-30)
+
+**First beta. Tested on a real competition for the first time, and fixed what it got wrong.**
+
+On the 27 challenges of BluRange CTF 2026 that I have files for, it went from 3 flags to 8, and from 6
+challenges with a decoy shown as the flag to 4. No new commands in this one.
+
+- New decodings: base45, ascii85 without markers, `Chr()` and `fromCharCode` strings from macros, data
+  split over DNS names in logs, zero-width characters inside binary files, encoded values stored as UTF-16
+  and values glued to a name.
+- A decoded value that is exactly `NAME{...}` counts as a flag even if the name is unknown, and it
+  suggests the matching `--flag-format`.
+- Flags such as `DECOY`, `nice_try` or `value_here` are marked as decoys. With several candidates, or
+  one in plain sight, it warns you and keeps the directions.
+- Fixed: two files could be called the same although only their beginning was compared.
+- Recognises Volatility output, registry exports, JSON event logs and records with times. A memo is no
+  longer taken for an email.
+- Says when a file's name doesn't match its content, or when a JPEG has a changed signature.
+- Better directions for Windows shortcuts and for captures without IP traffic.
+
 ## 0.11.0a1 (2026-12-27)
 
 **Give `flagsift why` the count your program printed, and it tells you what's really behind it.**

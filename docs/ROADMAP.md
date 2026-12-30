@@ -1,12 +1,11 @@
 # Roadmap
 
-flagsift is alpha software. Real challenges it misses decide what comes next, so
+flagsift is beta software. Real challenges it misses decide what comes next, so
 [reports of misses](https://github.com/krnlbash/flagsift/issues) are the most useful help.
 
 ## Next
 
-1. **Measure it on real challenges.** Run it on solved, redistributable CTF tasks and
-   publish wrong categories, hits, misses and misleading results.
+1. **A second real event.** BluRange CTF 2026 shaped the current rules, so the next one is the fair test.
 2. **Common misses:** an opt-in packet payload search, 7z and RAR.
 3. **More reasoning checks:** only where the answer can be calculated. Tell me which mistakes cost you time.
 4. **Try `why` with players:** does it get people off a wrong lead faster? Nobody has measured that.

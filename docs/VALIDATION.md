@@ -3,14 +3,33 @@
 What was actually run for the current version, and what was not. Results for older
 versions are in this file at [earlier tags](https://github.com/krnlbash/flagsift/tags).
 
-## 0.11.0a1
+## 0.12.0b1
 
-Run on 2026-12-27 on Kali rolling 2026.3 under WSL 2, with Python 3.14.11. `file` and
+Run on 2026-12-30 on Kali rolling 2026.3 under WSL 2, with Python 3.14.11. `file` and
 ExifTool were not installed there.
+
+### Real challenges
+
+[BluRange CTF 2026](https://github.com/krnlbash/blurange-ctf-2026), 27 challenges with files. The flag
+counts if flagsift shows it as `FLAG`, whatever the prefix. The 0.11.0a1 rows are the released version,
+unchanged. Its first run was done before looking at any solution.
+
+| Run | Flag found | Challenges with a wrong `FLAG` |
+| --- | --- | --- |
+| 0.11.0a1 | 1 | 0 |
+| 0.11.0a1 with `--flag-format` | 3 | 6 |
+| 0.12.0b1 | 6 | 0 |
+| 0.12.0b1 with `--flag-format` | 8 | 4 |
+
+The later rules were written because of these misses, so the last two rows show progress, not what to
+expect elsewhere. The four wrong ones are decoys that look like any other flag. Five of the 27
+challenges were not fully solved by the author either.
+
+### Everything else
 
 | Check | Result |
 | --- | --- |
-| Full test suite | 542 tests passed |
+| Full test suite | 556 tests passed |
 | 57 typical challenge folders built for this check, twelve with programs compiled both with and without protections | Right category and starting file for all; no placeholder reported as a flag |
 | Protections, symbols and libraries of 742 installed ELF files, compared with `readelf` | No differences |
 | `why` on 3,232 ordinary Kali and Windows files | Nothing left open in 3,225. The other seven are four Windows programs with extra data and three sounds with rare chunks |
@@ -25,7 +44,7 @@ ExifTool were not installed there.
 | 4,000 pairs of unrelated results | At most two got a cause that was not there |
 | 23 constructed practice challenges | All flags found |
 | Five decoys | No likely flag |
-| 1,823 ordinary Kali files (programs, documents, configuration, images) | No likely flag; four files with a `maybe` |
+| 1,865 ordinary Kali files (programs, documents, configuration, images) | No likely flag; four files with a `maybe` |
 | First look over 1,600 real Kali files (programs, libraries, images, bytecode, scripts, documents) | No crashes; categories were not scored |
 | 750 damaged program, capture and image files | No crashes |
 | First-look, scan and `why` tests on Windows 11 with Python 3.12 | Passed |
@@ -57,7 +76,7 @@ installed. Missing `gcc`, `openssl` or `curl` causes related tests to be skipped
 
 ## Not tested yet
 
-- Success on real CTF challenges, including how often the suggested category is right.
+- An event that had no influence on the rules.
 - macOS, ARM Linux, and Python versions other than those above and Ubuntu 24.04's 3.12.
 - `why` with real binwalk and zsteg output.
 - Real packet captures and PE files built by MSVC or MinGW.

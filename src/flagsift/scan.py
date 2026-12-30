@@ -35,10 +35,12 @@ MAX_OPAQUE = 24
 MAX_DERIVED = 40
 MAX_SHOWN = 8
 MAX_LISTED = 15
+UNKNOWN_FLAG = re.compile(r"([A-Za-z][\w-]{2,19})\{(?=[^{}]*[A-Za-z])(?![a-z-]+:)[\w!?@$.+=:,'-]{6,120}\}")
 CAPTURES = {"pcap", "pcapng"}
 # Downloads often contain a stand-in such as flag{fake_flag}; the real one is on the server.
 PLACEHOLDER = re.compile(r"""(?ix)\{ (?: flag | [.*x?_-]{3,} | [^}]* (?: f[a4@]k[e3] | placeholder | r[e3]d[a4]ct[e3]d | [e3]x[a4]mple | dummy
-    | your[_ -]?flag | flag[_ -]?(?:here|goes) | change[_ -]?me | replace[_ -]?(?:me|this) | n[o0]t[_ -]?(?:th[e3][_ -]?)?r[e3][a4][l1]
+    | \bdecoy | decoy_ | _decoy | nice[_ -]?try | value[_ -]?here | \?\?\? | \[[a-z0-9_]+-[^\]]*\] | u[_ -]?got[_ -]?tricked | wr[o0]ng[_ -]?(?:fl[a4]g|r[a4]bb[i1]t|w[a4]y)
+    | n[o0]t[_ -]?(?:th[e3]|th[i1]s|a)[_ -]?(?:real[_ -]?)?(?:fl[a4]g|[o0]n[e3]|answer|h[a4]nd[o0]ff)?(?![a-z]) | your[_ -]?flag | flag[_ -]?(?:here|goes) | change[_ -]?me | replace[_ -]?(?:me|this) | n[o0]t[_ -]?(?:th[e3][_ -]?)?r[e3][a4][l1]
     | l[o0]c[a4][l1][_ -]?(?:fl[a4]g|t[e3][s5]t) | (?<![a-z0-9])t[e3][s5]t(?:[i1]ng)?(?![a-z0-9]) ) [^}]* ) \}""")
 
 def _text(data: bytes) -> str | None:
@@ -69,7 +71,7 @@ def _solve_text(text: str, extra) -> tuple[list[dict], list[tuple[str, bytes]]]:
 
 
 def _mark_placeholders(rows: list[dict]) -> list[dict]:
-    return [{**row, "confidence": "weak", "placeholder": True, "method": row["method"] + "; looks like a placeholder"}
+    return [{**row, "confidence": "weak", "placeholder": True, "method": row["method"] + "; looks like a placeholder or decoy"}
             if PLACEHOLDER.search(row["text"]) else row for row in rows]
 
 
@@ -112,6 +114,10 @@ def scan_bytes(data: bytes, extra=(), keys=(), name="", size=None, opened=False)
 
     def collect(path, output):
         text = _text(output)
+        # A decoded value that is nothing but NAME{...} is a flag, even with an unknown name.
+        whole = UNKNOWN_FLAG.fullmatch(text.strip()) if text else None
+        if whole and not search_flags(output, extra, transforms=False):
+            flags.append({"text": whole[0], "method": " > ".join(path), "offset": 0, "confidence": "strong", "unknown_name": whole[1]})
         if text is not None and len(texts) < MAX_DERIVED:
             texts.append((path, text))
         elif text is None and len(output) <= 65536 and len(opaque) < MAX_OPAQUE:
@@ -198,6 +204,9 @@ def scan_bytes(data: bytes, extra=(), keys=(), name="", size=None, opened=False)
         if row["text"].strip() and row["text"] not in shown:
             shown.add(row["text"])
             result["decoded"].append({"text": row["text"], "method": row["method"]})
+    names = sorted({row["unknown_name"] for row in result["flags"] if row.get("unknown_name")})
+    if names and result["flags"]:
+        result["notes"].append(f"The flag name {', '.join(names[:3])} is new to flagsift. If it is the format here, add --flag-format {names[0]} to search deeper.")
     if len(best) > 50 or len(result["decoded"]) > 20:
         limits.append(f"Listed 50 of {len(best)} flag candidates and 20 of {len(result['decoded'])} decoded texts at most.")
     result["decoded"] = result["decoded"][:20]
@@ -353,7 +362,10 @@ def show_many(entries: list[dict], view: dict) -> None:
     for fact in view["facts"]:
         print(f"  seen   {_line(fact)}")
     for comment in comments[:3]:
-        print(f"  note   archive {_line(comment)}")
+        print(f"  note   {'archive ' if comment.startswith('comment:') else ''}{_line(comment)}")
+    unknown = sorted({row["unknown_name"] for entry in done for row in entry["flags"] if row.get("unknown_name")})
+    if unknown:
+        print(f"  note   The flag name {_line(unknown[0])} is new to flagsift. If it is the format here, add --flag-format {_line(unknown[0])} to search deeper.")
     if locked:
         print(f"  note   {locked} file{'s' * (locked != 1)} in the archive could not be read, usually because of a password")
     for text in list(dict.fromkeys(text for entry in done if entry["recon"]["type"] == "archive" for text in entry["coverage"]["limits"]))[:3]:
@@ -370,10 +382,16 @@ def show_many(entries: list[dict], view: dict) -> None:
         print(f"  {found - 40} more likely flags; use --json to see all")
     stand_ins = {row["text"]: short(entry) for entry in done for row in entry["flags"] if row.get("placeholder")}
     for text, name in list(stand_ins.items())[:3]:
-        print(f"  note   {_line(text)} in {name} looks like a placeholder")
+        print(f"  note   {_line(text)} in {name} looks like a placeholder or decoy")
     if found and view["container"]:
         print("  note   This challenge runs on a server, so a flag in its files may not be the real one.")
-    if not found or view["container"]:
+    # A flag that lies around in plain text is often bait, so keep the directions.
+    plain = found and all(row["method"] == "plain" for entry in done for row in entry["flags"] if row["confidence"] == "strong")
+    if found > 1:
+        print("  note   More than one candidate. Usually at most one is real, so check where each comes from.")
+    elif plain and not view["container"]:
+        print("  note   It was in plain sight. In harder challenges that can be a decoy.")
+    if not found or view["container"] or plain:
         _steps(view["directions"])
 
 
@@ -458,7 +476,8 @@ def scan_command(args) -> int:
             if urls:
                 result = scan_url(name, extra)
             else:
-                digest = hashlib.sha256(content).digest() if many and content else None
+                # Content that was only read in part cannot be called the same.
+                digest = hashlib.sha256(content).digest() if many and content and (size is None or size <= len(content)) else None
                 result = _special(content, size, archive, problem, seen.get(digest)) or scan_bytes(content, extra, args.key, name, size, archive is not None)
                 if digest:
                     seen.setdefault(digest, name)
@@ -466,6 +485,8 @@ def scan_command(args) -> int:
                     comment = [f"comment: {archive.comment[:200].decode('utf-8', 'replace')}"] if archive.comment else []
                     result["recon"] = {"type": "archive", "what": archive.what, "category": None, "facts": comment, "directions": [], "role": "extra"}
                     result["next_steps"] = []
+                    if re.search(r"(?i)\.(?:png|jpe?g|gif|pdf|txt|mp3|wav|mp4|bmp)$", name):
+                        result["recon"]["facts"].append(f"{name} is really an archive, whatever its name says")
                     if archive.notes:
                         result["coverage"].update(complete=False, limits=result["coverage"]["limits"] + archive.notes)
         except (OSError, ValueError, zlib.error, RecursionError) as exc:

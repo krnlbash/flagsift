@@ -29,6 +29,7 @@ NAME = re.compile(r"[A-Za-z0-9_-]{2,32}")
 # The literal first byte keeps this scan fast on large binaries.
 BODY = re.compile(rb"\{[\x20-\x7a\x7c\x7e]{2,200}\}")
 TAIL = re.compile(rb"[A-Za-z0-9_-]{2,32}\Z")
+BASE45 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:"
 ROT47 = bytes((33 + (b - 33 + 47) % 94) if 33 <= b <= 126 else b for b in range(256))
 TEXT_BYTES = bytes(range(32, 127)) + b"\t\r\n"
 
@@ -221,6 +222,18 @@ def _decoders(data: bytes):
             yield "base64", base64.b64decode(body + "=" * (-len(body) % 4), validate=True)
         except (ValueError, binascii.Error):
             pass
+    # These alphabets also fit ordinary text, so only readable results count.
+    if 12 <= len(text) <= 20000 and len(text) % 3 != 1 and re.fullmatch(r"[0-9A-Z $%*+\-./:]+", text):
+        output = _base45(text)
+        if output and _readable(output):
+            yield "base45", output
+    if 16 <= len(text) <= 20000 and re.fullmatch(r"[!-uz]+", text):
+        try:
+            output = base64.a85decode(text)
+            if _readable(output):
+                yield "ascii85", output
+        except ValueError:
+            pass
     if text.startswith("<~") and text.endswith("~>"):
         try:
             yield "ascii85", base64.a85decode(text, adobe=True)
@@ -249,6 +262,73 @@ def _tokens(data: bytes):
         if count >= MAX_TOKENS:
             return
         yield match.start(), match.group()
+        name, _, rest = match.group().partition(b"_")  # an encoded value glued to a name, as in Task_aGVsbG8...
+        if len(rest) >= 16 and name.isalnum():
+            yield match.start() + len(name) + 1, rest
+
+
+def _base45(text: str) -> bytes | None:
+    output = bytearray()
+    for at in range(0, len(text), 3):
+        digits = [BASE45.index(char) for char in text[at:at + 3]]
+        value = sum(digit * 45 ** place for place, digit in enumerate(digits))
+        size = len(digits) - 1
+        if not size or value >= 1 << 8 * size:
+            return None
+        output += value.to_bytes(size, "big")
+    return bytes(output)
+
+
+def _assembled(data: bytes):
+    """Yield (offset, how, content) for data that was split up or stored in an unusual way."""
+    count = 0
+    # "Chr(72) & Chr(105)" and String.fromCharCode(72, 105), as used by macros and scripts
+    for match in re.finditer(rb'(?:Chr[WB]?\$?\(\s*\d+\s*\)|"[^"\r\n]{0,4000}")(?:\s*(?:[&+]|_\r?\n)\s*(?:Chr[WB]?\$?\(\s*\d+\s*\)|"[^"\r\n]{0,4000}")){2,}', data[:MAX_TEXT_SAMPLE], re.I):
+        parts = re.findall(rb'\(\s*(\d+)\s*\)|"([^"]*)"', match.group())
+        if sum(bool(number) for number, _ in parts) >= 2:
+            yield match.start(), "joined Chr()", b"".join(bytes([int(number) & 255]) if number else text for number, text in parts)
+    for match in re.finditer(rb"fromCharCode\(((?:\s*(?:0x[0-9a-f]+|\d+)\s*,){3,}\s*(?:0x[0-9a-f]+|\d+)\s*)\)", data[:MAX_TEXT_SAMPLE], re.I):
+        yield match.start(), "fromCharCode", bytes(int(value, 0) & 255 for value in match.group(1).decode().split(",") if re.fullmatch(r"\s*(?:0x[0-9a-fA-F]+|0|[1-9]\d*)\s*", value))
+    # Names under one domain that carry data, as left in logs by DNS exfiltration
+    if b"\0" not in data[:4096]:
+        groups: dict = {}
+        for match in re.finditer(rb"(?<![\w.-])([A-Za-z0-9]{2,63})\.(?:[\w-]{1,63}\.){0,4}?([\w-]{1,63}\.[A-Za-z]{2,12})(?![\w.-])", data[:MAX_TRANSFORM_BYTES]):
+            label = match.group(1)
+            kind = "base32" if re.fullmatch(rb"[A-Z2-7]+", label) else "hex" if re.fullmatch(rb"[0-9a-f]+", label) and re.search(rb"\d", label) else None  # the last piece is often short
+            if kind:
+                labels = groups.setdefault((match.group(2).lower(), kind), {})
+                if len(labels) < 5000:
+                    labels.setdefault(label, match.start())
+        for (_, kind), labels in groups.items():
+            if sum(len(label) >= 6 for label in labels) >= 3:
+                joined = b"".join(labels)
+                try:
+                    output = base64.b32decode(joined + b"=" * (-len(joined) % 8)) if kind == "base32" else bytes.fromhex(joined.decode()) if len(joined) % 2 == 0 else b""
+                except (binascii.Error, ValueError):
+                    continue
+                if _readable(output):
+                    yield next(iter(labels.values())), f"joined host names > {kind}", output
+    # Zero-width characters inside a file that is not text as a whole
+    marks = re.findall(rb"\xe2\x80[\x8b\x8c]", data[:MAX_TRANSFORM_BYTES])
+    if len(marks) >= 32:
+        bits = "".join("0" if mark[2] == 0x8B else "1" for mark in marks[:8 * MAX_LAYER_BYTES])
+        for text, name in ((bits, "zero-width characters"), (bits.translate(str.maketrans("01", "10")), "zero-width characters, swapped")):
+            output = int(text[:len(text) // 8 * 8], 2).to_bytes(len(text) // 8, "big")
+            if _readable(output):
+                yield data.find(marks[0]), name, output
+    # Encoded values stored as UTF-16, as in Windows event logs and programs
+    seen = set()
+    for match in re.finditer(rb"(?:[!-~]\0){20,400}", data[:MAX_TRANSFORM_BYTES]):
+        value = match.group()[::2]
+        if value in seen:
+            continue
+        seen.add(value)
+        count += 1
+        if count > 20000:
+            return
+        for method, output in _decoders(value):
+            if output and _readable(output):
+                yield match.start(), f"utf-16 > {method}", output
 
 
 def decode_layers(data: bytes, extra=(), on_output=None) -> dict:
@@ -257,6 +337,35 @@ def decode_layers(data: bytes, extra=(), on_output=None) -> dict:
     limited = len(data) > MAX_TEXT_SAMPLE
     reasons = [f"Layered decoding read the first {MAX_TEXT_SAMPLE} of {len(data)} bytes."] if limited else []
     queue = [(offset, token, ()) for offset, token in _tokens(data)]
+
+    def accept(offset, path, output):
+        """Search one decoded result and queue it for further decoding."""
+        nonlocal nodes
+        digest = hashlib.sha256(output).digest()
+        if digest in seen:
+            return
+        seen.add(digest)
+        nodes += 1
+        if on_output is not None:
+            on_output(path, output)
+        strong = [row for row in search_flags(output, extra) if row["confidence"] == "strong"]
+        container = _known_container(output)
+        plausible = _readable(output) or container or next(_inflate(output), None) is not None
+        for row in strong:
+            flags.append({**row, "method": " > ".join((*path, *(() if row["method"] == "plain" else (row["method"],)))),
+                          "offset": offset, "offset_scope": "encoded token"})
+        if strong or container or (_readable(output) and len(path) >= 2):
+            guarded = _guarded(output)
+            chains.append({"source_offset": offset, "steps": list(path), "output_bytes": len(output),
+                           "output_sha256": digest.hex(), "container_hint": container,
+                           "preview": "[SUPPRESSED KEY/JSON CONTAINER]" if guarded else
+                           (output[:200].decode("ascii", "replace") if _readable(output) else None),
+                           "preview_truncated": len(output) > 200, "flag_found": bool(strong)})
+        if plausible and len(path) < MAX_DEPTH and nodes < MAX_NODES:
+            queue.append((offset, output, path))
+
+    for offset, method, output in _assembled(data):
+        accept(offset, (method,), output)
     if len(queue) >= MAX_TOKENS:
         reasons.append(f"Layered decoding considered the first {MAX_TOKENS} long tokens.")
     position = 0
@@ -267,30 +376,7 @@ def decode_layers(data: bytes, extra=(), on_output=None) -> dict:
         for method, output in _decoders(value):
             if not output:
                 continue
-            digest = hashlib.sha256(output).digest()
-            if digest in seen:
-                continue
-            seen.add(digest)
-            nodes += 1
-            path = (*steps, method)
-            if on_output is not None:
-                on_output(path, output)
-            found = search_flags(output, extra)
-            strong = [row for row in found if row["confidence"] == "strong"]
-            container = _known_container(output)
-            plausible = _readable(output) or container or next(_inflate(output), None) is not None
-            for row in strong:
-                flags.append({**row, "method": " > ".join((*path, *(() if row["method"] == "plain" else (row["method"],)))),
-                              "offset": offset, "offset_scope": "encoded token"})
-            if strong or container or (_readable(output) and len(path) >= 2):
-                guarded = _guarded(output)
-                chains.append({"source_offset": offset, "steps": list(path), "output_bytes": len(output),
-                               "output_sha256": digest.hex(), "container_hint": container,
-                               "preview": "[SUPPRESSED KEY/JSON CONTAINER]" if guarded else
-                               (output[:200].decode("ascii", "replace") if _readable(output) else None),
-                               "preview_truncated": len(output) > 200, "flag_found": bool(strong)})
-            if plausible and len(path) < MAX_DEPTH and nodes < MAX_NODES:
-                queue.append((offset, output, path))
+            accept(offset, (*steps, method), output)
         if nodes >= MAX_NODES:
             reasons.append(f"Layered decoding stopped after {MAX_NODES} decoded results.")
             break

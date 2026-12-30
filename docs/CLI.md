@@ -24,7 +24,7 @@
 | `flagsift web URL [--probe-paths] [--ca-bundle FILE]` | Collect one explicitly supplied HTTP(S) endpoint |
 
 No "deep" profile, plugin loader, daemon, remote service or automatic
-exploit mode exists in this alpha. Web is a separate command because it performs
+exploit mode exists in this release. Web is a separate command because it performs
 network I/O; file triage does not intentionally request a network resource.
 
 `validate` and `brief` run no collectors and make no network requests. They accept
@@ -152,7 +152,7 @@ declarations, P/R003 covers ordinary imports and P/R004 covers exports. A header
 admission failure skips its dependent checks; later collector failures are
 independent. R005 still groups selected strings. The envelope remains schema 0.1,
 with format-specific check data; check `tool.version` when consuming evolving
-alpha fields. These are not the IDs from the earlier planning catalog.
+fields of this release. These are not the IDs from the earlier planning catalog.
 
 F002 includes classic PCAP and bounded PCAPNG 1.0 metadata. Either capture signature routes
 `--category auto` to forensics, regardless of the filename extension. For this

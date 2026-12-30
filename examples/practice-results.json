@@ -1,5 +1,5 @@
 {
-  "flagsift": "0.11.0a1",
+  "flagsift": "0.12.0b1",
   "scope": "Constructed practice files; not a measure of success on real challenges.",
   "found": 23,
   "expected": 23,
@@ -240,8 +240,8 @@
       "flag_expected": true,
       "exit": 0,
       "flag_found": true,
-      "method": "invisible characters as 8-bit bits > plain",
-      "also_found_by_triage": false,
+      "method": "zero-width characters",
+      "also_found_by_triage": true,
       "other_strong_candidates": 0
     },
     {

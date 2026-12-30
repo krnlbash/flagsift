@@ -51,7 +51,7 @@ writing the JSON, evidence files and size-bounded Markdown brief.
 | `ziplayout.py` | Bounded, structure-validated location of ZIP archives among other bytes; no member access |
 | `carve.py` | Explicit bounded byte copying from a complete snapshot, with derivative hashes and a separate receipt |
 
-There is intentionally no general-purpose plugin loader in this alpha.
+There is intentionally no general-purpose plugin loader in this release.
 Collector interfaces can evolve before external plugins depend on them. JSON
 Schema `schemas/report.schema.json` specifies the public envelope, with flexible
 category data. No cloud provider SDK or Python runtime package is required.
@@ -117,7 +117,7 @@ The implementation was checked against these primary references:
   (versioned Internet-Draft, work in progress; not a final RFC)
 
 Consult the installed tool versions and their manuals when a new platform differs
-from the tested host. A reference to a specification does not mean this alpha
+from the tested host. A reference to a specification does not mean this release
 implements its complete validation requirements.
 
 ## Capture collector integration

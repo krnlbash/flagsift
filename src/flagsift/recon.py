@@ -79,6 +79,7 @@ DIRECTIONS = {
     "minidump": ["Search its strings first, then open it in WinDbg."],
     "evtx": ["Read it with evtx_dump or Event Viewer. Start with logons, new services and PowerShell events."],
     "registry": ["Open it with RegRipper or Registry Explorer. Check run keys and recently used files."],
+    "lnk": ["Read its target and arguments: they are stored as text, often UTF-16. flagsift inspect FILE --strings shows them.", "Decode any long argument without running the shortcut."],
     "sqlite": ["Open it with sqlite3 and run .tables, then .schema.", "Deleted rows can remain in the file, so search its strings too."],
     "luks": ["Find the passphrase or key file elsewhere in the challenge before trying to open it."],
     "squashfs": ["Unpack it with unsquashfs, then check /etc, web files and custom programs."],
@@ -94,7 +95,7 @@ DIRECTIONS = {
 }
 for _alias, _kind in {"7z": "archive", "rar": "archive", "tar": "archive", "gzip": "archive", "bzip2": "archive", "xz": "archive",
                       "ar": "archive", "mp3": "wav", "flac": "wav", "ogg": "wav", "midi": "other_media", "mp4": "other_media",
-                      "tiff": "png", "webp": "png", "lnk": "unknown", "hdf5": "unknown"}.items():
+                      "tiff": "png", "webp": "png", "hdf5": "unknown"}.items():
     DIRECTIONS.setdefault(_alias, DIRECTIONS[_kind])
 
 LANGUAGES = ((".py", "Python"), (".sage", "Sage"), (".php", "PHP"), (".js", "JavaScript"), (".mjs", "JavaScript"), (".ts", "JavaScript"), (".c", "C"), (".h", "C"),
@@ -371,6 +372,9 @@ def capture(data: bytes, kind: str) -> dict:
     if links & {105, 127}:
         facts.append("Wi-Fi traffic")
         steps.append("Wi-Fi: check for a WPA handshake and a network name in the beacons.")
+    if not found["transport_counts"]:
+        facts.append("no TCP or UDP traffic that flagsift can read")
+        steps.append("Look below the IP level: ARP, spanning tree (STP), VLAN and CDP. Check which device sends something the others do not.")
     steps += [PROTOCOL_HINTS[name] for name, _ in services.most_common() if name in PROTOCOL_HINTS][:3]
     if found["transport_counts"].get("ICMP", 0) >= 4:
         steps.append("ICMP: ordinary pings carry fixed filler, so check the data field for anything else.")
@@ -471,7 +475,7 @@ def prose(text: str) -> dict:
     if re.match(r"ssh-(?:rsa|ed25519|dss) AAAA|ecdsa-sha2-\S+ AAAA", stripped):
         return _view("text", "SSH public key", "crypto", [], ["Read its size and numbers with ssh-keygen and openssl, then check for a weak modulus."])
     headers = {name.lower() for name in re.findall(r"(?m)^([A-Z][A-Za-z-]+): ", stripped[:4000])}
-    if headers & {"subject", "received"} and len(headers & {"from", "to", "subject", "date", "received", "return-path", "message-id", "mime-version", "delivered-to"}) >= 3:
+    if re.match(r"[A-Z][A-Za-z-]+: ", stripped) and headers & {"subject", "received"} and len(headers & {"from", "to", "subject", "date", "received", "return-path", "message-id", "mime-version", "delivered-to"}) >= 3:
         return _view("text", "email message", "forensics", [], ["Compare From with Return-Path, and read the Received lines from the bottom up.", "Decode its attachments and check its links without opening them."])
     if re.match(r"(?:GET|POST|PUT|DELETE) \S+ HTTP/\d|HTTP/\d(?:\.\d)? \d{3}", stripped):
         return _view("text", "saved HTTP message", "web", [], ["Check its path, cookies, parameters and body for encoded values."])
@@ -484,6 +488,12 @@ def prose(text: str) -> dict:
     stamped = sum(bool(re.match(r"\S*\s?(?:[A-Z][a-z]{2} +\d+ \d\d:\d\d:\d\d|\[?\d{4}-\d\d-\d\d[T ]\d\d:\d\d)", line)) for line in lines[:200])
     if stamped >= 3 and stamped >= 0.6 * len(lines[:200]):
         return _view("text", "log file", "forensics", [f"{len(stripped.splitlines())} lines"], ["Sort by time and count repeated messages: look for logins, new processes and the one line that differs."])
+    if re.match(r"Volatility \d|Volatility 3 Framework", stripped) or re.search(r"(?m)^(?:Offset\(\w\)\s+(?:Name|Proto)|PID\s+PPID\s+ImageFileName)", stripped[:4000]):
+        return _view("text", "Volatility output", "forensics", [], ["Look for processes with odd names, parents or arguments, then follow their network connections and files."])
+    if re.search(r"(?m)^(?:Key: )?\[?HK(?:LM|CU|EY_\w+)\\", stripped):
+        return _view("text", "Windows registry export", "forensics", [], ["Check values that start programs, and decode long or random-looking data."])
+    if len(re.findall(r"(?:\d{4}-\d\d-\d\d[T ]\d\d:\d\d)", stripped[:40000])) >= 4:
+        return _view("text", "records with times", "forensics", [f"{len(stripped.splitlines())} lines"], ["Put the events in order of time and compare them with the other files.", "Look for the one source, name or place that does not fit."])
     if re.search(r"(?m)^\S+ \S+ \S+ \[\d{2}/\w{3}/\d{4}", stripped):
         return _view("text", "web server log", "forensics", [f"{len(stripped.splitlines())} lines"], ["Group requests by address and status. Look for one address doing something different."])
     if re.fullmatch(r"[0-9a-fA-F\s]+", stripped) and len(compact) >= 16:
@@ -500,7 +510,19 @@ def prose(text: str) -> dict:
     return _view("text", "short text", "misc", [], ["Look for a pattern, encoding or key in the task text. Try --key if you find one."])
 
 
+EXTENSIONS = {"png": (".png",), "jpeg": (".jpg", ".jpeg", ".jfif"), "gif": (".gif",), "pdf": (".pdf",), "wav": (".wav",), "mp3": (".mp3",), "zip": (".zip", ".docx", ".xlsx", ".pptx", ".jar", ".apk", ".odt", ".xpi", ".crx")}
+
+
 def look(name: str, data: bytes, text: str | None, *, partial: bool = False) -> dict:
+    """Describe one input, and say so when its name promises another type."""
+    view = _look(name, data, text, partial=partial)
+    promised = next((kind for kind, endings in EXTENSIONS.items() if name.lower().endswith(endings)), None)
+    if promised and view["type"] not in (promised, "empty", "locked") and not (promised == "zip" and view["type"] in ("elf",)):
+        view["facts"].insert(0, f"the name says {promised.upper()}, the content does not")
+    return view
+
+
+def _look(name: str, data: bytes, text: str | None, *, partial: bool = False) -> dict:
     """Describe one input. The name is used only for its extension; partial means data is only the start."""
     if text is None and b"\0" not in data[:400_000]:
         try:
@@ -534,12 +556,20 @@ def look(name: str, data: bytes, text: str | None, *, partial: bool = False) -> 
                 web = base == "package.json"
                 return _view("json", "JSON data", "web" if web else "misc", ["keys: " + ", ".join(str(key)[:40] for key in keys)] if keys else [],
                              ["Check for encoded values and tokens in three parts separated by dots."])
+        records = [line for line in text.splitlines()[:50] if line.strip()]
+        if len(records) >= 3 and all(line.lstrip().startswith("{") for line in records):
+            windows = '"EventID"' in records[0]
+            return _view("text", "Windows event log, one JSON record per line" if windows else "log with one JSON record per line", "forensics", [f"{text.count(chr(10))} lines"],
+                         ["Group the records by event, user and address, and look at the rare ones.", *(["Start with new accounts (4720), scheduled tasks (4698), services (7045) and logons (4624)."] if windows else [])])
         language = _language(name, text)
         return source(name, text, language) if language else prose(text)
     if found is None:
         for suffixes, kind, what, category in NAMED:
             if name.lower().endswith(suffixes):
                 return _view(kind, f"probably a {what}" if kind != "encrypted" else f"probably {what}", category, ["judged by its file name only"], DIRECTIONS[kind])
+        if data[6:10] in (b"JFIF", b"Exif") and data[4:5] == b"\0":
+            return _view("jpeg", "probably a JPEG image with a changed signature", "stego", ["a JPEG header follows, but the first bytes are wrong"],
+                         ["Put FF D8 FF E0 at the start of a copy and open it.", "Then check what follows the end of the picture."])
         return _view("unknown", "unrecognised binary data", "misc", ["first bytes: " + data[:8].hex(" ")], DIRECTIONS["unknown"])
     kind, what, category = found
     if partial and kind in ("elf", "pe", "pcap", "pcapng", "zip"):

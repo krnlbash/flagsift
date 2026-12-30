@@ -112,7 +112,7 @@ calculation. Every hint is calculated, there's no guessing. If it can't tell, it
 Quickest way: one file, nothing to install. Needs Python 3.11+.
 
 ```bash
-curl -LO https://github.com/krnlbash/flagsift/releases/download/v0.11.0-alpha.1/flagsift.pyz
+curl -LO https://github.com/krnlbash/flagsift/releases/download/v0.12.0-beta.1/flagsift.pyz
 python3 flagsift.pyz challenge.bin
 ```
 
@@ -167,8 +167,22 @@ and [CLI reference](docs/CLI.md).
 - Reports can contain secrets or recovered RSA factors. Review them before sharing.
 - Only scan web targets you are allowed to test.
 
-This is alpha software. It finds every flag in its own practice set, but success on
-real competition challenges has not been measured yet.
+## How good is it really?
+
+I ran it on [BluRange CTF 2026](https://github.com/krnlbash/blurange-ctf-2026), a real competition I
+played. I have the files for 27 of its 29 challenges.
+
+| | Flag found | Decoy shown as a flag |
+| --- | --- | --- |
+| 0.11, before I changed anything | 3 of 27 | 6 challenges |
+| 0.12, after learning from the misses | 8 of 27 | 4 challenges |
+
+That's with `--flag-format BluRange` and `BlueRange`. Without it, 0.12 finds 6 and shows no decoys. The
+second row isn't a fair test, because the new rules came from these same challenges. Expect something
+closer to the first row on an event it has never seen.
+
+It's good at encodings, hidden data and pointing you at the right file. It won't solve chains with
+AES keys, custom disk formats or flags split over network packets for you. This is beta software.
 
 ## Contributing
 
