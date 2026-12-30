@@ -284,6 +284,24 @@ def _base45(text: str) -> bytes | None:
     return bytes(output)
 
 
+def _group_decodings(joined: bytes):
+    """Try the common encodings on data gathered from split-up labels, strictest first."""
+    stripped = re.sub(rb"[-_]", b"", joined)
+    if re.fullmatch(rb"[0-9a-fA-F]+", stripped) and len(stripped) % 2 == 0:
+        yield "hex", bytes.fromhex(stripped.decode())
+    if re.fullmatch(rb"[A-Za-z2-7]+=*", stripped):
+        try:
+            yield "base32", base64.b32decode(stripped.upper() + b"=" * (-len(stripped) % 8))
+        except (binascii.Error, ValueError):
+            pass
+    if re.fullmatch(rb"[A-Za-z0-9+/_-]+", joined) and len(joined) % 4 != 1:
+        body = joined.translate(bytes.maketrans(b"-_", b"+/"))
+        try:
+            yield "base64", base64.b64decode(body + b"=" * (-len(body) % 4), validate=True)
+        except (binascii.Error, ValueError):
+            pass
+
+
 def _assembled(data: bytes):
     """Yield (offset, how, content) for data that was split up or stored in an unusual way."""
     count = 0
@@ -294,25 +312,45 @@ def _assembled(data: bytes):
             yield match.start(), "joined Chr()", b"".join(bytes([int(number) & 255]) if number else text for number, text in parts)
     for match in re.finditer(rb"fromCharCode\(((?:\s*(?:0x[0-9a-f]+|\d+)\s*,){3,}\s*(?:0x[0-9a-f]+|\d+)\s*)\)", data[:MAX_TEXT_SAMPLE], re.I):
         yield match.start(), "fromCharCode", bytes(int(value, 0) & 255 for value in match.group(1).decode().split(",") if re.fullmatch(r"\s*(?:0x[0-9a-fA-F]+|0|[1-9]\d*)\s*", value))
-    # Names under one domain that carry data, as left in logs by DNS exfiltration
+    # Names under one domain that carry data, as left in logs and captures by DNS exfiltration.
+    # Labels are plain data, or numbered like 042-deadbeef, which is put back in order. The encoding
+    # is not guessed from single labels (hex digits often look like base32), but tried on the group.
     if b"\0" not in data[:4096]:
         groups: dict = {}
-        for match in re.finditer(rb"(?<![\w.-])([A-Za-z0-9]{2,63})\.(?:[\w-]{1,63}\.){0,4}?([\w-]{1,63}\.[A-Za-z]{2,12})(?![\w.-])", data[:MAX_TRANSFORM_BYTES]):
-            label = match.group(1)
-            kind = "base32" if re.fullmatch(rb"[A-Z2-7]+", label) else "hex" if re.fullmatch(rb"[0-9a-f]+", label) and re.search(rb"\d", label) else None  # the last piece is often short
-            if kind:
-                labels = groups.setdefault((match.group(2).lower(), kind), {})
-                if len(labels) < 5000:
-                    labels.setdefault(label, match.start())
-        for (_, kind), labels in groups.items():
-            if sum(len(label) >= 6 for label in labels) >= 3:
-                joined = b"".join(labels)
-                try:
-                    output = base64.b32decode(joined + b"=" * (-len(joined) % 8)) if kind == "base32" else bytes.fromhex(joined.decode()) if len(joined) % 2 == 0 else b""
-                except (binascii.Error, ValueError):
-                    continue
-                if _readable(output):
-                    yield next(iter(labels.values())), f"joined host names > {kind}", output
+        for match in re.finditer(rb"(?<![\w.-])([A-Za-z0-9][A-Za-z0-9_-]{1,62})((?:\.[A-Za-z0-9_-]{1,63})*\.[A-Za-z0-9-]{1,63}\.[A-Za-z]{2,12})(?![\w.-])", data[:MAX_TRANSFORM_BYTES]):
+            numbered = re.fullmatch(rb"(\d{1,8})[-_.]?([A-Za-z0-9+/_-]+)", match.group(1))
+            sequence, label = (int(numbered.group(1)), numbered.group(2)) if numbered else (None, match.group(1))
+            if len(label) < 2:
+                continue
+            domain = b".".join(match.group(2).lower().rsplit(b".", 2)[-2:])
+            # One bucket per domain; a name that repeats (query and reply) is counted once.
+            bucket = groups.setdefault((domain, sequence is not None), {})
+            marker = sequence if sequence is not None else label
+            if marker not in bucket and len(bucket) < 5000:
+                bucket[marker] = (sequence if sequence is not None else len(bucket), label, match.start())
+        for bucket in groups.values():
+            items = list(bucket.values())
+            if sum(len(label) >= 4 for _, label, _ in items) < 3:
+                continue
+            ordered = sorted(items, key=lambda item: item[0])
+            joined = b"".join(label for _, label, _ in ordered)
+            for kind, output in _group_decodings(joined):
+                if output and _readable(output) and len(output) >= 6:
+                    yield ordered[0][2], f"joined host names > {kind}", output
+                    break
+    # Numbered fragments like [1/3]:data or part 2: data, reassembled in order and decoded as a whole.
+    fragments: dict = {}
+    for match in re.finditer(rb"(?:\[\s*(\d{1,4})\s*/\s*(\d{1,4})\s*\]|(?i:part|chunk|frag|seq)\s*(\d{1,4})(?:\s*/\s*(\d{1,4}))?)[:=\s]*([A-Za-z0-9+/=_-]{2,512})", data[:MAX_TRANSFORM_BYTES]):
+        number = int(match.group(1) or match.group(3))
+        total = match.group(2) or match.group(4)
+        group = fragments.setdefault(int(total) if total else 0, {})
+        if number not in group and len(group) < 2000:
+            group[number] = (match.group(5), match.start())
+    for group in fragments.values():
+        if len(group) >= 3:
+            parts = sorted(group.items())
+            yield parts[0][1][1], "joined fragments", b"".join(part for _, (part, _) in parts)
+
     # Zero-width characters inside a file that is not text as a whole
     marks = re.findall(rb"\xe2\x80[\x8b\x8c]", data[:MAX_TRANSFORM_BYTES])
     if len(marks) >= 32:

@@ -211,11 +211,11 @@ class CommandTests(unittest.TestCase):
         self.assertNotIn("\x1b", out)
         self.assertNotIn("\x1b", self.run_cli("--text", ciphers.xor(b"x", b"x").decode() + "\x1b]0;title\x07 plain")[1])
 
-    def test_captures_are_not_searched(self):
+    def test_capture_payloads_are_searched(self):
         source = Path(__file__).resolve().parents[1] / "examples/packet-demo.pcap"
         result = scan_bytes(source.read_bytes())
-        self.assertEqual(result["flags"], [])
-        self.assertIn("not searched", result["notes"][0])
+        self.assertEqual(result["type"], "pcap")  # the demo has no flag, but it must not crash or refuse
+        self.assertNotIn("not searched", " ".join(result["notes"]))
 
 
 if __name__ == "__main__":

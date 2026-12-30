@@ -146,6 +146,7 @@ flagsift http://127.0.0.1:8000/                       # one page (Linux)
 flagsift --text 'cGljb0NURntoZWxsb193MHJsZH0='        # pasted text
 flagsift cipher.txt --key lemon                       # a key from the task description
 flagsift mail.eml --key 2b7e1516... --iv 1234567890123456   # AES, with a key you found
+flagsift capture.pcap                                 # follow the streams, read the DNS names
 flagsift challenge.bin --flag-format DH               # another flag format: DH{...}
 flagsift triage ./chall --category pwn                # detailed report: protections, symbols
 flagsift web http://127.0.0.1:8000/ --probe-paths     # web challenge
@@ -185,8 +186,9 @@ played. I have the files for 27 of its 29 challenges.
 | --- | --- | --- |
 | 0.11, before I changed anything | 3 of 27 | 6 challenges |
 | 0.12, after learning from the misses | 8 of 27 | 4 challenges |
+| 0.15, with disk and capture reading | 10 of 27 | 4 challenges |
 
-That's with `--flag-format BluRange` and `BlueRange`. Without it, 0.12 finds 6 and shows no decoys. The
+That's with `--flag-format BluRange` and `BlueRange`. Without it, 0.12 finds 6 and 0.15 finds 8, both with no decoys. The
 second row isn't a fair test, because the new rules came from these same challenges. Expect something
 closer to the first row on an event it has never seen.
 
@@ -196,7 +198,7 @@ of them the output alone tells you all three parts of the password. And one more
 you give it the AES key and IV.
 
 It's good at encodings, hidden data and pointing you at the right file. It won't find keys, read custom
-disk formats or search network packets for you. This is beta software.
+disk formats, or reassemble out-of-order TCP for you. This is beta software.
 
 ## Contributing
 

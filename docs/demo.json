@@ -51,7 +51,6 @@
    "  seen   transport: UDP 2, TCP 2, ICMPv6 1",
    "  seen   likely services: HTTPS (2)",
    "  seen   other traffic: UDP port 4242 (2)",
-   "  note   Packet contents are not searched by this version.",
    "  No flag found yet.",
    "  Start here:",
    "   1. HTTPS is encrypted: look for a TLS key log file or private key in the challenge.",

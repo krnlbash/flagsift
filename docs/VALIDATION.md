@@ -3,7 +3,7 @@
 What was actually run for the current version, and what was not. Results for older
 versions are in this file at [earlier tags](https://github.com/krnlbash/flagsift/tags).
 
-## 0.14.0b1
+## 0.15.0b1
 
 Run on 2026-12-30 on Kali rolling 2026.3 under WSL 2, with Python 3.14.11. `file` and
 ExifTool were not installed there.
@@ -19,21 +19,25 @@ unchanged. Its first run was done before looking at any solution.
 | 0.11.0a1 | 1 | 0 |
 | 0.11.0a1 with `--flag-format` | 3 | 6 |
 | 0.12.0b1 to 0.14.0b1 | 6 | 0 |
+| 0.15.0b1 | 6 | 0 |
 | 0.12.0b1 to 0.14.0b1 with `--flag-format` | 8 | 4 |
+| 0.15.0b1 with `--flag-format` | 10 | 4 |
 
-The later rules were written because of these misses, so the last two rows show progress, not what to
+The later rules and readers were written because of these misses, so the progress rows do not show what to
 expect elsewhere. The four wrong ones are decoys that look like any other flag. Five of the 27
 challenges were not fully solved by the author either.
 
+Since 0.15.0b1 it also reads the four network captures: it recovers the flag from the DNS-exfil and the
+fragmented-telemetry challenges, and shows the FTP password and the right streams for the other two.
 Since 0.13.0b1 it lists all files on four of the six disk images. One of the other two has a custom format, and
-the header of the other is rejected by `debugfs` too. With the AES key and IV from the writeup, it also
-decrypts a ninth flag.
+the header of the other is rejected by `debugfs` too. With the AES key and IV from the writeup it also decrypts
+one more. Without any key, 0.15.0b1 finds 10 flags with the right flag format, up from 8.
 
 ### Everything else
 
 | Check | Result |
 | --- | --- |
-| Full test suite | 574 tests passed |
+| Full test suite | 582 tests passed |
 | 57 typical challenge folders built for this check, twelve with programs compiled both with and without protections | Right category and starting file for all; no placeholder reported as a flag |
 | 27 files on two real FAT32 images, compared with a separate reader | No differences, deleted files included |
 | 463 files on six kinds of ext2, ext3 and ext4, compared with the originals | No differences |

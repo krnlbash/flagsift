@@ -43,6 +43,7 @@ writing the JSON, evidence files and size-bounded Markdown brief.
 | `archives.py` | Opens ZIP, tar, gzip, bzip2 and xz in memory with limits |
 | `disks.py` | Reads FAT, ext and NTFS images, compressed ones too, through random access in memory |
 | `excerpts.py` | Picks short texts worth showing and reads the text of Office files |
+| `capture.py` | Follows TCP/UDP streams in a pcap/pcapng and searches their contents |
 | `keys.py` | AES and RC4 decryption with keys given by the player |
 | `elf.py` | Reads ELF protections and symbol names |
 | `ciphers.py` | Classical cipher, repeating-key XOR and text-code solvers |

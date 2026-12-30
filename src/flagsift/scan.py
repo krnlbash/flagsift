@@ -18,6 +18,7 @@ from pathlib import Path
 
 from . import __version__
 from . import ciphers
+from .capture import search_capture
 from .archives import Budget, open_archive
 from .disks import FileSource, looks_like_disk
 from .excerpts import excerpt, office_text, rank, shorten
@@ -100,9 +101,15 @@ def scan_bytes(data: bytes, extra=(), keys=(), name="", size=None, opened=False,
         result["notes"].append("The input is empty.")
         return result
     if kind in CAPTURES:
-        result["notes"].append("Packet contents are not searched by this version.")
-        result["coverage"].update(complete=False, limits=["packet contents are not searched"])
-        result["next_steps"] = result["recon"]["directions"]
+        found = search_capture(data, extra, keys)
+        result["flags"] = sorted(_mark_placeholders(found["flags"]), key=lambda row: row["confidence"] != "strong")[:50]
+        result["decoded"] = [{"text": row["text"], "method": row["method"]} for row in found["decoded"]][:20]
+        result["recon"]["facts"] = found["facts"] + result["recon"]["facts"]
+        result["capture_texts"] = found["texts"]
+        result["notes"] += found["notes"]
+        strong = any(row["confidence"] == "strong" for row in result["flags"])
+        result["coverage"].update(complete=not found["limited"], limits=found["notes"])
+        result["next_steps"] = [] if strong else result["recon"]["directions"]
         return result
 
     def take(rows, prefix=()):
@@ -437,6 +444,15 @@ def show_many(entries: list[dict], view: dict) -> None:
             _quote(branch(entry).strip(), entry["text"])
         if len(texts) > limit:
             print(f"  ... and {len(texts) - limit} more short texts. --json has them all.")
+    capture_texts = [(short(entry), block) for entry in done for block in entry.get("capture_texts", [])]
+    if capture_texts:
+        print("In the capture:" if not texts else "Also in the capture:")
+        for _, (title, lines) in capture_texts[:6]:
+            print(f"  {title}:")
+            for line in lines[:6]:
+                print(f"    | {clean_text(line)[:150]}")
+        if len(capture_texts) > 6:
+            print(f"  ... and {len(capture_texts) - 6} more streams. --json has them all.")
     # A flag that lies around in plain text is often bait, so keep the directions.
     plain = found and all(row["method"] == "plain" for entry in done for row in entry["flags"] if row["confidence"] == "strong")
     if found > 1:

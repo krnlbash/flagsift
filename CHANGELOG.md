@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.15.0b1 (2026-12-30)
+
+**Searches the contents of a capture you already have.**
+
+- `flagsift capture.pcap` (or `.pcapng`) follows the TCP and UDP streams, reads the DNS query names, and
+  searches all of it for flags. It shows readable text such as HTTP requests, FTP commands and messages
+  under "In the capture". It reads a file you give it; it does not capture traffic or decrypt TLS.
+- Decodes data split across DNS names, including sequence-numbered labels like `042-deadbeef`.
+- Reassembles numbered fragments such as `[1/3]:...` `[2/3]:...` and decodes the whole.
+- `--key` and `--iv` now also try AES and RC4 on stream contents and on what they decode to.
+- Fixed a bug this turned up: repeated DNS names in a log were counted twice.
+
+The detailed `triage` report still exports packet metadata only, not contents.
+
 ## 0.14.0b1 (2026-12-30)
 
 **Shows you the notes, not only that there are some.**

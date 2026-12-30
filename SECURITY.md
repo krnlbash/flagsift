@@ -60,6 +60,10 @@ memory, step and output limits.
 Archives are opened in memory only, with limits on size, number and nesting. Names inside them are
 used as labels, never as paths.
 
+Capture files are read, not recorded: flagsift opens a pcap/pcapng you give it, reassembles its
+streams in capture order and searches them. It does not capture live traffic, open a socket, or decrypt
+TLS. Stream text is printed as it is; treat it as attacker-controlled.
+
 Disk images are parsed read-only and never mounted. A compressed image may claim up to 8 GiB, but at
 most 256 MiB of real content is kept. Content of deleted files can be wrong if it was overwritten.
 

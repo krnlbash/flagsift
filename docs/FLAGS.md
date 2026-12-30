@@ -85,7 +85,7 @@ Nothing is executed, uploaded or written outside the report directory. Without
 `--deep`, ZIP members are never decompressed. C005, F005 and K006 are skipped for
 files with a private-key marker, and capture and
 JSON inputs keep their metadata-only policies. That means **flags inside PCAP
-payloads or JSON files are not searched**. Decoded key and JSON previews are
+JSON files are not searched**. Decoded key and JSON previews are
 suppressed. Redaction still applies, so a flag containing text such as
 `password:value` can be partly hidden; check the original file.
 
@@ -93,7 +93,7 @@ suppressed. Redaction still applies, so a flag containing text such as
 
 AES/DES, hash cracking, password-
 protected archives, column-order or keyed steganography, audio, PDF streams,
-packet payloads and any remote service.
+any remote service. (The first-look `flagsift FILE` does search capture payloads; `triage` does not.)
 
 ## Practice set
 

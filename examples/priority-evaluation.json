@@ -1,5 +1,5 @@
 {
-  "flagsift": "0.14.0b1",
+  "flagsift": "0.15.0b1",
   "budget_bytes": 8192,
   "case_count": 18,
   "positive_cases": 12,
@@ -19,7 +19,7 @@
       "category": "forensics",
       "focal_check": "F002",
       "expected_band": "reported_lead",
-      "source_report_sha256": "21e71c7fb803ef1592cd2e48b9c4fb9f4913b4098576be072105de8daf9e431c",
+      "source_report_sha256": "4d4294dee4feb2e58a4ba881b0ba069d4344127b06c69282e4a6f654e9573c76",
       "modes": {
         "source": {
           "bytes": 8011,
@@ -53,7 +53,7 @@
       "category": "forensics",
       "focal_check": "F002",
       "expected_band": "reported_lead",
-      "source_report_sha256": "adc7a038e3e86fe3c8eae035665b044948387d37c1c5cd0405f7733a4473035c",
+      "source_report_sha256": "c0086b2715174e8ba5e8fcbf9d3f9f5b0e1206a120b3e48860910a5c1f9bc34b",
       "modes": {
         "source": {
           "bytes": 8011,
@@ -87,7 +87,7 @@
       "category": "forensics",
       "focal_check": "F002",
       "expected_band": "reported_lead",
-      "source_report_sha256": "9fbc423f51efcda7adca5c70e2b51c6077eedb862e8f55d24951a444256ec90b",
+      "source_report_sha256": "fa4b8a58df423610cd8e070cf5732176a870da184d4c5941317a132d0ff1f340",
       "modes": {
         "source": {
           "bytes": 8011,
@@ -121,7 +121,7 @@
       "category": "pwn",
       "focal_check": "P002",
       "expected_band": "reported_lead",
-      "source_report_sha256": "9bf93c191360ae04153c093bd89fa2f79ca1500785fa8e2e40588d9d41aed54d",
+      "source_report_sha256": "5e16b78493f0ef6c65d9c9850f44232acf2470f8d6dc96e050288958e5957cec",
       "modes": {
         "source": {
           "bytes": 7999,
@@ -155,7 +155,7 @@
       "category": "re",
       "focal_check": "R004",
       "expected_band": "reported_lead",
-      "source_report_sha256": "44b63f758785fc0568c68f6935fddd906f4a3a4d45e067a924d2ef2ddbc468a7",
+      "source_report_sha256": "b73b2720f4727529d3cf07b23698369178c6f75895c95c6cb79f54edcee9a2a3",
       "modes": {
         "source": {
           "bytes": 7997,
@@ -189,7 +189,7 @@
       "category": "re",
       "focal_check": "R002",
       "expected_band": "reported_lead",
-      "source_report_sha256": "41022252e7a86a750be51da408e01b1e4e6a5e9c3389d0981263def3a229a4fa",
+      "source_report_sha256": "b9ac38cdae6925eadc2be61d41fa41dd03eaf7275cb53d46bed3ba59151366de",
       "modes": {
         "source": {
           "bytes": 7997,
@@ -223,7 +223,7 @@
       "category": "crypto",
       "focal_check": "K003",
       "expected_band": "reported_lead",
-      "source_report_sha256": "6ee60a0f81da95bf5ef9ae650aa384d024c0e112199355ecc4f66d6eef4ad0bf",
+      "source_report_sha256": "17754f8eb59320caac5d3257f0501ca25cffdbda65ac3da709d5e0f4f0e1a373",
       "modes": {
         "source": {
           "bytes": 8005,
@@ -257,7 +257,7 @@
       "category": "crypto",
       "focal_check": "K005",
       "expected_band": "reported_lead",
-      "source_report_sha256": "b082cf19b600ad4b437abe39a3bb6364a61305093c53b3b64522c6ae55a789bf",
+      "source_report_sha256": "3e1362db21956f03933319313f540a696a436c9cdcfba1c41f04a9a522c92f02",
       "modes": {
         "source": {
           "bytes": 8005,
@@ -291,7 +291,7 @@
       "category": "crypto",
       "focal_check": "K002",
       "expected_band": "reported_lead",
-      "source_report_sha256": "e0ba7194dee07f058cccfe01e0957cfe9c044492c1805b839fecf652142f9369",
+      "source_report_sha256": "0b74b847a0ab9ed391378cc45246df10c3f27b161dcfdbd35dda233da9672c4d",
       "modes": {
         "source": {
           "bytes": 8005,
@@ -325,7 +325,7 @@
       "category": "web",
       "focal_check": "W005",
       "expected_band": "reported_lead",
-      "source_report_sha256": "8bbbbdb8bdd1984797069d3b1fc77ac2314cfea8aba733718b26ab27c8f74f19",
+      "source_report_sha256": "9fa91941458ff2977c040e3cbbcce06220e36ec5c9e3b4bf7e03722aaf704264",
       "modes": {
         "source": {
           "bytes": 7736,
@@ -357,7 +357,7 @@
       "category": "web",
       "focal_check": "W001",
       "expected_band": "collection_gap",
-      "source_report_sha256": "27fbedb10972f7ae9596cabf5158164999e9ea14bb72aa5bdf982f31d0d05b7e",
+      "source_report_sha256": "afad463cd555ed5f5fb26a5401bc2002627c76586f32a764d8228dfe66f96ddd",
       "modes": {
         "source": {
           "bytes": 7524,
@@ -389,7 +389,7 @@
       "category": "re",
       "focal_check": "C004",
       "expected_band": "partial_result",
-      "source_report_sha256": "73b58c3bdee7588dda6df52f2bdfb4c40e4aec17e0057349217e8b93b579ca88",
+      "source_report_sha256": "418c127866a9f174f9c7ad90ec4e4dcb043b93d4ba8844f4cbf844af495d47cb",
       "modes": {
         "source": {
           "bytes": 8001,
@@ -423,7 +423,7 @@
       "category": "web",
       "focal_check": "W005",
       "expected_band": "context",
-      "source_report_sha256": "90440b4ec4e31b271e57bd15a61f36790437fc8ee81bc8440f0a504b432b3484",
+      "source_report_sha256": "648c66bc0b23c231fafd9d49354c83add6bbc3caefbec09e3144ba9a8c209d85",
       "modes": {
         "source": {
           "bytes": 7727,
@@ -455,7 +455,7 @@
       "category": "web",
       "focal_check": "W001",
       "expected_band": "context",
-      "source_report_sha256": "cda9d0ea2434aabd5cd84e3b0c8017aad7b33a039708a657fa5b9ae9cc8b4ef1",
+      "source_report_sha256": "3059d25435341bf3ade94171ef6df8c555e27457132e4c058892ef18b56d537f",
       "modes": {
         "source": {
           "bytes": 7542,
@@ -487,7 +487,7 @@
       "category": "web",
       "focal_check": "W002",
       "expected_band": "context",
-      "source_report_sha256": "5856f094c0f768ba59ca583b19c98fd0918045193bcca754ba2f0d6f2eb8bd13",
+      "source_report_sha256": "4ca70901b7df3cf48a49a854363d22f3da8eae9efd7fe4ba5943638952958d12",
       "modes": {
         "source": {
           "bytes": 7585,
@@ -519,7 +519,7 @@
       "category": "crypto",
       "focal_check": "K005",
       "expected_band": "context",
-      "source_report_sha256": "2e434276e31bde79c53114f8d58fa0654de177c655287cd74235440638317ab6",
+      "source_report_sha256": "53d6ad048a61666915e75ba4053444671fbe712529570f87a16b89241158ee1c",
       "modes": {
         "source": {
           "bytes": 8005,
@@ -553,7 +553,7 @@
       "category": "crypto",
       "focal_check": "K001",
       "expected_band": "context",
-      "source_report_sha256": "e4055131920d4ec686c6872fe7dd3fd52f8a986d2ce26099965f3925a2719ac6",
+      "source_report_sha256": "6df3a8358f76289b789a7340d5f9be0c8c2c4d588fc6bcfe9639d91ae19b3776",
       "modes": {
         "source": {
           "bytes": 8005,
@@ -587,7 +587,7 @@
       "category": "re",
       "focal_check": "R004",
       "expected_band": "context",
-      "source_report_sha256": "73260657fd62e527301c6c0dcec47101df3b694ab817ee0818875d7923e1a87b",
+      "source_report_sha256": "b48c3bd7514f80d7f497b632d69e0c523d2124b90baf920605a6782f891e6323",
       "modes": {
         "source": {
           "bytes": 7997,
