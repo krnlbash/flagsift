@@ -33,9 +33,10 @@ they do not prove a weakness.
 
 ## Look inside
 
-A 1 GB disk image, still compressed. No mounting, no unpacking, and the deleted ZIP is right there:
+A 1 GB disk image, still compressed. No mounting, no unpacking. You see the notes, the shell history,
+the text of Word and Excel files, and the deleted ZIP:
 
-![flagsift listing the files on a compressed disk image and finding a flag in a deleted ZIP](docs/disk.gif)
+![flagsift listing the files on a compressed disk image, showing its notes and finding a flag in a deleted ZIP](docs/disk.gif)
 
 Need a closer look at one file? That's `inspect`:
 
@@ -118,7 +119,7 @@ calculation. Every hint is calculated, there's no guessing. If it can't tell, it
 Quickest way: one file, nothing to install. Needs Python 3.11+.
 
 ```bash
-curl -LO https://github.com/krnlbash/flagsift/releases/download/v0.13.0-beta.1/flagsift.pyz
+curl -LO https://github.com/krnlbash/flagsift/releases/download/v0.14.0-beta.1/flagsift.pyz
 python3 flagsift.pyz challenge.bin
 ```
 
@@ -189,9 +190,10 @@ That's with `--flag-format BluRange` and `BlueRange`. Without it, 0.12 finds 6 a
 second row isn't a fair test, because the new rules came from these same challenges. Expect something
 closer to the first row on an event it has never seen.
 
-0.13 opens disk images and emails. That didn't add a flag to the count, because those flags are
-encrypted. But you now see every file on 4 of the 6 disk images right away, deleted ones too, and one
-more challenge falls once you give it the AES key and IV.
+0.13 opens disk images and emails, and 0.14 shows you the short notes and documents in them. That didn't add a flag to the count, because those flags are
+encrypted. But on 4 of the 6 disk images you now see every file right away, deleted ones too. In one
+of them the output alone tells you all three parts of the password. And one more challenge falls once
+you give it the AES key and IV.
 
 It's good at encodings, hidden data and pointing you at the right file. It won't find keys, read custom
 disk formats or search network packets for you. This is beta software.

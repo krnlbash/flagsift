@@ -20,6 +20,7 @@ from . import __version__
 from . import ciphers
 from .archives import Budget, open_archive
 from .disks import FileSource, looks_like_disk
+from .excerpts import excerpt, office_text, rank, shorten
 from .crypto import rsa_parameters
 from .files import identify
 from .flags import decode_layers, search_flags
@@ -37,6 +38,7 @@ MAX_OPAQUE = 24
 MAX_DERIVED = 40
 MAX_SHOWN = 8
 MAX_LISTED = 20
+MAX_TEXTS = 8
 UNKNOWN_FLAG = re.compile(r"([A-Za-z][\w-]{2,19})\{(?=[^{}]*[A-Za-z])(?![a-z-]+:)[\w!?@$.+=:,'-]{6,120}\}")
 CAPTURES = {"pcap", "pcapng"}
 # Downloads often contain a stand-in such as flag{fake_flag}; the real one is on the server.
@@ -187,6 +189,9 @@ def scan_bytes(data: bytes, extra=(), keys=(), name="", size=None, opened=False,
             result["notes"].append(f"ZIP contents: {', '.join(names[:8])}{' ...' if len(names) > 8 else ''}")
         if members["encrypted_members"]:
             result["notes"].append(f"{members['encrypted_members']} ZIP members need a password.")
+    if result["recon"]["what"] == "Office document":  # formatting can split a flag over several tags
+        words = office_text(data)
+        take([{**row, "method": "document text > " + row["method"]} for row in search_flags(words.encode(), extra) + decode_layers(words.encode(), extra)["flags"]])
     if kind in {"text", "json"}:
         values = {key: int(row["decimal"]) for key, row in rsa_parameters(data).get("parameters", {}).items()}
         if "n" in values:
@@ -322,6 +327,15 @@ def _steps(steps) -> None:
             print(f"   {number}. {_line(step)}")
 
 
+def _quote(name: str, text: str, lines: int = 6) -> None:
+    rows, cut = shorten(text, lines)
+    print(f"  {name}")
+    for row in rows:
+        print(f"    | {clean_text(row)}")
+    if cut:
+        print("    | ...")
+
+
 def show(name: str, result: dict) -> None:
     strong = [row for row in result["flags"] if row["confidence"] == "strong"]
     maybe = [row for row in result["flags"] if row["confidence"] != "strong"]
@@ -334,6 +348,8 @@ def show(name: str, result: dict) -> None:
         print(f"  seen   {_line(fact)}")
     for note in result["notes"]:
         print(f"  note   {_line(note)}")
+    if result.get("text") and view["what"] == "Office document":
+        _quote("Its text:", result["text"], 12)
     for row in strong[:MAX_SHOWN]:
         print(f"  FLAG   {_line(row['text'])}\n         found by: {_line(row['method'])}")
     if len(strong) > MAX_SHOWN:
@@ -412,6 +428,15 @@ def show_many(entries: list[dict], view: dict) -> None:
         print(f"  note   {_line(text)} in {name} looks like a placeholder or decoy")
     if found and view["container"]:
         print("  note   This challenge runs on a server, so a flag in its files may not be the real one.")
+    texts = sorted((entry for entry in shown if entry.get("text")), key=lambda entry: rank(entry["input"]))
+    if texts:
+        print("Worth reading:")
+        # Loose files are easy to open, files inside a disk or archive are not.
+        limit = MAX_TEXTS if any(entry["input"].startswith(path + "/") for entry in texts for path in containers) else 3
+        for entry in texts[:limit]:
+            _quote(branch(entry).strip(), entry["text"])
+        if len(texts) > limit:
+            print(f"  ... and {len(texts) - limit} more short texts. --json has them all.")
     # A flag that lies around in plain text is often bait, so keep the directions.
     plain = found and all(row["method"] == "plain" for entry in done for row in entry["flags"] if row["confidence"] == "strong")
     if found > 1:
@@ -419,7 +444,8 @@ def show_many(entries: list[dict], view: dict) -> None:
     elif plain and not view["container"]:
         print("  note   It was in plain sight. In harder challenges that can be a decoy.")
     if not found or view["container"] or plain:
-        _steps(view["directions"])
+        _steps([step.replace("Read the documents and notes of the users first: they usually tell the story.", "Read the texts above: they usually tell the story.") if texts else step
+                for step in view["directions"]])
 
 
 def scan_url(url: str, extra=()) -> dict:
@@ -546,6 +572,9 @@ def scan_command(args) -> int:
         found += any(row["confidence"] == "strong" for row in result["flags"])
         if name == "standard input" and not result["coverage"]["complete"] and data[1] is not None and data[1] > len(data[0]):
             result["coverage"]["bytes_total"] = None  # the input went on, nobody knows for how long
+        text = "" if urls or archive is not None or problem or result["type"] == "duplicate" else excerpt(name, content, result["recon"]["what"])
+        if text:
+            result["text"] = text
         entries.append({"input": name, **({"container": True} if archive is not None else {}), **result})
         if not args.json and not many:
             show(name, result)

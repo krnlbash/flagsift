@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.14.0b1 (2026-12-30)
+
+**Shows you the notes, not only that there are some.**
+
+- Short texts found in disks, archives, emails and folders are printed under "Worth reading": notes, to-do
+  lists, shell histories, messages. Deleted and hidden ones come first.
+- Reads the text of Word, Excel, PowerPoint and OpenDocument files, also when you run it on one file.
+- Finds flags in documents even when formatting splits them up.
+- `--json` has the texts in the `text` field.
+
 ## 0.13.0b1 (2026-12-30)
 
 **Opens disk images and emails, and decrypts AES and RC4 when you have the key.**
