@@ -10,7 +10,6 @@
 - Decodes data split across DNS names, including sequence-numbered labels like `042-deadbeef`.
 - Reassembles numbered fragments such as `[1/3]:...` `[2/3]:...` and decodes the whole.
 - `--key` and `--iv` now also try AES and RC4 on stream contents and on what they decode to.
-- Fixed a bug this turned up: repeated DNS names in a log were counted twice.
 
 The detailed `triage` report still exports packet metadata only, not contents.
 

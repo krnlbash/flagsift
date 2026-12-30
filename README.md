@@ -188,7 +188,7 @@ played. I have the files for 27 of its 29 challenges.
 | 0.12, after learning from the misses | 8 of 27 | 4 challenges |
 | 0.15, with disk and capture reading | 10 of 27 | 4 challenges |
 
-That's with `--flag-format BluRange` and `BlueRange`. Without it, 0.12 finds 6 and 0.15 finds 8, both with no decoys. The
+That's with `--flag-format BluRange` and `BlueRange`. Without it, 0.12 and 0.15 both find 6, with no decoys. The
 second row isn't a fair test, because the new rules came from these same challenges. Expect something
 closer to the first row on an event it has never seen.
 

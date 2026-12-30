@@ -27,8 +27,9 @@ The later rules and readers were written because of these misses, so the progres
 expect elsewhere. The four wrong ones are decoys that look like any other flag. Five of the 27
 challenges were not fully solved by the author either.
 
-Since 0.15.0b1 it also reads the four network captures: it recovers the flag from the DNS-exfil and the
-fragmented-telemetry challenges, and shows the FTP password and the right streams for the other two.
+Since 0.15.0b1 it also searches network captures. Of the four capture challenges it finds the flag in two
+(DNS exfil and fragmented telemetry). In a third it shows the FTP login and HTTP requests, but not the flag.
+The fourth only has spanning tree traffic, which it can't search.
 Since 0.13.0b1 it lists all files on four of the six disk images. One of the other two has a custom format, and
 the header of the other is rejected by `debugfs` too. With the AES key and IV from the writeup it also decrypts
 one more. Without any key, 0.15.0b1 finds 10 flags with the right flag format, up from 8.
