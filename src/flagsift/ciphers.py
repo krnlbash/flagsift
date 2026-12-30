@@ -259,6 +259,12 @@ def _rails(size: int, rails: int) -> list[int]:
     return sorted(range(size), key=lambda i: (min(i % cycle, cycle - i % cycle), i))
 
 
+def _plausible_name(name: str) -> bool:
+    """Shuffled letters can end in "flag" by luck; real names do not mix upper and lower case at random."""
+    start = re.sub(r"(?i)(?:ctf|flag|htb|thm)$", "", name)
+    return 4 <= len(name) <= 24 and re.fullmatch(r"[a-z0-9_-]*|[A-Z0-9_-]*|(?:[A-Z][a-z0-9]+){1,3}", start) is not None
+
+
 def transpositions(text: str, extra=()) -> list[dict]:
     """Try rail fence and unkeyed columns on short text that holds both braces."""
     rows = []
@@ -276,7 +282,7 @@ def transpositions(text: str, extra=()) -> list[dict]:
             decoded = [""] * size
             for source, target in enumerate(order):
                 decoded[target] = line[source]
-            rows += [row for row in _flags_in("".join(decoded), method, extra) if len(row["text"].split("{")[0]) >= 4 and TIDY.fullmatch(row["text"])]
+            rows += [row for row in _flags_in("".join(decoded), method, extra) if TIDY.fullmatch(row["text"]) and _plausible_name(row["text"].split("{")[0])]
     return rows
 
 

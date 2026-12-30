@@ -60,6 +60,9 @@ memory, step and output limits.
 Archives are opened in memory only, with limits on size, number and nesting. Names inside them are
 used as labels, never as paths.
 
+Disk images are parsed read-only and never mounted. A compressed image may claim up to 8 GiB, but at
+most 256 MiB of real content is kept. Content of deleted files can be wrong if it was overwritten.
+
 `why` also works in process and saves nothing. It unpacks at most 64 MiB per stream in memory
 and never runs or writes the files you give it. Rules are parsed into a small fixed set of
 operations, not run as Python. Git folders are read as files, because running Git inside an

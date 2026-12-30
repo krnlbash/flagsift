@@ -19,10 +19,12 @@ from pathlib import Path
 from . import __version__
 from . import ciphers
 from .archives import Budget, open_archive
+from .disks import FileSource, looks_like_disk
 from .crypto import rsa_parameters
 from .files import identify
 from .flags import decode_layers, search_flags
 from .images import inspect_jpeg, inspect_png_content
+from .keys import attempts
 from .members import search_members
 from .recon import CATEGORIES, detect, look, overview
 from .report import Report, clean_text
@@ -34,7 +36,7 @@ MAX_FILES = 500
 MAX_OPAQUE = 24
 MAX_DERIVED = 40
 MAX_SHOWN = 8
-MAX_LISTED = 15
+MAX_LISTED = 20
 UNKNOWN_FLAG = re.compile(r"([A-Za-z][\w-]{2,19})\{(?=[^{}]*[A-Za-z])(?![a-z-]+:)[\w!?@$.+=:,'-]{6,120}\}")
 CAPTURES = {"pcap", "pcapng"}
 # Downloads often contain a stand-in such as flag{fake_flag}; the real one is on the server.
@@ -75,7 +77,7 @@ def _mark_placeholders(rows: list[dict]) -> list[dict]:
             if PLACEHOLDER.search(row["text"]) else row for row in rows]
 
 
-def scan_bytes(data: bytes, extra=(), keys=(), name="", size=None, opened=False) -> dict:
+def scan_bytes(data: bytes, extra=(), keys=(), name="", size=None, opened=False, ivs=()) -> dict:
     """Describe and search data. size is the full input size when data is only its start.
 
     opened means that the files inside this archive are scanned one by one elsewhere.
@@ -151,6 +153,11 @@ def scan_bytes(data: bytes, extra=(), keys=(), name="", size=None, opened=False)
     if keys:
         for path, blob in [*([] if readable or opaque else [((), data)]), *opaque, *((path, text.encode()) for path, text in texts)]:
             take(ciphers.keyed(blob, keys, extra), path)
+            for method, plain in attempts(blob, keys, ivs):
+                found = [row for row in search_flags(plain, extra) if row["confidence"] == "strong"]
+                take(found, (*path, method))
+                if not found:
+                    decoded.append({"text": plain[:2000].decode("utf-8", "replace"), "method": " > ".join((*path, method)), "confidence": "weak"})
     if kind == "png":
         _, content, notes = inspect_png_content(data, extra)
         take(content["flags"])
@@ -256,9 +263,9 @@ def _inputs(targets, limit: int):
                 yield str(item), None, reason
 
 
-def _expand(name: str, data: bytes, size: int | None, budget: Budget, depth: int = 0):
+def _expand(name: str, data: bytes, size: int | None, budget: Budget, depth: int = 0, source=None):
     """Yield (name, content, size, archive, problem) for an input and for the files inside it."""
-    opened = open_archive(name, data, budget, depth) if size is None or size <= len(data) else None
+    opened = open_archive(name, data, budget, depth, source) if source is not None or size is None or size <= len(data) else None
     if opened is None:
         yield name, data, size, None, ""
         return
@@ -269,8 +276,9 @@ def _expand(name: str, data: bytes, size: int | None, budget: Budget, depth: int
         if member.problem:
             children.append((path, b"", member.size, None, member.problem))
         else:
-            children += _expand(path, member.data, member.size, budget, depth + 1)
-    yield name, data, size, archive, ""
+            children += _expand(path, member.data, member.size, budget, depth + 1, member.source)
+    # A disk without readable files is better described as what it is.
+    yield name, data, size, archive if children or archive.wrapper else None, ""
     yield from children
 
 
@@ -284,6 +292,15 @@ def _special(data: bytes, size: int | None, archive, problem: str, twin: str | N
     return {"type": "locked" if problem else "duplicate", "bytes": size if problem else len(data), "flags": [], "decoded": [], "notes": [], "next_steps": steps,
             "coverage": {"bytes_read": 0 if problem else len(data), "bytes_total": size if problem else len(data), "complete": not problem, "limits": limits},
             "recon": {"type": "locked" if problem else "duplicate", "what": what, "category": None, "facts": [], "directions": steps, "role": "extra"}}
+
+
+def _shorten(path: str, size: int = 70) -> str:
+    """Cut a long path at the front: the end says which file it is."""
+    flat = clean_text(" ".join(path.split()))
+    if len(flat) <= size:
+        return flat
+    mark = "[deleted] " if "[deleted] " in flat[:-size + 13] else ""
+    return mark + "..." + flat[-size + 3 + len(mark):]
 
 
 def _line(text: str, size: int = 300) -> str:
@@ -348,13 +365,23 @@ def show_many(entries: list[dict], view: dict) -> None:
     names = dict(zip((entry["input"] for entry in done), _short_names([entry["input"] for entry in done])))
 
     def short(entry):
-        return _line(names[entry["input"]], 60)
+        return _shorten(names[entry["input"]])
+
+    containers = {entry["input"] for entry in done if entry.get("container")}
+
+    def branch(entry) -> str:
+        """Show a file below the container it is in."""
+        path, depth, start = entry["input"], 0, 0
+        for at, char in enumerate(path):
+            if char == "/" and path[:at] in containers:
+                depth, start = depth + 1, at + 1
+        return "  " * depth + _shorten(path[start:] if depth else names[path], 60 - 2 * depth)
     comments = [fact for entry in done if entry["recon"]["type"] == "archive" for fact in entry["recon"]["facts"]]
     locked = sum(entry["recon"]["type"] == "locked" for entry in done)
     print("Files:")
-    width = min(40, max((len(short(entry)) for entry in shown[:MAX_LISTED]), default=0))
+    width = min(56, max((len(branch(entry)) for entry in shown[:MAX_LISTED]), default=0))
     for entry in shown[:MAX_LISTED]:
-        print(f"  {short(entry):{width}}  {_line(entry['recon']['what'], 100)}")
+        print(f"  {branch(entry):{width}}  {_line(entry['recon']['what'], 100)}")
     if len(done) > len(shown[:MAX_LISTED]):
         print(f"  ... and {len(done) - len(shown[:MAX_LISTED])} more")
     print("Challenge:")
@@ -368,7 +395,7 @@ def show_many(entries: list[dict], view: dict) -> None:
         print(f"  note   The flag name {_line(unknown[0])} is new to flagsift. If it is the format here, add --flag-format {_line(unknown[0])} to search deeper.")
     if locked:
         print(f"  note   {locked} file{'s' * (locked != 1)} in the archive could not be read, usually because of a password")
-    for text in list(dict.fromkeys(text for entry in done if entry["recon"]["type"] == "archive" for text in entry["coverage"]["limits"]))[:3]:
+    for text in list(dict.fromkeys(text for entry in done if entry["recon"]["type"] in ("archive", "disk") for text in entry["coverage"]["limits"]))[:3]:
         print(f"  note   {_line(text)}")
     found, seen = 0, set()
     for entry in done:
@@ -462,8 +489,15 @@ def scan_command(args) -> int:
             if error:
                 yield (name, b"", None, None, ""), None, error
             else:
-                for part in [(name, data[0], data[1], None, "")] if single else _expand(name, data[0], data[1], budget):
-                    yield part, data, None
+                if single:
+                    yield (name, data[0], data[1], None, ""), data, None
+                elif data[1] is not None and data[1] > len(data[0]) and looks_like_disk(data[0]) and name != "standard input":
+                    with open(name, "rb") as stream:  # a large image is read piece by piece
+                        for part in _expand(name, data[0], data[1], budget, 0, FileSource(stream, data[1])):
+                            yield part, data, None
+                else:
+                    for part in _expand(name, data[0], data[1], budget):
+                        yield part, data, None
 
     for (name, content, size, archive, problem), data, error in inputs():
         if error:
@@ -478,12 +512,23 @@ def scan_command(args) -> int:
             else:
                 # Content that was only read in part cannot be called the same.
                 digest = hashlib.sha256(content).digest() if many and content and (size is None or size <= len(content)) else None
-                result = _special(content, size, archive, problem, seen.get(digest)) or scan_bytes(content, extra, args.key, name, size, archive is not None)
+                result = _special(content, size, archive, problem, seen.get(digest)) or scan_bytes(content, extra, args.key, name, size, archive is not None, args.iv)
                 if digest:
                     seen.setdefault(digest, name)
                 if archive is not None:
+                    if not archive.wrapper:  # a disk or email stays a description of its own
+                        view = result["recon"]
+                        view.update(what=archive.what, category="forensics", facts=archive.facts + [fact for fact in view["facts"] if "lines" not in fact])
+                        view.setdefault("type", "disk")
+                        if archive.what.startswith("disk"):
+                            view.update(type="disk", directions=["Read the documents and notes of the users first: they usually tell the story.",
+                                                                 "Then look at deleted files, hidden streams and shell history.", "To unpack everything, use Autopsy or fls and icat."])
+                        result["next_steps"] = []
+                        result["coverage"].update(complete=not archive.notes, limits=list(archive.notes))
+                        result["notes"] = [note for note in result["notes"] if not note.startswith("Large input")]
                     comment = [f"comment: {archive.comment[:200].decode('utf-8', 'replace')}"] if archive.comment else []
-                    result["recon"] = {"type": "archive", "what": archive.what, "category": None, "facts": comment, "directions": [], "role": "extra"}
+                    if archive.wrapper:
+                        result["recon"] = {"type": "archive", "what": archive.what, "category": None, "facts": comment, "directions": [], "role": "extra"}
                     result["next_steps"] = []
                     if re.search(r"(?i)\.(?:png|jpe?g|gif|pdf|txt|mp3|wav|mp4|bmp)$", name):
                         result["recon"]["facts"].append(f"{name} is really an archive, whatever its name says")
@@ -495,13 +540,13 @@ def scan_command(args) -> int:
             entries.append({"input": name, "error": reason})
             print(f"flagsift: {_line(name)}: {_line(reason)}", file=sys.stderr)
             continue
-        scanned += archive is None
+        scanned += archive is None or not archive.wrapper
         if urls:
             result["next_steps"] = [step.replace("URL", name) for step in result["next_steps"]]
         found += any(row["confidence"] == "strong" for row in result["flags"])
         if name == "standard input" and not result["coverage"]["complete"] and data[1] is not None and data[1] > len(data[0]):
             result["coverage"]["bytes_total"] = None  # the input went on, nobody knows for how long
-        entries.append({"input": name, **result})
+        entries.append({"input": name, **({"container": True} if archive is not None else {}), **result})
         if not args.json and not many:
             show(name, result)
     done = [entry for entry in entries if "recon" in entry]

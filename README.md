@@ -112,7 +112,7 @@ calculation. Every hint is calculated, there's no guessing. If it can't tell, it
 Quickest way: one file, nothing to install. Needs Python 3.11+.
 
 ```bash
-curl -LO https://github.com/krnlbash/flagsift/releases/download/v0.12.0-beta.1/flagsift.pyz
+curl -LO https://github.com/krnlbash/flagsift/releases/download/v0.13.0-beta.1/flagsift.pyz
 python3 flagsift.pyz challenge.bin
 ```
 
@@ -133,10 +133,12 @@ missing.
 ```bash
 flagsift challenge.bin                                # any file
 flagsift handout.zip                                  # a download, no need to unpack it
+flagsift disk.img.xz                                  # a disk image, deleted files included
 flagsift ./challenge                                  # a folder, described as one challenge
 flagsift http://127.0.0.1:8000/                       # one page (Linux)
 flagsift --text 'cGljb0NURntoZWxsb193MHJsZH0='        # pasted text
 flagsift cipher.txt --key lemon                       # a key from the task description
+flagsift mail.eml --key 2b7e1516... --iv 1234567890123456   # AES, with a key you found
 flagsift challenge.bin --flag-format DH               # another flag format: DH{...}
 flagsift triage ./chall --category pwn                # detailed report: protections, symbols
 flagsift web http://127.0.0.1:8000/ --probe-paths     # web challenge
@@ -181,8 +183,12 @@ That's with `--flag-format BluRange` and `BlueRange`. Without it, 0.12 finds 6 a
 second row isn't a fair test, because the new rules came from these same challenges. Expect something
 closer to the first row on an event it has never seen.
 
-It's good at encodings, hidden data and pointing you at the right file. It won't solve chains with
-AES keys, custom disk formats or flags split over network packets for you. This is beta software.
+0.13 opens disk images and emails. That didn't add a flag to the count, because those flags are
+encrypted. But you now see every file on 4 of the 6 disk images right away, deleted ones too, and one
+more challenge falls once you give it the AES key and IV.
+
+It's good at encodings, hidden data and pointing you at the right file. It won't find keys, read custom
+disk formats or search network packets for you. This is beta software.
 
 ## Contributing
 

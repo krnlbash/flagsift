@@ -3,7 +3,7 @@
 What was actually run for the current version, and what was not. Results for older
 versions are in this file at [earlier tags](https://github.com/krnlbash/flagsift/tags).
 
-## 0.12.0b1
+## 0.13.0b1
 
 Run on 2026-12-30 on Kali rolling 2026.3 under WSL 2, with Python 3.14.11. `file` and
 ExifTool were not installed there.
@@ -18,19 +18,26 @@ unchanged. Its first run was done before looking at any solution.
 | --- | --- | --- |
 | 0.11.0a1 | 1 | 0 |
 | 0.11.0a1 with `--flag-format` | 3 | 6 |
-| 0.12.0b1 | 6 | 0 |
-| 0.12.0b1 with `--flag-format` | 8 | 4 |
+| 0.12.0b1 and 0.13.0b1 | 6 | 0 |
+| 0.12.0b1 and 0.13.0b1 with `--flag-format` | 8 | 4 |
 
 The later rules were written because of these misses, so the last two rows show progress, not what to
 expect elsewhere. The four wrong ones are decoys that look like any other flag. Five of the 27
 challenges were not fully solved by the author either.
 
+0.13.0b1 lists all files on four of the six disk images. One of the other two has a custom format, and
+the header of the other is rejected by `debugfs` too. With the AES key and IV from the writeup, it also
+decrypts a ninth flag.
+
 ### Everything else
 
 | Check | Result |
 | --- | --- |
-| Full test suite | 556 tests passed |
+| Full test suite | 568 tests passed |
 | 57 typical challenge folders built for this check, twelve with programs compiled both with and without protections | Right category and starting file for all; no placeholder reported as a flag |
+| 27 files on two real FAT32 images, compared with a separate reader | No differences, deleted files included |
+| 463 files on six kinds of ext2, ext3 and ext4, compared with the originals | No differences |
+| AES and RC4 | Match the published test values of FIPS 197, NIST SP 800-38A and RC4 |
 | Protections, symbols and libraries of 742 installed ELF files, compared with `readelf` | No differences |
 | `why` on 3,232 ordinary Kali and Windows files | Nothing left open in 3,225. The other seven are four Windows programs with extra data and three sounds with rare chunks |
 | Planted data added to the end of each of those files | Reported in all 3,232 |
@@ -78,6 +85,7 @@ installed. Missing `gcc`, `openssl` or `curl` causes related tests to be skipped
 
 - An event that had no influence on the rules.
 - macOS, ARM Linux, and Python versions other than those above and Ubuntu 24.04's 3.12.
+- NTFS on more than one real image.
 - `why` with real binwalk and zsteg output.
 - Real packet captures and PE files built by MSVC or MinGW.
 - Hostile files designed to attack native parsers. Use a VM for those.

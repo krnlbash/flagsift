@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.13.0b1 (2026-12-30)
+
+**Opens disk images and emails, and decrypts AES and RC4 when you have the key.**
+
+- `flagsift disk.img` lists and searches the files on FAT, ext2/3/4 and NTFS, with MBR or GPT
+  partitions. Deleted files and hidden NTFS streams are included and marked.
+- Works on `disk.img.xz`, `.gz` and `.bz2` too, and on a disk inside a disk. Nothing is written to your
+  disk, and empty space takes no memory.
+- Emails are opened like archives, so attachments are searched as well.
+- `--key` now also tries AES (ECB, CBC, CTR) and RC4. Add `--iv` if you have one. No key is guessed.
+- Decodes base64 that was written backwards.
+- Files inside archives and disks are shown as a tree.
+- Fixed: a decoy with an unknown flag name could be shuffled into a nonsense flag.
+
 ## 0.12.0b1 (2026-12-30)
 
 **First beta. Tested on a real competition for the first time, and fixed what it got wrong.**

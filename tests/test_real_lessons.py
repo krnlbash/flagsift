@@ -88,6 +88,10 @@ class DecodingTests(unittest.TestCase):
         for text in ("body{color:red}", "func main{}", "a{b}", "set{12345678}"):
             self.assertEqual(strong(base64.b64encode(text.encode())), {}, text)
 
+    def test_line_that_already_looks_like_a_flag_is_not_shuffled(self):
+        self.assertEqual(strong("BluRange{DECOY_NOT_THE_HANDOFF}\n"), {})  # its letters are not shuffled into a flag
+        self.assertEqual(strong("body{color:red}\nmain{return;}\n"), {})
+
     def test_value_glued_to_a_name(self):
         text = "BluRange{gl00d_to_it}"
         self.assertIn(text, strong('{"TaskName": "Updater_' + base64.b64encode(text.encode()).decode() + '"}'))

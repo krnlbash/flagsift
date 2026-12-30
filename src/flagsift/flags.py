@@ -222,6 +222,11 @@ def _decoders(data: bytes):
             yield "base64", base64.b64decode(body + "=" * (-len(body) % 4), validate=True)
         except (ValueError, binascii.Error):
             pass
+    if re.fullmatch(r"={1,2}[A-Za-z0-9+/]{11,}", compact) and len(compact) % 4 == 0:  # base64 written backwards
+        try:
+            yield "reversed base64", base64.b64decode(compact[::-1], validate=True)
+        except (ValueError, binascii.Error):
+            pass
     # These alphabets also fit ordinary text, so only readable results count.
     if 12 <= len(text) <= 20000 and len(text) % 3 != 1 and re.fullmatch(r"[0-9A-Z $%*+\-./:]+", text):
         output = _base45(text)

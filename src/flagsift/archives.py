@@ -7,6 +7,8 @@ total and nesting. Documents and apps that only use ZIP as a container are not o
 from __future__ import annotations
 
 import bz2
+import email
+import email.policy
 import io
 import lzma
 import posixpath
@@ -16,6 +18,7 @@ import tarfile
 import zlib
 from dataclasses import dataclass, field
 
+from .disks import BytesSource, FileSource, Source, SparseSource, looks_like_disk, open_disk
 from .members import read_member
 from .ziplayout import locate_archives
 
@@ -23,7 +26,7 @@ MAX_MEMBER_BYTES = 32 * 1024 * 1024
 MAX_TOTAL_BYTES = 256 * 1024 * 1024
 MAX_STREAM_BYTES = 1024 * 1024 * 1024  # how far a compressed tar is followed
 MAX_MEMBERS = 500
-MAX_NESTING = 3
+MAX_NESTING = 5
 # A ZIP with one of these is an Office file, app, Java archive, e-book or model, not a wrapper.
 WHOLE = re.compile(r"\[Content_Types\]\.xml|AndroidManifest\.xml|META-INF/MANIFEST\.MF|mimetype|(?:[^/]+/)?data\.pkl", re.I)
 NAMES = {b"\x1f\x8b\x08": "gzip", b"BZh": "bzip2", b"\xfd7zXZ\0": "xz"}
@@ -44,6 +47,7 @@ class Member:
     size: int = 0
     problem: str = ""     # why the content could not be read
     identity: str = ""    # stands in for the content when there is a problem
+    source: Source | None = None    # random access, for content that is larger than data
 
 
 @dataclass
@@ -54,6 +58,62 @@ class Archive:
     comment: bytes = b""
     around: bytes = b""                         # bytes before and after the archive
     notes: list = field(default_factory=list)
+    facts: list = field(default_factory=list)
+    wrapper: bool = True                        # False when the container itself is evidence, such as a disk
+
+
+# Files that belong to the operating system come last when not everything can be read.
+SYSTEM = re.compile(r"(?i)(?:\$Extend|System Volume Information|Windows|Program Files(?: \(x86\))?|usr|lib|lib64|bin|sbin|boot|proc|sys)/")
+
+
+def _disk_members(disk, archive: Archive, budget: Budget):
+    items = [item for _, files in disk.volumes for item in files]
+    archive.notes += disk.notes
+    gone, hidden = sum(item.deleted for item in items), sum(item.note == "hidden stream" for item in items)
+    archive.facts.append(f"{len(items)} files" + (f", {gone} of them deleted" if gone else "") + (f", {hidden} hidden streams" if hidden else ""))
+    if not items and not archive.notes:
+        archive.notes.append("No files could be listed: the file system is empty or damaged.")
+    items.sort(key=lambda item: (SYSTEM.match(item.path) is not None, not (item.deleted or item.note), item.source.size > MAX_MEMBER_BYTES))
+    used: set = set()
+    for item in items:
+        if budget.members <= 0 or budget.total <= 0:
+            archive.notes.append("Stopped at a limit: not every file on the disk was read.")
+            return
+        budget.members -= 1
+        large = item.source.size > MAX_MEMBER_BYTES
+        # Large files are usually filler or another disk, so their beginning is enough to tell.
+        body = item.source.read(0, min(1 << 20 if large else item.source.size, budget.total))
+        budget.total -= len(body)
+        name = _clean_name(item.path, used)
+        yield Member(("[deleted] " if item.deleted else "") + name, body, item.source.size, source=item.source if large else None)
+
+
+MAIL = re.compile(rb"(?:From |[A-Za-z][A-Za-z-]+: )")
+
+
+def _mail_members(message, archive: Archive, budget: Budget):
+    used: set = set()
+    for number, part in enumerate(message.walk(), 1):
+        if part.is_multipart():
+            continue
+        if budget.members <= 0 or budget.total <= 0:
+            archive.notes.append("Stopped at a limit: not every part of the email was read.")
+            return
+        body = (part.get_payload(decode=True) or b"")[:min(MAX_MEMBER_BYTES, budget.total)]
+        budget.members -= 1
+        budget.total -= len(body)
+        name = part.get_filename() or f"body-{number}" + (".html" if part.get_content_type() == "text/html" else ".txt" if part.get_content_maintype() == "text" else ".bin")
+        yield Member(_clean_name(name, used), body, len(body))
+
+
+def _open_mail(data: bytes):
+    """Return a parsed email when it has parts that need decoding."""
+    head = data[:16384]
+    if not MAIL.match(head) or not re.search(rb"(?mi)^Subject: ", head) or not re.search(rb"(?mi)^(?:From|To|Received|Return-Path): ", head):
+        return None
+    message = email.message_from_bytes(data)
+    encoded = any((part.get("Content-Transfer-Encoding") or "").lower() in ("base64", "quoted-printable") for part in message.walk())
+    return message if message.is_multipart() or encoded else None
 
 
 def _clean_name(name: str, used: set) -> str:
@@ -142,13 +202,33 @@ def _single_member(name: str, data: bytes, kind: str, archive: Archive, budget: 
         label = "content"
     if not complete:
         archive.notes.append("Only the beginning was unpacked: the rest is damaged or over the limit.")
-    yield Member(label, body, len(body) + (not complete))
+    source = SparseSource(data, kind) if not complete and looks_like_disk(body) else None
+    if source:  # an image that is mostly empty is read in full
+        archive.notes.clear()
+        if not source.complete:
+            archive.notes.append("The image is damaged or over the limit: its end is missing.")
+    yield Member(label, body, source.size if source else len(body) + (not complete), source=source)
 
 
-def open_archive(name: str, data: bytes, budget: Budget, depth: int = 0):
-    """Return (archive, member iterator), or None when data is not a wrapper this can open."""
+def open_archive(name: str, data: bytes, budget: Budget, depth: int = 0, source: Source | None = None):
+    """Return (archive, member iterator), or None when data is not a wrapper this can open.
+
+    source gives access to the whole input when data is only its beginning.
+    """
     if depth >= MAX_NESTING or budget.members <= 0 or budget.total <= 0:
         return None
+    if looks_like_disk(data):
+        disk = open_disk(source or BytesSource(data))
+        if disk:
+            archive = Archive(disk.what, wrapper=False)
+            return archive, _disk_members(disk, archive, budget)
+    if source is not None:
+        return None  # only disks can be read piece by piece
+    message = _open_mail(data)
+    if message is not None:
+        attachments = sum(bool(part.get_filename()) for part in message.walk())
+        archive = Archive("email message" + (f", {attachments} attachment{'s' * (attachments != 1)}" if attachments else ""), wrapper=False)
+        return archive, _mail_members(message, archive, budget)
     if data[:4] == b"PK\x03\x04":
         located = locate_archives(data)["archives"]
         infos = [info for item in located for info in item.infos]

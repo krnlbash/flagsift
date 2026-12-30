@@ -10,6 +10,7 @@ from pathlib import Path
 
 from . import __version__
 from .archives import Budget, open_archive
+from .disks import FileSource, looks_like_disk
 from .layout import map_file
 from .metadata import read_metadata
 from .recon import look
@@ -32,8 +33,8 @@ def find_strings(data: bytes, minimum: int) -> tuple[list[tuple[int, str, str]],
     return sorted(rows), False
 
 
-def list_members(name: str, data: bytes, budget: Budget, depth: int = 0) -> tuple[list[dict], list[str]] | None:
-    opened = open_archive(name, data, budget, depth)
+def list_members(name: str, data: bytes, budget: Budget, depth: int = 0, source=None) -> tuple[list[dict], list[str]] | None:
+    opened = open_archive(name, data, budget, depth, source)
     if opened is None:
         return None
     archive, members = opened
@@ -45,7 +46,8 @@ def list_members(name: str, data: bytes, budget: Budget, depth: int = 0) -> tupl
             row["what"] = look(member.name, member.data, None, partial=member.size > len(member.data))["what"]
             if row["status"] == "read":
                 row["sha256"] = hashlib.sha256(member.data).hexdigest()
-                inner = list_members(member.name, member.data, budget, depth + 1)
+            if row["status"] == "read" or member.source:
+                inner = list_members(member.name, member.data, budget, depth + 1, member.source)
                 if inner:
                     rows += [{**item, "name": f"{member.name}/{item['name']}"} for item in inner[0]]
                     notes += inner[1]
@@ -130,7 +132,12 @@ def inspect_command(args) -> int:
         result["metadata"] = [{"group": group, "name": name, "value": value} for group, name, value in rows]
         notes += extra
     if overview or args.members:
-        listed = list_members(path.name, data, Budget()) if complete else None
+        listed = None
+        if complete:
+            listed = list_members(path.name, data, Budget())
+        elif looks_like_disk(data):
+            with open(path, "rb") as stream:
+                listed = list_members(path.name, data, Budget(), 0, FileSource(stream, size))
         result["members"] = listed[0] if listed else None
         notes += listed[1] if listed else []
     if overview or args.strings:
@@ -183,7 +190,7 @@ def show(result: dict, args, overview: bool, data: bytes, other: bytes | None, p
         if overview and len(rows) > 12:
             print(f"         {len(rows) - 12} more: --members")
     elif args.members:
-        print("  Not an archive that flagsift can open. It reads ZIP, tar, gzip, bzip2 and xz.")
+        print("  Not an archive that flagsift can open. It reads ZIP, tar, gzip, bzip2, xz, emails and disk images with FAT, ext or NTFS.")
     if args.compare:
         found = result["compare"]
         if found["same"]:
