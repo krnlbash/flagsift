@@ -33,6 +33,12 @@ they do not prove a weakness.
 
 ## Look inside
 
+A 1 GB disk image, still compressed. No mounting, no unpacking, and the deleted ZIP is right there:
+
+![flagsift listing the files on a compressed disk image and finding a flag in a deleted ZIP](docs/disk.gif)
+
+Need a closer look at one file? That's `inspect`:
+
 ```bash
 flagsift inspect photo.jpg                            # type, metadata, contents, first bytes
 flagsift inspect photo.jpg --meta                     # EXIF, GPS, XMP, PNG text, PDF, Office, sound tags

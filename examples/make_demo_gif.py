@@ -3,6 +3,7 @@
 
   python examples/make_demo_gif.py record docs/demo.json     # needs Linux and gcc
   python examples/make_demo_gif.py record-why docs/why.json
+  python examples/make_demo_gif.py record-disk docs/disk.json
   python examples/make_demo_gif.py draw docs/demo.json docs/demo.gif --font MONO.ttf   # needs Pillow
 
 The challenges are made up here. The recorded text is what flagsift printed; nothing is edited.
@@ -90,6 +91,33 @@ def record_why(output: Path) -> None:
     output.write_text(json.dumps(scenes, indent=1) + "\n", encoding="utf-8")
 
 
+def record_disk(output: Path) -> None:
+    """A made-up 1 GiB disk with a deleted ZIP. It is mostly empty, so it compresses to almost nothing."""
+    import base64
+    import io
+    import lzma
+    import zipfile
+    sys.path.insert(0, str(ROOT / "tests"))
+    from test_disks import make_fat, with_table
+    packed = io.BytesIO()
+    with zipfile.ZipFile(packed, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("readme.txt", "Backup of the important things. Remove it from the laptop before Monday.\n")
+        archive.writestr("secret.txt", base64.b64encode(b"flag{deleted_is_not_gone}"))
+    files = {"NOTES.TXT": b"Meeting moved to Friday. Remember to clean the laptop before you hand it back.\n", "TODO.TXT": b"1. return the badge\n2. delete the backup\n",
+             "PHOTO.PNG": (ROOT / "examples/compact-demo.png").read_bytes(), "BACKUP.ZIP": packed.getvalue()}
+    image = with_table(make_fat(files, deleted=("BACKUP.ZIP",)))
+    with tempfile.TemporaryDirectory() as directory:
+        compressor = lzma.LZMACompressor(preset=1)
+        with open(Path(directory, "laptop.img.xz"), "wb") as stream:
+            stream.write(compressor.compress(image))
+            for _ in range(1024 - 8):
+                stream.write(compressor.compress(bytes(1 << 20)))
+            stream.write(compressor.compress(bytes((8 << 20) - len(image) % (8 << 20))) + compressor.flush())
+        environment = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+        run = subprocess.run([sys.executable, "-m", "flagsift", "laptop.img.xz"], cwd=directory, env=environment, capture_output=True, text=True)
+    output.write_text(json.dumps([{"command": "flagsift laptop.img.xz", "output": run.stdout.splitlines()}], indent=1) + "\n", encoding="utf-8")
+
+
 def draw(source: Path, output: Path, font_path: str) -> None:
     from PIL import Image, ImageDraw, ImageFont
     scenes = json.loads(source.read_text(encoding="utf-8"))
@@ -130,6 +158,8 @@ def draw(source: Path, output: Path, font_path: str) -> None:
                 pen.text((margin, y), text[:split], font=font, fill=colours[word])
                 bright = word in ("FLAG", "likely")
                 pen.text((margin + split * step, y), text[split:], font=font, fill=colours[word] if bright else "#c9d1d9")
+            elif "[deleted] " in text:
+                pen.text((margin, y), text, font=font, fill="#ffb454")
             else:
                 pen.text((margin, y), text, font=font, fill="#f0f6fc" if text.endswith(":") else "#c9d1d9")
         frames.append(image)
@@ -150,7 +180,7 @@ def draw(source: Path, output: Path, font_path: str) -> None:
 
 if __name__ == "__main__":
     options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    options.add_argument("action", choices=("record", "record-why", "draw"))
+    options.add_argument("action", choices=("record", "record-why", "record-disk", "draw"))
     options.add_argument("paths", nargs="+", type=Path)
     options.add_argument("--font", default="DejaVuSansMono.ttf")
     chosen = options.parse_args()
@@ -158,5 +188,7 @@ if __name__ == "__main__":
         record(chosen.paths[0])
     elif chosen.action == "record-why":
         record_why(chosen.paths[0])
+    elif chosen.action == "record-disk":
+        record_disk(chosen.paths[0])
     else:
         draw(chosen.paths[0], chosen.paths[1], chosen.font)

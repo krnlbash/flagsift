@@ -1,0 +1,22 @@
+[
+ {
+  "command": "flagsift laptop.img.xz",
+  "output": [
+   "Files:",
+   "  laptop.img.xz             xz compressed file",
+   "    laptop.img              disk image, FAT",
+   "      [deleted] _ACKUP.ZIP  ZIP archive, 2 files",
+   "        readme.txt          short text",
+   "        secret.txt          encoded text",
+   "      NOTES.TXT             readable text",
+   "      TODO.TXT              short text",
+   "      PHOTO.PNG             PNG image",
+   "Challenge:",
+   "  likely forensics",
+   "  seen   laptop.img: 4 files, 1 of them deleted",
+   "  FLAG   flag{deleted_is_not_gone}",
+   "         in laptop.img.xz/laptop.img/[deleted] _ACKUP.ZIP/secret.txt, found by: base64",
+   "6 files scanned, 1 with a likely flag."
+  ]
+ }
+]
